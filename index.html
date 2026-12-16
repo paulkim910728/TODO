@@ -1582,6 +1582,9 @@ if ($("syncIdInput")) {
   $("pullSyncBtn").addEventListener("click", () => pullCloudSync(false));
 }
 window.addEventListener("focus", () => pullCloudSync(true));
+  document.addEventListener("visibilitychange", () => {
+  if (document.visibilityState === "visible") pullCloudSync(true);
+});
 pullCloudSync(true);
 renderAll();
 </script>
