@@ -1,0 +1,19 @@
+{
+  "name": "Daily Flow — 24H Time-Blocker & Habit Tracker",
+  "short_name": "Daily Flow",
+  "description": "24-hour visual time-blocking, habit tracker & 1-click Obsidian export.",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "background_color": "#FAF9F6",
+  "theme_color": "#FAF9F6",
+  "icons": [
+    {
+      "src": "./icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
