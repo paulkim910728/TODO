@@ -1523,12 +1523,20 @@ const sb = (window.supabase && SUPABASE_URL.startsWith("http"))
 
 async function pushCloudSync() {
   const syncId = localStorage.getItem("daily_flow_sync_id");
-  if (!sb || !syncId) return;
-  await sb.from("daily_flow_sync").upsert({
+  if (!syncId) return;
+  if (!sb) {
+    showToast("오류: Supabase 연결 객체(sb)가 초기화되지 않았습니다.");
+    return;
+  }
+  const { error } = await sb.from("daily_flow_sync").upsert({
     sync_id: syncId,
     payload: state,
     updated_at: new Date().toISOString()
   });
+  if (error) {
+    showToast(`저장 실패: ${error.message}`);
+    console.error("Supabase upsert error:", error);
+  }
 }
 
 async function pullCloudSync(silent = false) {
