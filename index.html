@@ -1552,6 +1552,13 @@ saveState = function() {
   pushCloudSync();
 };
 
+const settingsPanel = $("view-settings");
+if (settingsPanel && !$("syncIdInput")) {
+  const syncBox = document.createElement("div");
+  syncBox.style.cssText = "margin-top:16px;padding-top:16px;border-top:1px solid var(--border);display:flex;flex-wrap:wrap;gap:8px;align-items:center";
+  syncBox.innerHTML = '<span class="muted">☁️ 기기 간 클라우드 동기화 (Sync ID):</span><input type="text" id="syncIdInput" placeholder="예: paul-daily-2026"><button type="button" id="saveSyncBtn">동기화 연결</button><button type="button" id="pullSyncBtn">지금 불러오기</button>';
+  settingsPanel.appendChild(syncBox);
+}
 if ($("syncIdInput")) {
   $("syncIdInput").value = localStorage.getItem("daily_flow_sync_id") || "";
   $("saveSyncBtn").addEventListener("click", async () => {
