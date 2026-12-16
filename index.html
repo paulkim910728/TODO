@@ -1,5 +1,6 @@
 <!DOCTYPE html>
 <html lang="ko">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -1510,7 +1511,60 @@ setInterval(() => {
   if (changed) saveState();
   renderClock();
 }, 15000);
+// === Supabase 기기 간 동기화 ===
+const SUPABASE_URL = "https://alghyflcgmmkshpdszil.supabase.co";
+const SUPABASE_ANON_KEY = "sb_publishable_PKZROifcS24jooYHDlp4ew_oc9uO1Qf";
+const sb = (window.supabase && SUPABASE_URL.startsWith("http"))
+  ? window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY)
+  : null;
 
+async function pushCloudSync() {
+  const syncId = localStorage.getItem("daily_flow_sync_id");
+  if (!sb || !syncId) return;
+  await sb.from("daily_flow_sync").upsert({
+    sync_id: syncId,
+    payload: state,
+    updated_at: new Date().toISOString()
+  });
+}
+
+async function pullCloudSync(silent = false) {
+  const syncId = localStorage.getItem("daily_flow_sync_id");
+  if (!sb || !syncId) return;
+  const { data, error } = await sb
+    .from("daily_flow_sync")
+    .select("payload")
+    .eq("sync_id", syncId)
+    .single();
+  if (data && data.payload && data.payload.recordsByDate) {
+    state = data.payload;
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    renderAll();
+    if (!silent) showToast("클라우드에서 최신 일정을 불러왔습니다.");
+  } else if (!silent && error) {
+    showToast("저장된 동기화 데이터가 없거나 키를 확인해 주세요.");
+  }
+}
+
+const _origSaveState = saveState;
+saveState = function() {
+  _origSaveState();
+  pushCloudSync();
+};
+
+if ($("syncIdInput")) {
+  $("syncIdInput").value = localStorage.getItem("daily_flow_sync_id") || "";
+  $("saveSyncBtn").addEventListener("click", async () => {
+    const id = $("syncIdInput").value.trim();
+    if (!id) { showToast("동기화 코드를 입력해 주세요."); return; }
+    localStorage.setItem("daily_flow_sync_id", id);
+    await pushCloudSync();
+    showToast(`동기화 연결 완료 (${id})`);
+  });
+  $("pullSyncBtn").addEventListener("click", () => pullCloudSync(false));
+}
+window.addEventListener("focus", () => pullCloudSync(true));
+pullCloudSync(true);
 renderAll();
 </script>
 </body>
