@@ -4,7 +4,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Daily Flow · v2.3.2 PWA</title>
+<title>Daily Flow · v2.4.0 PWA</title>
 <link rel="manifest" href="./manifest.json">
 <link rel="apple-touch-icon" href="./icon.svg">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -284,6 +284,115 @@ footer {
   opacity: 0; transform: translateY(10px); pointer-events: none; transition: 0.2s; z-index: 120;
 }
 .toast.show { opacity: 1; transform: none; }
+.ai-card {
+  margin-bottom: 16px;
+  padding: 14px 16px;
+  border-color: rgba(76, 111, 255, 0.24);
+}
+.ai-head {
+  display: flex; align-items: center; justify-content: space-between;
+  gap: 8px; flex-wrap: wrap; margin-bottom: 10px;
+}
+.ai-input-row {
+  display: flex; gap: 8px; align-items: flex-end;
+}
+.ai-input-row textarea {
+  flex: 1; min-width: 0; resize: none; overflow-y: auto;
+  font: inherit; font-size: 0.86rem; line-height: 1.45;
+  color: var(--text); background: var(--surface-sub);
+  border: 1px solid var(--border); border-radius: 10px;
+  padding: 8px 12px; min-height: 40px; max-height: 120px; outline: none;
+  transition: border-color 0.15s;
+}
+.ai-input-row textarea:focus { border-color: var(--accent); }
+.ai-voice-btn {
+  padding: 8px 11px; min-height: 40px; flex: none;
+}
+.ai-voice-btn.recording {
+  background: rgba(239, 68, 68, 0.14); border-color: #EF4444; color: #DC2626;
+}
+.ai-analyze-btn { min-height: 40px; padding: 8px 14px; flex: none; }
+.ai-status {
+  margin-top: 8px; font-size: 0.8rem; color: var(--text-sec); display: none;
+}
+.ai-status.show { display: block; }
+.ai-status.error { color: #DC2626; font-weight: 600; }
+body.dark .ai-status.error { color: #F87171; }
+.ai-preview {
+  display: none; flex-direction: column; gap: 10px;
+  margin-top: 12px; padding: 12px 14px; border-radius: 12px;
+  background: var(--accent-soft); border: 1px solid rgba(76, 111, 255, 0.25);
+}
+.ai-preview.show { display: flex; }
+.ai-preview-head {
+  display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap;
+  font-size: 0.82rem;
+}
+.ai-preview-label {
+  font-size: 0.74rem; font-weight: 700; color: var(--text-sec); margin-bottom: 4px;
+}
+.ai-preview textarea {
+  width: 100%; resize: vertical; font: inherit; font-size: 0.84rem; line-height: 1.45;
+  color: var(--text); background: var(--surface); border: 1px solid var(--border);
+  border-radius: 10px; padding: 8px 10px; outline: none;
+}
+.ai-preview-items {
+  display: flex; flex-direction: column; gap: 6px;
+}
+.ai-preview-item {
+  display: flex; align-items: center; gap: 8px; flex-wrap: wrap;
+  background: var(--surface); border: 1px solid var(--border);
+  border-radius: 10px; padding: 7px 10px; font-size: 0.82rem;
+}
+.ai-preview-time {
+  font-family: var(--font-mono); font-size: 0.74rem; color: var(--text-sec);
+}
+.ai-preview-chip {
+  font-size: 0.7rem; font-weight: 600; padding: 1px 7px; border-radius: 999px;
+  background: var(--surface-sub); color: var(--text-sec); border: 1px solid var(--border);
+}
+.ai-preview-chip.done {
+  background: rgba(16, 185, 129, 0.14); color: #059669; border-color: rgba(16, 185, 129, 0.3);
+}
+body.dark .ai-preview-chip.done { color: #34D399; }
+.ai-preview-actions {
+  display: flex; justify-content: flex-end; gap: 8px;
+}
+.diary-box {
+  margin-top: 10px; padding-top: 10px; border-top: 1px solid var(--border);
+  display: flex; flex-direction: column; gap: 8px;
+}
+.diary-box[hidden] { display: none; }
+.diary-summary-row {
+  display: flex; align-items: flex-start; gap: 10px; flex-wrap: wrap;
+}
+.diary-tag {
+  flex: none; font-size: 0.72rem; font-weight: 700; padding: 2px 8px; border-radius: 999px;
+  background: var(--surface-sub); border: 1px solid var(--border); color: var(--text-sec);
+}
+.diary-summary-text {
+  flex: 1; min-width: 180px; font-size: 0.86rem; color: var(--text); line-height: 1.5;
+}
+.diary-raw-btn {
+  padding: 3px 9px; font-size: 0.74rem; color: var(--text-sec); background: var(--surface-sub);
+}
+.diary-raw-list {
+  display: flex; flex-direction: column; gap: 6px;
+  background: var(--surface-sub); border-radius: 10px; padding: 10px 12px;
+}
+.diary-raw-list[hidden] { display: none; }
+.diary-raw-entry {
+  display: flex; gap: 8px; align-items: baseline; font-size: 0.8rem; color: var(--text-sec);
+}
+.diary-raw-time {
+  font-family: var(--font-mono); font-size: 0.72rem; color: var(--text-muted); flex: none;
+}
+@media (max-width: 600px) {
+  .ai-card { padding: 12px; }
+  .ai-input-row { flex-wrap: wrap; }
+  .ai-input-row textarea { flex: 1 1 100%; }
+  .ai-analyze-btn { flex: 1; justify-content: center; }
+}
 </style>
 </head>
 <body>
@@ -292,7 +401,7 @@ footer {
     <div class="brand">
       <span class="brand-logo"></span>
       <h1>Daily Flow</h1>
-      <span class="ver-pill">v2.3.2</span>
+      <span class="ver-pill">v2.4.0</span>
       <div class="date-nav">
         <button type="button" id="prevDayBtn" title="이전 날">◀</button>
         <span id="selectedDateLabel"></span>
@@ -325,6 +434,48 @@ footer {
   </div>
 
   <main id="view-day" class="view-panel active">
+    <section class="card ai-card" id="aiDiaryCard">
+      <div class="ai-head">
+        <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+          <span class="card-title" data-i18n="aiTitle">✦ AI 대화형 기록</span>
+          <span class="muted" id="aiSubtitle" data-i18n="aiSubtitle">오늘 한 일을 말하면 일기와 일정을 한 번에 정리합니다</span>
+        </div>
+        <span class="muted" id="aiDiaryBadge"></span>
+      </div>
+      <form id="aiForm" class="ai-input-row">
+        <textarea id="aiInput" rows="1" placeholder="예: 아침 8시 반에 기획서 끝냈고, 오후 2시에 치과 갔다 왔어. 저녁 7시에 러닝할 예정"></textarea>
+        <button type="button" id="aiVoiceBtn" class="ai-voice-btn" title="음성 입력" hidden>🎤</button>
+        <button type="submit" id="aiAnalyzeBtn" class="btn-dark ai-analyze-btn" data-i18n="aiAnalyzeBtn">AI 분석</button>
+      </form>
+      <div id="aiStatus" class="ai-status" role="status"></div>
+      <div id="aiPreview" class="ai-preview">
+        <div class="ai-preview-head">
+          <strong data-i18n="aiPreviewTitle">AI 분석 미리보기</strong>
+          <span class="muted" id="aiPreviewMeta"></span>
+        </div>
+        <div>
+          <div class="ai-preview-label" data-i18n="aiDiaryLabel">오늘의 일기 요약 (수정 가능)</div>
+          <textarea id="aiPreviewSummary" rows="2"></textarea>
+        </div>
+        <div>
+          <div class="ai-preview-label" id="aiPreviewItemsLabel" data-i18n="aiItemsLabel">추출된 타임블록 일정</div>
+          <div class="ai-preview-items" id="aiPreviewItems"></div>
+        </div>
+        <div class="ai-preview-actions">
+          <button type="button" id="aiCancelBtn" data-i18n="aiCancelBtn">취소</button>
+          <button type="button" id="aiSaveBtn" class="btn-dark" data-i18n="aiSaveBtn">저장 / 반영</button>
+        </div>
+      </div>
+      <div id="diaryDisplay" class="diary-box" hidden>
+        <div class="diary-summary-row">
+          <span class="diary-tag" data-i18n="diaryTag">오늘의 일기</span>
+          <p id="diarySummaryText" class="diary-summary-text"></p>
+          <button type="button" id="diaryRawToggleBtn" class="diary-raw-btn"></button>
+        </div>
+        <div id="diaryRawList" class="diary-raw-list" hidden></div>
+      </div>
+    </section>
+
     <div class="bento">
       <section class="card">
         <div class="card-head">
@@ -491,7 +642,7 @@ footer {
   </section>
 
   <footer>
-    <span>Daily Flow v2.3.2 · Local-first PWA (Browser &amp; Offline Storage)</span>
+    <span>Daily Flow v2.4.0 · Local-first PWA (Browser &amp; Offline Storage)</span>
     <span>14-day refund policy · Contact: support@dailyflow.app</span>
   </footer>
 </div>
@@ -568,7 +719,10 @@ const I18N = {
     metricFocus: "집중 시간:", metricStreak: "연속 달성:", generateDailyNote: "✦ Daily Note 생성",
     thisWeek: "이번 주", periodTitle: "시간대별 리듬 분석", settingsTitle: "환경 설정 및 백업",
     darkToggle: "다크 모드 전환", chimeTest: "정각 알림 테스트", exportJson: "JSON 백업 내보내기",
-    importJson: "JSON 불러오기", undoBackup: "↩ 직전 데이터 복구", resetSample: "샘플 데이터 초기화"
+    importJson: "JSON 불러오기", undoBackup: "↩ 직전 데이터 복구", resetSample: "샘플 데이터 초기화",
+    aiTitle: "✦ AI 대화형 기록", aiSubtitle: "오늘 한 일을 말하면 일기와 일정을 한 번에 정리합니다",
+    aiAnalyzeBtn: "AI 분석", aiPreviewTitle: "AI 분석 미리보기", aiDiaryLabel: "오늘의 일기 요약 (수정 가능)",
+    aiItemsLabel: "추출된 타임블록 일정", aiCancelBtn: "취소", aiSaveBtn: "저장 / 반영", diaryTag: "오늘의 일기"
   },
   en: {
     today: "Today", installApp: "📲 Install App", exportObsidian: "Export to Obsidian",
@@ -580,7 +734,10 @@ const I18N = {
     metricFocus: "Focus Time:", metricStreak: "Streak:", generateDailyNote: "✦ Generate Daily Note",
     thisWeek: "This Week", periodTitle: "Rhythm Analytics", settingsTitle: "Preferences & Backup",
     darkToggle: "Toggle Dark Mode", chimeTest: "Test Chime", exportJson: "Export JSON",
-    importJson: "Import JSON", undoBackup: "↩ Undo Restore", resetSample: "Reset Sample Data"
+    importJson: "Import JSON", undoBackup: "↩ Undo Restore", resetSample: "Reset Sample Data",
+    aiTitle: "✦ AI Conversational Log", aiSubtitle: "Speak or type your day to save both diary & schedule",
+    aiAnalyzeBtn: "Analyze", aiPreviewTitle: "AI Preview", aiDiaryLabel: "Daily Diary Summary (editable)",
+    aiItemsLabel: "Extracted Time-Block Items", aiCancelBtn: "Cancel", aiSaveBtn: "Save & Apply", diaryTag: "Daily Diary"
   }
 };
 
@@ -625,7 +782,8 @@ function createSampleData(today) {
         { id: "t4", scope: "personal", category: "Focus Time", tone: "sage", title: "집중 세션 (Focus Session)", start: "16:00", end: "17:30", done: false, notified: false, subItems: [] },
         { id: "t5", scope: "personal", category: "Evening Review", tone: "lavender", title: "하루 회고 및 내일 계획", start: "20:30", end: "21:30", done: false, notified: false, subItems: [] }
       ]
-    }
+    },
+    diariesByDate: {}
   };
 }
 
@@ -643,6 +801,7 @@ function loadState() {
         p.routines = p.routines || [];
         p.work = p.work || { on: true, start: "08:00", end: "17:00" };
         p.offDays = p.offDays || {};
+        p.diariesByDate = p.diariesByDate || {};
         p.lang = p.lang || (navigator.language && navigator.language.toLowerCase().startsWith("ko") ? "ko" : "en");
         return p;
       }
@@ -1109,6 +1268,80 @@ function renderMetrics() {
   $("metricStreakVal").textContent = state.lang === "ko" ? `${Math.max(1, streak)}일` : `${Math.max(1, streak)} Days`;
 }
 
+function getDiaryRecord(dateKey) {
+  state.diariesByDate = state.diariesByDate || {};
+  const rec = state.diariesByDate[dateKey];
+  if (!rec) return null;
+  const entries = Array.isArray(rec.entries)
+    ? rec.entries
+    : (rec.rawText ? [{ id: "d_legacy", rawText: rec.rawText, createdAt: rec.updatedAt || "" }] : []);
+  return {
+    summary: rec.summary || "",
+    rawText: rec.rawText || entries.map(e => e.rawText).join("\n\n"),
+    entries,
+    updatedAt: rec.updatedAt || ""
+  };
+}
+
+function renderDiary() {
+  const ro = isReadOnly();
+  const isKo = state.lang === "ko";
+  const input = $("aiInput");
+  if (input) {
+    input.disabled = ro;
+    input.placeholder = ro
+      ? (isKo ? "과거 날짜는 읽기 전용입니다. 오늘로 이동해 기록하세요." : "Past dates are read-only. Return to Today to log.")
+      : (isKo ? "예: 아침 8시 반에 기획서 끝냈고, 오후 2시에 치과 갔다 왔어. 저녁 7시에 러닝할 예정" : "e.g. Finished design doc 8:30-10:00, dentist at 2pm, planning a run at 7pm");
+  }
+  if ($("aiAnalyzeBtn")) $("aiAnalyzeBtn").disabled = ro;
+  if ($("aiVoiceBtn")) $("aiVoiceBtn").disabled = ro;
+
+  const rec = getDiaryRecord(selectedDate);
+  const badge = $("aiDiaryBadge");
+  const display = $("diaryDisplay");
+  const rawList = $("diaryRawList");
+  const toggleBtn = $("diaryRawToggleBtn");
+  if (!display) return;
+
+  if (!rec || (!rec.summary && !rec.entries.length)) {
+    if (badge) badge.textContent = "";
+    display.hidden = true;
+    rawList.hidden = true;
+    return;
+  }
+
+  const count = rec.entries.length;
+  if (badge) badge.textContent = isKo ? `누적 기록 ${count}건` : `${count} log(s)`;
+  $("diarySummaryText").textContent = rec.summary || rec.rawText;
+  display.hidden = false;
+
+  const isExpanded = !rawList.hidden && rawList.dataset.date === selectedDate;
+  rawList.dataset.date = selectedDate;
+  rawList.hidden = !isExpanded;
+  toggleBtn.hidden = count === 0;
+  toggleBtn.textContent = isExpanded
+    ? (isKo ? "원문 접기" : "Hide raw")
+    : (isKo ? `원문 보기 (${count})` : `Raw (${count})`);
+
+  rawList.innerHTML = "";
+  rec.entries.forEach(entry => {
+    const row = document.createElement("div");
+    row.className = "diary-raw-entry";
+    const tm = document.createElement("span");
+    tm.className = "diary-raw-time";
+    if (entry.createdAt) {
+      const dt = new Date(entry.createdAt);
+      tm.textContent = isNaN(dt.getTime())
+        ? ""
+        : `${String(dt.getHours()).padStart(2, "0")}:${String(dt.getMinutes()).padStart(2, "0")}`;
+    }
+    const tx = document.createElement("span");
+    tx.textContent = entry.rawText;
+    row.append(tm, tx);
+    rawList.appendChild(row);
+  });
+}
+
 function renderWeek() {
   const g = $("weekGrid");
   g.innerHTML = "";
@@ -1229,8 +1462,10 @@ function renderAnalytics() {
 
 function buildObsidianMarkdown() {
   const items = getItemsForDate(selectedDate).sort((a, b) => timeToMinutes(a.start) - timeToMinutes(b.start));
+  const diary = getDiaryRecord(selectedDate);
   const lines = [
     `# Daily Flow — ${selectedDate}`,
+    ...(diary && diary.summary ? [``, `## Daily Diary`, diary.summary] : []),
     ``,
     `## Daily Habits`,
     ...state.habits.map(h => `- [${h.logs && h.logs[selectedDate] ? "x" : " "}] ${h.title}`),
@@ -1276,6 +1511,7 @@ function renderAll() {
   $("workEnd").value = state.work.end;
   $("workOn").checked = state.work.on;
   checkRollover();
+  renderDiary();
   renderClock();
   renderHabits();
   renderTasks();
@@ -1449,6 +1685,7 @@ $("importFile").addEventListener("change", e => {
     try {
       const p = JSON.parse(r.result);
       if (p && p.recordsByDate) {
+        p.diariesByDate = p.diariesByDate || {};
         localStorage.setItem("daily_flow_prev", JSON.stringify(state));
         state = p; saveState(); renderAll(); showToast("JSON 백업을 불러왔습니다.");
       }
@@ -1549,6 +1786,7 @@ async function pullCloudSync(silent = false) {
     .single();
   if (data && data.payload && data.payload.recordsByDate) {
     state = data.payload;
+    state.diariesByDate = state.diariesByDate || {};
     localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
     renderAll();
     if (!silent) showToast("클라우드에서 최신 일정을 불러왔습니다.");
@@ -1556,6 +1794,337 @@ async function pullCloudSync(silent = false) {
     showToast("저장된 동기화 데이터가 없거나 키를 확인해 주세요.");
   }
 }
+
+// === AI 대화형 기록 (Supabase Edge Function: parse-daily-flow) ===
+let pendingAi = null;
+
+function inferAiTone(category, scope, tone) {
+  if (tone && TONE_COLORS[tone]) return tone;
+  const c = `${category || ""}`.toLowerCase();
+  if (/sync|meet|회의|미팅/.test(c)) return "blue";
+  if (/review|design|errand|리뷰|병원|치과/.test(c)) return "coral";
+  if (/health|focus|habit|운동|러닝|헬스|습관/.test(c)) return "sage";
+  if (/evening|read|rest|독서|회고|저녁/.test(c)) return "lavender";
+  return scope === "work" ? "amber" : "sage";
+}
+
+function normalizeAiTime(t, fallback = "09:00") {
+  if (typeof t !== "string") return fallback;
+  const m = t.trim().match(/^(\d{1,2}):(\d{2})$/);
+  if (!m) return fallback;
+  const h = Math.min(23, Math.max(0, Number(m[1])));
+  const mi = Math.min(59, Math.max(0, Number(m[2])));
+  return `${String(h).padStart(2, "0")}:${String(mi).padStart(2, "0")}`;
+}
+
+function normalizeAiItems(rawItems, targetDate) {
+  if (!Array.isArray(rawItems)) return [];
+  const now = new Date();
+  const nowMin = now.getHours() * 60 + now.getMinutes();
+  const todayKey = toDateKey();
+  return rawItems
+    .filter(item => item && typeof item.title === "string" && item.title.trim())
+    .map((item, idx) => {
+      const title = item.title.trim();
+      const category = (typeof item.category === "string" && item.category.trim()) ? item.category.trim() : "Daily Flow";
+      const start = normalizeAiTime(item.start, "09:00");
+      let end = normalizeAiTime(item.end, fmtMin(Math.min(1439, timeToMinutes(start) + 60)));
+      if (timeToMinutes(end) <= timeToMinutes(start)) {
+        end = fmtMin(Math.min(1439, timeToMinutes(start) + 30));
+      }
+      const scope = (item.scope === "work" || item.scope === "personal")
+        ? item.scope
+        : (WORK_RE.test(`${title} ${category}`) ? "work" : "personal");
+      const tone = inferAiTone(category, scope, item.tone);
+      const done = Boolean(item.done);
+      const notified = done || (targetDate === todayKey && timeToMinutes(start) <= nowMin);
+      return {
+        id: `t_${Date.now()}_${idx}_${Math.random().toString(36).slice(2, 5)}`,
+        scope,
+        category,
+        tone,
+        title,
+        start,
+        end,
+        done,
+        notified,
+        subItems: [],
+        repeat: "none"
+      };
+    });
+}
+
+function renderAiPreview() {
+  const box = $("aiPreview");
+  if (!pendingAi) {
+    box.classList.remove("show");
+    return;
+  }
+  const isKo = state.lang === "ko";
+  $("aiPreviewMeta").textContent = isKo
+    ? `${pendingAi.date} · 일정 ${pendingAi.items.length}건`
+    : `${pendingAi.date} · ${pendingAi.items.length} item(s)`;
+  $("aiPreviewSummary").value = pendingAi.summary;
+
+  const list = $("aiPreviewItems");
+  list.innerHTML = "";
+  if (!pendingAi.items.length) {
+    const empty = document.createElement("div");
+    empty.className = "muted";
+    empty.textContent = isKo ? "추출된 타임블록 일정 없음 (일기만 저장됩니다)" : "No time-block items extracted (diary only)";
+    list.appendChild(empty);
+  } else {
+    pendingAi.items.forEach((item, idx) => {
+      const row = document.createElement("label");
+      row.className = "ai-preview-item";
+      const chk = document.createElement("input");
+      chk.type = "checkbox";
+      chk.checked = true;
+      chk.dataset.idx = String(idx);
+      const tm = document.createElement("span");
+      tm.className = "ai-preview-time";
+      tm.textContent = `${item.start}-${item.end}`;
+      const title = document.createElement("span");
+      title.style.fontWeight = "600";
+      title.textContent = item.title;
+      const cat = document.createElement("span");
+      cat.className = "ai-preview-chip";
+      cat.textContent = item.category;
+      const st = document.createElement("span");
+      st.className = "ai-preview-chip" + (item.done ? " done" : "");
+      st.textContent = item.done ? (isKo ? "완료" : "Done") : (isKo ? "예정" : "Planned");
+      row.append(chk, tm, title, cat, st);
+      list.appendChild(row);
+    });
+  }
+  box.classList.add("show");
+}
+
+function autoResizeAiInput() {
+  const el = $("aiInput");
+  if (!el) return;
+  el.style.height = "auto";
+  el.style.height = Math.min(el.scrollHeight, 120) + "px";
+}
+
+if ($("aiInput")) {
+  $("aiInput").addEventListener("input", autoResizeAiInput);
+  $("aiInput").addEventListener("keydown", e => {
+    if ((e.metaKey || e.ctrlKey) && e.key === "Enter") {
+      e.preventDefault();
+      $("aiForm").requestSubmit();
+    }
+  });
+}
+
+if ($("diaryRawToggleBtn")) {
+  $("diaryRawToggleBtn").addEventListener("click", () => {
+    const rawList = $("diaryRawList");
+    rawList.hidden = !rawList.hidden;
+    renderDiary();
+  });
+}
+
+function setAiStatus(msg, isError = false) {
+  const el = $("aiStatus");
+  if (!el) return;
+  if (!msg) {
+    el.textContent = "";
+    el.className = "ai-status";
+    return;
+  }
+  el.textContent = msg;
+  el.className = "ai-status show" + (isError ? " error" : "");
+}
+
+if ($("aiForm")) {
+  $("aiForm").addEventListener("submit", async e => {
+    e.preventDefault();
+    if (isReadOnly()) return;
+    const rawText = $("aiInput").value.trim();
+    if (!rawText) {
+      showToast(state.lang === "ko" ? "기록할 내용을 입력해 주세요." : "Please enter your log.");
+      return;
+    }
+    if (!sb) {
+      setAiStatus("Supabase 클라이언트가 초기화되지 않았습니다.", true);
+      showToast("Supabase 클라이언트가 초기화되지 않았습니다.");
+      return;
+    }
+
+    const btn = $("aiAnalyzeBtn");
+    const prevLabel = btn.textContent;
+    btn.disabled = true;
+    btn.textContent = state.lang === "ko" ? "분석 중..." : "Analyzing...";
+    setAiStatus(state.lang === "ko" ? "AI가 일기와 일정을 분석하고 있습니다..." : "Analyzing your log with AI...");
+
+    try {
+      const targetDate = selectedDate;
+      const existingRec = getDiaryRecord(targetDate);
+      const now = new Date();
+      const nowTime = `${String(now.getHours()).padStart(2, "0")}:${String(now.getMinutes()).padStart(2, "0")}`;
+
+      const { data, error } = await sb.functions.invoke("parse-daily-flow", {
+        body: {
+          text: rawText,
+          date: targetDate,
+          lang: state.lang,
+          nowTime,
+          existingDiary: existingRec
+            ? {
+                summary: existingRec.summary,
+                rawTexts: existingRec.entries.map(en => en.rawText)
+              }
+            : null
+        }
+      });
+
+      if (error) {
+        let detail = error.message || "Edge Function invocation failed";
+        try {
+          if (error.context && typeof error.context.json === "function") {
+            const errBody = await error.context.json();
+            if (errBody && errBody.error) detail = errBody.error;
+          }
+        } catch (_) {}
+        throw new Error(detail);
+      }
+      if (!data || data.error) {
+        throw new Error((data && data.error) || "Invalid AI response");
+      }
+
+      const summary = (data.diary && typeof data.diary.summary === "string" && data.diary.summary.trim())
+        ? data.diary.summary.trim()
+        : rawText;
+      const items = normalizeAiItems(data.items, targetDate);
+
+      pendingAi = {
+        date: targetDate,
+        rawText,
+        summary,
+        items
+      };
+      setAiStatus("");
+      renderAiPreview();
+    } catch (err) {
+      console.error("AI parse error:", err);
+      const msg = state.lang === "ko"
+        ? `AI 분석 실패: ${err.message || "Edge Function 연결을 확인해 주세요."}`
+        : `AI analysis failed: ${err.message || "Check Edge Function deployment."}`;
+      setAiStatus(msg, true);
+      showToast(msg);
+    } finally {
+      btn.disabled = isReadOnly();
+      btn.textContent = prevLabel;
+    }
+  });
+}
+
+if ($("aiCancelBtn")) {
+  $("aiCancelBtn").addEventListener("click", () => {
+    pendingAi = null;
+    renderAiPreview();
+  });
+}
+
+if ($("aiSaveBtn")) {
+  $("aiSaveBtn").addEventListener("click", () => {
+    if (!pendingAi) return;
+    const targetDate = pendingAi.date;
+    const editedSummary = $("aiPreviewSummary").value.trim() || pendingAi.summary;
+
+    state.diariesByDate = state.diariesByDate || {};
+    const prev = getDiaryRecord(targetDate);
+    const nextEntries = prev ? [...prev.entries] : [];
+    const nowIso = new Date().toISOString();
+    nextEntries.push({
+      id: "d_" + Date.now(),
+      rawText: pendingAi.rawText,
+      createdAt: nowIso
+    });
+    state.diariesByDate[targetDate] = {
+      summary: editedSummary,
+      rawText: nextEntries.map(en => en.rawText).join("\n\n"),
+      entries: nextEntries,
+      updatedAt: nowIso
+    };
+
+    const selectedIdxs = new Set(
+      [...$("aiPreviewItems").querySelectorAll('input[type="checkbox"]:checked')]
+        .map(chk => Number(chk.dataset.idx))
+    );
+    const itemsToAdd = pendingAi.items.filter((_, idx) => selectedIdxs.has(idx));
+    if (itemsToAdd.length) {
+      const dayItems = getItemsForDate(targetDate);
+      itemsToAdd.forEach(item => dayItems.push(item));
+    }
+
+    selectedDate = targetDate;
+    pendingAi = null;
+    $("aiInput").value = "";
+    autoResizeAiInput();
+    renderAiPreview();
+    saveState();
+    renderAll();
+
+    showToast(
+      state.lang === "ko"
+        ? (itemsToAdd.length ? `일기와 일정 ${itemsToAdd.length}건이 저장되었습니다.` : "오늘의 일기가 저장되었습니다.")
+        : (itemsToAdd.length ? `Saved diary and ${itemsToAdd.length} item(s).` : "Daily diary saved.")
+    );
+  });
+}
+
+// Web Speech API 음성 입력 지원 (지원 브라우저에서만 버튼 표시)
+const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
+if (SpeechRec && $("aiVoiceBtn")) {
+  const voiceBtn = $("aiVoiceBtn");
+  voiceBtn.hidden = false;
+  let recognition = null;
+  let listening = false;
+  voiceBtn.addEventListener("click", () => {
+    if (isReadOnly()) return;
+    if (listening && recognition) {
+      recognition.stop();
+      return;
+    }
+    recognition = new SpeechRec();
+    recognition.lang = state.lang === "en" ? "en-US" : "ko-KR";
+    recognition.interimResults = false;
+    recognition.continuous = false;
+    listening = true;
+    voiceBtn.classList.add("recording");
+    recognition.onresult = ev => {
+      const transcript = ev.results?.[0]?.[0]?.transcript?.trim();
+      if (transcript) {
+        const el = $("aiInput");
+        el.value = el.value.trim() ? `${el.value.trim()} ${transcript}` : transcript;
+        autoResizeAiInput();
+      }
+    };
+    recognition.onerror = () => {
+      showToast(state.lang === "ko" ? "음성 인식을 사용할 수 없습니다." : "Voice recognition unavailable.");
+    };
+    recognition.onend = () => {
+      listening = false;
+      voiceBtn.classList.remove("recording");
+    };
+    recognition.start();
+  });
+}
+
+// iOS / 애플워치 단축어 연동용 URL 파라미터 (?ai=...) 지원
+try {
+  const params = new URLSearchParams(window.location.search);
+  const incomingAiText = params.get("ai");
+  if (incomingAiText && incomingAiText.trim() && $("aiInput")) {
+    $("aiInput").value = incomingAiText.trim();
+    autoResizeAiInput();
+    params.delete("ai");
+    const cleanUrl = window.location.pathname + (params.toString() ? `?${params.toString()}` : "") + window.location.hash;
+    window.history.replaceState({}, "", cleanUrl);
+  }
+} catch (e) {}
 
 const _origSaveState = saveState;
 saveState = function() {
