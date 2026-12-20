@@ -4,7 +4,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Daily Flow · v2.4.0 PWA</title>
+<title>Daily Flow · v2.4.1 PWA</title>
 <link rel="manifest" href="./manifest.json">
 <link rel="apple-touch-icon" href="./icon.svg">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -401,7 +401,7 @@ body.dark .ai-preview-chip.done { color: #34D399; }
     <div class="brand">
       <span class="brand-logo"></span>
       <h1>Daily Flow</h1>
-      <span class="ver-pill">v2.4.0</span>
+      <span class="ver-pill">v2.4.1</span>
       <div class="date-nav">
         <button type="button" id="prevDayBtn" title="이전 날">◀</button>
         <span id="selectedDateLabel"></span>
@@ -642,7 +642,7 @@ body.dark .ai-preview-chip.done { color: #34D399; }
   </section>
 
   <footer>
-    <span>Daily Flow v2.4.0 · Local-first PWA (Browser &amp; Offline Storage)</span>
+    <span>Daily Flow v2.4.1 · Local-first PWA (Browser &amp; Offline Storage)</span>
     <span>14-day refund policy · Contact: support@dailyflow.app</span>
   </footer>
 </div>
@@ -1758,12 +1758,21 @@ const sb = (window.supabase && SUPABASE_URL.startsWith("http"))
   ? window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY)
   : null;
 
-async function pushCloudSync() {
+async function fetchCloudRecord(syncId) {
+  if (!sb || !syncId) return { data: null, error: null };
+  return await sb
+    .from("daily_flow_sync")
+    .select("payload, updated_at")
+    .eq("sync_id", syncId)
+    .maybeSingle();
+}
+
+async function pushCloudSync(showSuccessToast = false) {
   const syncId = localStorage.getItem("daily_flow_sync_id");
-  if (!syncId) return;
+  if (!syncId) return false;
   if (!sb) {
     showToast("오류: Supabase 연결 객체(sb)가 초기화되지 않았습니다.");
-    return;
+    return false;
   }
   const { error } = await sb.from("daily_flow_sync").upsert({
     sync_id: syncId,
@@ -1773,26 +1782,34 @@ async function pushCloudSync() {
   if (error) {
     showToast(`저장 실패: ${error.message}`);
     console.error("Supabase upsert error:", error);
+    return false;
   }
+  if (showSuccessToast) showToast("현재 기기 데이터를 클라우드에 올렸습니다.");
+  return true;
 }
 
 async function pullCloudSync(silent = false) {
   const syncId = localStorage.getItem("daily_flow_sync_id");
-  if (!sb || !syncId) return;
-  const { data, error } = await sb
-    .from("daily_flow_sync")
-    .select("payload")
-    .eq("sync_id", syncId)
-    .single();
+  if (!sb || !syncId) return false;
+  const { data, error } = await fetchCloudRecord(syncId);
+  if (error) {
+    if (!silent) showToast(`불러오기 실패: ${error.message}`);
+    return false;
+  }
   if (data && data.payload && data.payload.recordsByDate) {
+    if (!silent) {
+      try { localStorage.setItem("daily_flow_prev", JSON.stringify(state)); } catch (e) {}
+    }
     state = data.payload;
     state.diariesByDate = state.diariesByDate || {};
     localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
     renderAll();
     if (!silent) showToast("클라우드에서 최신 일정을 불러왔습니다.");
-  } else if (!silent && error) {
+    return true;
+  } else if (!silent) {
     showToast("저장된 동기화 데이터가 없거나 키를 확인해 주세요.");
   }
+  return false;
 }
 
 // === AI 대화형 기록 (Supabase Edge Function: parse-daily-flow) ===
@@ -2136,7 +2153,7 @@ const settingsPanel = $("view-settings");
 if (settingsPanel && !$("syncIdInput")) {
   const syncBox = document.createElement("div");
   syncBox.style.cssText = "margin-top:16px;padding-top:16px;border-top:1px solid var(--border);display:flex;flex-wrap:wrap;gap:8px;align-items:center";
-  syncBox.innerHTML = '<span class="muted">☁️ 기기 간 클라우드 동기화 (Sync ID):</span><input type="text" id="syncIdInput" placeholder="예: paul-daily-2026"><button type="button" id="saveSyncBtn">동기화 연결</button><button type="button" id="pullSyncBtn">지금 불러오기</button>';
+  syncBox.innerHTML = '<span class="muted">☁️ 기기 간 클라우드 동기화 (Sync ID):</span><input type="text" id="syncIdInput" placeholder="예: paul-daily-2026"><button type="button" id="saveSyncBtn">동기화 연결</button><button type="button" id="pullSyncBtn">지금 불러오기</button><button type="button" id="pushSyncBtn">지금 올리기</button>';
   settingsPanel.appendChild(syncBox);
 }
 if ($("syncIdInput")) {
@@ -2144,11 +2161,51 @@ if ($("syncIdInput")) {
   $("saveSyncBtn").addEventListener("click", async () => {
     const id = $("syncIdInput").value.trim();
     if (!id) { showToast("동기화 코드를 입력해 주세요."); return; }
-    localStorage.setItem("daily_flow_sync_id", id);
-    await pushCloudSync();
-    showToast(`동기화 연결 완료 (${id})`);
+    if (!sb) { showToast("Supabase 클라이언트가 초기화되지 않았습니다."); return; }
+
+    const btn = $("saveSyncBtn");
+    btn.disabled = true;
+    try {
+      const { data, error } = await fetchCloudRecord(id);
+      if (error) {
+        showToast(`동기화 확인 실패: ${error.message}`);
+        return;
+      }
+      localStorage.setItem("daily_flow_sync_id", id);
+      if (data && data.payload && data.payload.recordsByDate) {
+        try { localStorage.setItem("daily_flow_prev", JSON.stringify(state)); } catch (e) {}
+        state = data.payload;
+        state.diariesByDate = state.diariesByDate || {};
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        renderAll();
+        showToast(`기존 클라우드 데이터를 불러와 연결했습니다 (${id})`);
+      } else {
+        const ok = await pushCloudSync(false);
+        if (ok) showToast(`새 동기화 코드로 저장 및 연결 완료 (${id})`);
+      }
+    } finally {
+      btn.disabled = false;
+    }
   });
-  $("pullSyncBtn").addEventListener("click", () => pullCloudSync(false));
+  $("pullSyncBtn").addEventListener("click", async () => {
+    const typedId = $("syncIdInput").value.trim();
+    if (typedId) localStorage.setItem("daily_flow_sync_id", typedId);
+    await pullCloudSync(false);
+  });
+  if ($("pushSyncBtn")) {
+    $("pushSyncBtn").addEventListener("click", async () => {
+      const id = $("syncIdInput").value.trim() || localStorage.getItem("daily_flow_sync_id") || "";
+      if (!id) { showToast("먼저 동기화 코드를 입력해 주세요."); return; }
+      const { data, error } = await fetchCloudRecord(id);
+      if (error) { showToast(`클라우드 확인 실패: ${error.message}`); return; }
+      if (data && data.payload && data.payload.recordsByDate) {
+        const confirmed = confirm("클라우드에 이미 저장된 데이터가 있습니다. 현재 기기의 데이터로 덮어쓸까요?");
+        if (!confirmed) return;
+      }
+      localStorage.setItem("daily_flow_sync_id", id);
+      await pushCloudSync(true);
+    });
+  }
 }
 window.addEventListener("focus", () => pullCloudSync(true));
   document.addEventListener("visibilitychange", () => {
