@@ -4,12 +4,12 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Daily Flow · v2.4.1 PWA</title>
+<title>MeGo · v2.4.1 PWA</title>
 <link rel="manifest" href="./manifest.json">
 <link rel="apple-touch-icon" href="./icon.svg">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<meta name="apple-mobile-web-app-title" content="Daily Flow">
+<meta name="apple-mobile-web-app-title" content="MeGo">
 <meta name="theme-color" content="#FAF9F6">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -400,7 +400,7 @@ body.dark .ai-preview-chip.done { color: #34D399; }
   <header>
     <div class="brand">
       <span class="brand-logo"></span>
-      <h1>Daily Flow</h1>
+      <h1>MeGo</h1>
       <span class="ver-pill">v2.4.1</span>
       <div class="date-nav">
         <button type="button" id="prevDayBtn" title="이전 날">◀</button>
@@ -642,7 +642,7 @@ body.dark .ai-preview-chip.done { color: #34D399; }
   </section>
 
   <footer>
-    <span>Daily Flow v2.4.1 · Local-first PWA (Browser &amp; Offline Storage)</span>
+    <span>MeGo v2.4.1 · Local-first PWA (Browser &amp; Offline Storage)</span>
     <span>14-day refund policy · Contact: support@dailyflow.app</span>
   </footer>
 </div>
@@ -663,7 +663,7 @@ body.dark .ai-preview-chip.done { color: #34D399; }
 <div id="proModal" class="modal-backdrop">
   <div class="modal">
     <div class="card-head" style="margin-bottom:0">
-      <span class="card-title">Daily Flow Pro</span>
+      <span class="card-title">MeGo Pro</span>
       <button type="button" id="closeProModal">✕</button>
     </div>
     <p class="muted">무제한 데일리 습관 트래킹, 옵시디언 Daily Note 원클릭 내보내기, 클라우드 동기화 권한을 잠금 해제하세요.</p>
@@ -1464,7 +1464,7 @@ function buildObsidianMarkdown() {
   const items = getItemsForDate(selectedDate).sort((a, b) => timeToMinutes(a.start) - timeToMinutes(b.start));
   const diary = getDiaryRecord(selectedDate);
   const lines = [
-    `# Daily Flow — ${selectedDate}`,
+    `# MeGo — ${selectedDate}`,
     ...(diary && diary.summary ? [``, `## Daily Diary`, diary.summary] : []),
     ``,
     `## Daily Habits`,
@@ -1843,7 +1843,7 @@ function normalizeAiItems(rawItems, targetDate) {
     .filter(item => item && typeof item.title === "string" && item.title.trim())
     .map((item, idx) => {
       const title = item.title.trim();
-      const category = (typeof item.category === "string" && item.category.trim()) ? item.category.trim() : "Daily Flow";
+      const category = (typeof item.category === "string" && item.category.trim()) ? item.category.trim() : "MeGo";
       const start = normalizeAiTime(item.start, "09:00");
       let end = normalizeAiTime(item.end, fmtMin(Math.min(1439, timeToMinutes(start) + 60)));
       if (timeToMinutes(end) <= timeToMinutes(start)) {

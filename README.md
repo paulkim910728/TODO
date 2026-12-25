@@ -1,4 +1,4 @@
-# Daily Flow v2.4.1
+# MeGo v2.4.1
 
 24시간 원형 타임 다이얼, 데일리 습관 트래커, AI 대화형 기록을 결합한 **Local-first PWA** 일정 관리 웹 앱입니다.
 
@@ -36,6 +36,6 @@
 
 - `index.html`: 앱 UI, 스타일, 로직 및 Supabase 동기화/AI 호출 통합 파일
 - `manifest.json`: PWA 앱 메타데이터 및 아이콘 설정
-- `sw.js`: 오프라인 캐싱용 Service Worker (`daily-flow-v2.4.1`)
+- `sw.js`: 오프라인 캐싱용 Service Worker (`mego-v2.4.1`)
 - `icon.svg`: 앱 아이콘
 - `supabase/functions/parse-daily-flow/index.ts`: Gemini 연동 Supabase Edge Function

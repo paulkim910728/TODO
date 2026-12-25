@@ -1,6 +1,6 @@
 {
-  "name": "Daily Flow — 24H Time-Blocker & Habit Tracker",
-  "short_name": "Daily Flow",
+  "name": "MeGo — 24H Time-Blocker & Habit Tracker",
+  "short_name": "MeGo",
   "description": "24-hour visual time-blocking, habit tracker & 1-click Obsidian export.",
   "start_url": "./index.html",
   "scope": "./",
