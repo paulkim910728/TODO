@@ -1,10 +1,10 @@
 <!DOCTYPE html>
 <html lang="ko">
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>MeGo · v2.4.1 PWA</title>
+<title>MeGo · v2.5.0 PWA</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0"></script>
 <link rel="manifest" href="./manifest.json">
 <link rel="apple-touch-icon" href="./icon.svg">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -82,7 +82,7 @@ header {
 .date-nav button:hover { background: var(--surface-sub); color: var(--text); }
 .date-nav span { font-size: 0.82rem; font-weight: 600; padding: 0 6px; }
 .header-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
-button, select, input[type="text"], input[type="time"] {
+button, select, input[type="text"], input[type="time"], input[type="email"], input[type="password"] {
   font: inherit; color: var(--text); background: var(--surface);
   border: 1px solid var(--border); border-radius: 10px; padding: 6px 12px;
   font-size: 0.82rem; outline: none; transition: 0.15s;
@@ -387,6 +387,92 @@ body.dark .ai-preview-chip.done { color: #34D399; }
 .diary-raw-time {
   font-family: var(--font-mono); font-size: 0.72rem; color: var(--text-muted); flex: none;
 }
+.btn-auth {
+  display: inline-flex; align-items: center; gap: 6px;
+  padding: 5px 11px; border-radius: 999px; font-size: 0.8rem;
+}
+.auth-dot {
+  width: 7px; height: 7px; border-radius: 50%; flex: none;
+  background: var(--text-muted);
+}
+.auth-dot.connected { background: #10B981; }
+.auth-dot.connecting { background: #F59E0B; }
+.auth-dot.error { background: #EF4444; }
+.auth-mini-avatar {
+  width: 18px; height: 18px; border-radius: 50%; object-fit: cover; flex: none;
+}
+.auth-google-btn {
+  width: 100%; padding: 10px 14px; border-radius: 12px;
+  display: flex; align-items: center; justify-content: center; gap: 10px;
+  font-size: 0.88rem; font-weight: 600; background: var(--surface);
+  border: 1px solid var(--border); color: var(--text);
+}
+.auth-google-btn:hover:not(:disabled) {
+  border-color: var(--accent); background: var(--surface-sub);
+}
+.auth-divider {
+  display: flex; align-items: center; gap: 10px;
+  font-size: 0.74rem; color: var(--text-muted);
+}
+.auth-divider::before, .auth-divider::after {
+  content: ""; flex: 1; height: 1px; background: var(--border);
+}
+.auth-tabs {
+  display: grid; grid-template-columns: 1fr 1fr; gap: 4px;
+  background: var(--surface-sub); padding: 3px; border-radius: 10px;
+}
+.auth-tabs button {
+  border: 0; background: transparent; padding: 6px; border-radius: 8px;
+  font-size: 0.8rem; color: var(--text-sec);
+}
+.auth-tabs button.active {
+  background: var(--surface); color: var(--text); box-shadow: 0 1px 3px rgba(0,0,0,0.08);
+}
+.auth-form { display: flex; flex-direction: column; gap: 10px; }
+.auth-field { display: flex; flex-direction: column; gap: 4px; }
+.auth-field label { font-size: 0.76rem; font-weight: 600; color: var(--text-sec); }
+.auth-field input { width: 100%; background: var(--surface-sub); padding: 9px 12px; }
+.auth-field input:focus { border-color: var(--accent); }
+.auth-msg {
+  font-size: 0.8rem; padding: 8px 12px; border-radius: 10px;
+  background: var(--accent-soft); color: var(--accent);
+  border: 1px solid rgba(76, 111, 255, 0.25);
+}
+.auth-msg.error {
+  background: rgba(239, 68, 68, 0.1); color: #DC2626;
+  border-color: rgba(239, 68, 68, 0.3);
+}
+body.dark .auth-msg.error { color: #F87171; }
+.auth-msg[hidden] { display: none; }
+.auth-profile {
+  display: flex; align-items: center; gap: 12px;
+  background: var(--surface-sub); border: 1px solid var(--border);
+  border-radius: 14px; padding: 12px;
+}
+.auth-avatar {
+  width: 40px; height: 40px; border-radius: 50%; flex: none;
+  background: var(--accent); color: #FFFFFF; font-weight: 700; font-size: 0.95rem;
+  display: grid; place-content: center; overflow: hidden;
+}
+.auth-avatar img { width: 100%; height: 100%; object-fit: cover; }
+.auth-stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; text-align: center; }
+.auth-stat-box {
+  background: var(--surface-sub); border: 1px solid var(--border);
+  border-radius: 12px; padding: 10px 6px;
+}
+.auth-stat-label { font-size: 0.7rem; color: var(--text-sec); }
+.auth-stat-val { font-family: var(--font-mono); font-size: 0.95rem; font-weight: 700; margin-top: 2px; }
+.legacy-box {
+  border-top: 1px dashed var(--border); padding-top: 12px;
+  display: flex; flex-direction: column; gap: 8px;
+}
+.legacy-row { display: flex; gap: 6px; }
+.legacy-row input { flex: 1; min-width: 0; background: var(--surface-sub); }
+.btn-danger-ghost {
+  width: 100%; background: transparent; color: #DC2626;
+  border-color: rgba(220, 38, 38, 0.3);
+}
+body.dark .btn-danger-ghost { color: #F87171; border-color: rgba(248, 113, 113, 0.3); }
 @media (max-width: 600px) {
   .ai-card { padding: 12px; }
   .ai-input-row { flex-wrap: wrap; }
@@ -401,7 +487,7 @@ body.dark .ai-preview-chip.done { color: #34D399; }
     <div class="brand">
       <span class="brand-logo"></span>
       <h1>MeGo</h1>
-      <span class="ver-pill">v2.4.1</span>
+      <span class="ver-pill">v2.5.0</span>
       <div class="date-nav">
         <button type="button" id="prevDayBtn" title="이전 날">◀</button>
         <span id="selectedDateLabel"></span>
@@ -411,6 +497,10 @@ body.dark .ai-preview-chip.done { color: #34D399; }
     </div>
     <div class="header-actions">
       <button type="button" id="installPwaBtn" hidden data-i18n="installApp">📲 앱 설치</button>
+      <button type="button" id="authHeaderBtn" class="btn-auth">
+        <span id="authStatusDot" class="auth-dot"></span>
+        <span id="authHeaderLabel" data-i18n="signIn">로그인</span>
+      </button>
       <button type="button" id="langBtn">KO / EN</button>
       <button type="button" id="obsidianBtn" class="btn-dark"><span>✦</span><span data-i18n="exportObsidian">옵시디언 내보내기</span></button>
       <button type="button" id="proBadgeBtn" class="btn-pro free">FREE</button>
@@ -567,17 +657,8 @@ body.dark .ai-preview-chip.done { color: #34D399; }
         <div class="metric-block">
           <div class="metric-label" data-i18n="metricStreak">연속 달성:</div>
           <div class="streak-row">
-            <div class="metric-val" id="metricStreakVal">1일</div>
-            <svg width="84" height="32" viewBox="0 0 84 32">
-              <defs>
-                <linearGradient id="sparkGrad" x1="0" y1="0" x2="0" y2="1">
-                  <stop offset="0%" stop-color="#78716C" stop-opacity="0.28"/>
-                  <stop offset="100%" stop-color="#78716C" stop-opacity="0"/>
-                </linearGradient>
-              </defs>
-              <path d="M2 26 L22 22 L42 15 L62 18 L82 6 L82 32 L2 32 Z" fill="url(#sparkGrad)"/>
-              <path d="M2 26 L22 22 L42 15 L62 18 L82 6" fill="none" stroke="#78716C" stroke-width="2" stroke-linecap="round"/>
-            </svg>
+            <div class="metric-val" id="metricStreakVal">0일</div>
+            <svg id="streakSparkSvg" width="84" height="32" viewBox="0 0 84 32" aria-label="최근 7일 달성 추이"></svg>
           </div>
         </div>
         <div style="margin-top:14px;display:flex;flex-direction:column;gap:8px">
@@ -642,9 +723,102 @@ body.dark .ai-preview-chip.done { color: #34D399; }
   </section>
 
   <footer>
-    <span>MeGo v2.4.1 · Local-first PWA (Browser &amp; Offline Storage)</span>
-    <span>14-day refund policy · Contact: support@dailyflow.app</span>
+    <span>MeGo v2.5.0 · Local-first PWA (Browser &amp; Cloud Sync)</span>
+    <span>Personal AI Companion · Contact: support@mego.app</span>
   </footer>
+</div>
+
+<div id="authModal" class="modal-backdrop">
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="authModalTitle">
+    <div class="card-head" style="margin-bottom:0">
+      <div>
+        <div class="card-title" id="authModalTitle">MeGo 클라우드 로그인</div>
+        <div class="muted" id="authModalSub" style="margin-top:2px">Google 계정으로 로그인하면 PC·모바일이 안전하게 동기화됩니다</div>
+      </div>
+      <button type="button" id="closeAuthModalBtn" aria-label="닫기">✕</button>
+    </div>
+
+    <div id="authSignedOutView" style="display:flex;flex-direction:column;gap:12px">
+      <button type="button" id="googleLoginBtn" class="auth-google-btn">
+        <svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true">
+          <path fill="#4285F4" d="M23.745 12.27c0-.7-.06-1.4-.19-2.07H12v4.51h6.6c-.29 1.52-1.14 2.82-2.4 3.68v3.05h3.88c2.27-2.09 3.665-5.17 3.665-9.17z"/>
+          <path fill="#34A853" d="M12 24c3.24 0 5.95-1.08 7.93-2.91l-3.88-3.05c-1.08.72-2.45 1.16-4.05 1.16-3.12 0-5.77-2.11-6.72-4.96H1.29v3.14C3.26 21.3 7.31 24 12 24z"/>
+          <path fill="#FBBC05" d="M5.28 14.24c-.24-.72-.38-1.49-.38-2.24s.14-1.52.38-2.24V6.62H1.29C.47 8.24 0 10.06 0 12s.47 3.76 1.29 5.38l3.99-3.14z"/>
+          <path fill="#EA4335" d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.31 0 3.26 2.7 1.29 6.62l3.99 3.14c.95-2.85 3.6-4.96 6.72-4.96z"/>
+        </svg>
+        <span data-i18n="continueGoogle">Google로 계속하기</span>
+      </button>
+
+      <div class="auth-divider"><span data-i18n="orEmail">또는 이메일로 계속하기</span></div>
+
+      <div class="auth-tabs">
+        <button type="button" id="authTabSignIn" class="active" data-i18n="emailSignIn">이메일 로그인</button>
+        <button type="button" id="authTabSignUp" data-i18n="signUp">회원가입</button>
+      </div>
+
+      <form id="authEmailForm" class="auth-form">
+        <div class="auth-field">
+          <label for="authEmailInput" data-i18n="emailLabel">이메일</label>
+          <input type="email" id="authEmailInput" required autocomplete="email" placeholder="you@example.com">
+        </div>
+        <div class="auth-field">
+          <label for="authPasswordInput" data-i18n="passwordLabel">비밀번호</label>
+          <input type="password" id="authPasswordInput" required minlength="6" autocomplete="current-password" placeholder="6자 이상 입력">
+        </div>
+        <button type="submit" id="authEmailSubmitBtn" class="btn-dark" style="width:100%;justify-content:center;padding:9px" data-i18n="signIn">로그인</button>
+      </form>
+
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;font-size:0.74rem">
+        <button type="button" id="authResetPwBtn" style="border:0;background:transparent;color:var(--accent);padding:0;font-size:0.74rem">비밀번호 재설정 메일</button>
+        <span class="muted" style="font-size:0.74rem">로그인 전에도 로컬 저장 사용 가능</span>
+      </div>
+      <div id="authSignedOutMsg" class="auth-msg" role="status" hidden></div>
+    </div>
+
+    <div id="authSignedInView" style="display:none;flex-direction:column;gap:12px">
+      <div class="auth-profile">
+        <div id="authUserAvatar" class="auth-avatar">U</div>
+        <div style="min-width:0;flex:1">
+          <div id="authUserEmail" style="font-size:0.9rem;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">user@example.com</div>
+          <div id="authUserMeta" class="muted" style="font-size:0.74rem;margin-top:2px">Google 로그인 · 클라우드 동기화 활성</div>
+        </div>
+      </div>
+
+      <div class="auth-stats">
+        <div class="auth-stat-box">
+          <div class="auth-stat-label">기록 일수</div>
+          <div id="authStatDays" class="auth-stat-val">0일</div>
+        </div>
+        <div class="auth-stat-box">
+          <div class="auth-stat-label">습관</div>
+          <div id="authStatHabits" class="auth-stat-val">0개</div>
+        </div>
+        <div class="auth-stat-box">
+          <div class="auth-stat-label">일기</div>
+          <div id="authStatDiaries" class="auth-stat-val">0건</div>
+        </div>
+      </div>
+
+      <div id="authLastSyncLabel" class="muted" style="font-size:0.75rem;text-align:center"></div>
+
+      <div style="display:flex;flex-direction:column;gap:8px">
+        <button type="button" id="authSyncPullBtn" class="btn-dark" style="width:100%;justify-content:center;padding:9px">🔄 지금 클라우드에서 다시 동기화</button>
+        <button type="button" id="authSyncPushBtn" style="width:100%;padding:8px">☁️ 현재 기기 데이터를 클라우드에 올리기</button>
+      </div>
+
+      <div class="legacy-box" id="legacyMigrateBox">
+        <div style="font-size:0.76rem;font-weight:700;color:var(--text-sec)">이전 Sync ID 데이터 가져오기 (1회 이전)</div>
+        <div class="legacy-row">
+          <input type="text" id="legacySyncIdInput" placeholder="예: paul">
+          <button type="button" id="legacyMigrateBtn">가져오기</button>
+        </div>
+        <div class="muted" style="font-size:0.72rem">예전에 Sync ID로 저장해 둔 기록이 있다면 Google 계정에 안전하게 병합합니다.</div>
+      </div>
+
+      <div id="authSignedInMsg" class="auth-msg" role="status" hidden></div>
+      <button type="button" id="authSignOutBtn" class="btn-danger-ghost" style="padding:8px">로그아웃</button>
+    </div>
+  </div>
 </div>
 
 <div id="obsidianModal" class="modal-backdrop">
@@ -680,7 +854,7 @@ body.dark .ai-preview-chip.done { color: #34D399; }
       </div>
     </div>
     <div style="display:flex;gap:6px">
-      <input type="text" id="licenseKeyInput" placeholder="라이선스 키 입력 (예: DF-PRO-2026)" style="flex:1">
+      <input type="text" id="licenseKeyInput" placeholder="라이선스 키 입력 (예: MEGO-PRO-2026)" style="flex:1">
       <button type="button" id="activateKeyBtn">인증</button>
     </div>
     <div style="border-top:1px solid var(--border);padding-top:10px;display:flex;justify-content:space-between;align-items:center">
@@ -722,7 +896,9 @@ const I18N = {
     importJson: "JSON 불러오기", undoBackup: "↩ 직전 데이터 복구", resetSample: "샘플 데이터 초기화",
     aiTitle: "✦ AI 대화형 기록", aiSubtitle: "오늘 한 일을 말하면 일기와 일정을 한 번에 정리합니다",
     aiAnalyzeBtn: "AI 분석", aiPreviewTitle: "AI 분석 미리보기", aiDiaryLabel: "오늘의 일기 요약 (수정 가능)",
-    aiItemsLabel: "추출된 타임블록 일정", aiCancelBtn: "취소", aiSaveBtn: "저장 / 반영", diaryTag: "오늘의 일기"
+    aiItemsLabel: "추출된 타임블록 일정", aiCancelBtn: "취소", aiSaveBtn: "저장 / 반영", diaryTag: "오늘의 일기",
+    signIn: "로그인", continueGoogle: "Google로 계속하기", orEmail: "또는 이메일로 계속하기",
+    emailSignIn: "이메일 로그인", signUp: "회원가입", emailLabel: "이메일", passwordLabel: "비밀번호"
   },
   en: {
     today: "Today", installApp: "📲 Install App", exportObsidian: "Export to Obsidian",
@@ -737,12 +913,22 @@ const I18N = {
     importJson: "Import JSON", undoBackup: "↩ Undo Restore", resetSample: "Reset Sample Data",
     aiTitle: "✦ AI Conversational Log", aiSubtitle: "Speak or type your day to save both diary & schedule",
     aiAnalyzeBtn: "Analyze", aiPreviewTitle: "AI Preview", aiDiaryLabel: "Daily Diary Summary (editable)",
-    aiItemsLabel: "Extracted Time-Block Items", aiCancelBtn: "Cancel", aiSaveBtn: "Save & Apply", diaryTag: "Daily Diary"
+    aiItemsLabel: "Extracted Time-Block Items", aiCancelBtn: "Cancel", aiSaveBtn: "Save & Apply", diaryTag: "Daily Diary",
+    signIn: "Sign in", continueGoogle: "Continue with Google", orEmail: "or continue with email",
+    emailSignIn: "Sign in", signUp: "Sign up", emailLabel: "Email", passwordLabel: "Password"
   }
 };
 
 const $ = id => document.getElementById(id);
 const NS = "http://www.w3.org/2000/svg";
+function escapeHtml(str) {
+  return String(str ?? "")
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;")
+    .replace(/'/g, "&#39;");
+}
 function toDateKey(d = new Date()) {
   return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
 }
@@ -1062,6 +1248,7 @@ function renderHabits() {
   head.innerHTML = `<span></span>` + dows.map(d => `<span>${d}</span>`).join("") + `<span></span>`;
   wrap.appendChild(head);
 
+  const ro = isReadOnly();
   state.habits.forEach(h => {
     const row = document.createElement("div");
     row.className = "habit-row";
@@ -1070,8 +1257,9 @@ function renderHabits() {
     const todayChk = document.createElement("input");
     todayChk.type = "checkbox";
     todayChk.checked = Boolean(h.logs && h.logs[selectedDate]);
-    todayChk.disabled = isReadOnly();
+    todayChk.disabled = ro;
     todayChk.addEventListener("change", () => {
+      if (isReadOnly()) return;
       h.logs = h.logs || {};
       h.logs[selectedDate] = todayChk.checked;
       saveState(); renderAll();
@@ -1088,7 +1276,9 @@ function renderHabits() {
       btn.className = "dot-btn" + (done ? " checked" : "");
       btn.textContent = done ? "✓" : "";
       btn.title = wk;
+      btn.disabled = ro;
       btn.addEventListener("click", () => {
+        if (isReadOnly()) return;
         h.logs = h.logs || {};
         h.logs[wk] = !h.logs[wk];
         saveState(); renderAll();
@@ -1100,7 +1290,9 @@ function renderHabits() {
     del.type = "button";
     del.className = "habit-del";
     del.textContent = "×";
+    del.disabled = ro;
     del.addEventListener("click", () => {
+      if (isReadOnly()) return;
       state.habits = state.habits.filter(x => x.id !== h.id);
       saveState(); renderAll();
     });
@@ -1168,11 +1360,11 @@ function renderTasks() {
 
     const info = document.createElement("div");
     info.innerHTML = `
-      <div class="tb-time">${item.start} - ${item.end}</div>
-      <div class="tb-title ${item.done ? "done" : ""}">${item.title}</div>
+      <div class="tb-time">${escapeHtml(item.start)} - ${escapeHtml(item.end)}</div>
+      <div class="tb-title ${item.done ? "done" : ""}">${escapeHtml(item.title)}</div>
       <div class="tb-pills">
         <span class="tb-pill">${item.scope === "work" ? "💼 Work" : "🏠 Personal"}</span>
-        ${item.repeat && item.repeat !== "none" ? `<span class="tb-pill">🔁 ${item.repeat}</span>` : ""}
+        ${item.repeat && item.repeat !== "none" ? `<span class="tb-pill">🔁 ${escapeHtml(item.repeat)}</span>` : ""}
       </div>
     `;
 
@@ -1256,16 +1448,45 @@ function renderMetrics() {
   $("metricCompletion").textContent = state.lang === "ko" ? `${pct}% 완료` : `${pct}% Completed`;
   $("metricHours").textContent = `${(focusMins / 60).toFixed(1)}h`;
 
+  const hasDoneOn = key =>
+    (state.recordsByDate[key] || []).some(i => i.done) ||
+    state.habits.some(h => h.logs && h.logs[key]);
+
+  const todayKey = toDateKey();
   let streak = 0;
-  let cur = toDateKey();
-  while (true) {
-    const dayHasDone = (state.recordsByDate[cur] || []).some(i => i.done) ||
-      state.habits.some(h => h.logs && h.logs[cur]);
-    if (!dayHasDone) break;
+  let cur = hasDoneOn(todayKey) ? todayKey : addDays(todayKey, -1);
+  while (hasDoneOn(cur)) {
     streak++;
     cur = addDays(cur, -1);
   }
-  $("metricStreakVal").textContent = state.lang === "ko" ? `${Math.max(1, streak)}일` : `${Math.max(1, streak)} Days`;
+  $("metricStreakVal").textContent = state.lang === "ko" ? `${streak}일` : `${streak} Days`;
+
+  const spark = $("streakSparkSvg");
+  if (spark) {
+    const pts = [];
+    for (let i = 6; i >= 0; i--) {
+      const k = addDays(todayKey, -i);
+      const dayItems = state.recordsByDate[k] || [];
+      const dayDone = dayItems.filter(it => it.done).length + state.habits.filter(h => h.logs && h.logs[k]).length;
+      const dayTot = dayItems.length + state.habits.length;
+      const ratio = dayTot ? dayDone / dayTot : 0;
+      const x = Math.round(2 + ((6 - i) / 6) * 80);
+      const y = Math.round(28 - ratio * 22);
+      pts.push([x, y]);
+    }
+    const lineD = pts.map((p, idx) => `${idx === 0 ? "M" : "L"}${p[0]} ${p[1]}`).join(" ");
+    const areaD = `${lineD} L82 32 L2 32 Z`;
+    spark.innerHTML = `
+      <defs>
+        <linearGradient id="sparkGrad" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stop-color="#78716C" stop-opacity="0.28"/>
+          <stop offset="100%" stop-color="#78716C" stop-opacity="0"/>
+        </linearGradient>
+      </defs>
+      <path d="${areaD}" fill="url(#sparkGrad)"/>
+      <path d="${lineD}" fill="none" stroke="#78716C" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+    `;
+  }
 }
 
 function getDiaryRecord(dateKey) {
@@ -1674,7 +1895,7 @@ $("exportJsonBtn").addEventListener("click", () => {
   const blob = new Blob([JSON.stringify(state, null, 2)], { type: "application/json" });
   const a = document.createElement("a");
   a.href = URL.createObjectURL(blob);
-  a.download = `daily-flow-${toDateKey()}.json`;
+  a.download = `mego-${toDateKey()}.json`;
   a.click();
 });
 $("importJsonBtn").addEventListener("click", () => $("importFile").click());
@@ -1749,67 +1970,415 @@ setInterval(() => {
   renderClock();
 }, 15000);
 </script>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
-// === Supabase 기기 간 동기화 ===
+// === Supabase Auth (Google / Email) & 안전한 기기 간 클라우드 동기화 ===
 const SUPABASE_URL = "https://alghyflcgmmkshpdszil.supabase.co";
 const SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImFsZ2h5ZmxjZ21ta3NocGRzemlsIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTc0Mjc5ODIsImV4cCI6MjExMzAwMzk4Mn0.atWQquWWx0iQH_7AZY-0KOisns6dUMCKuLny1B1pUxk";
 const sb = (window.supabase && SUPABASE_URL.startsWith("http"))
-  ? window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY)
+  ? window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY, {
+      auth: {
+        persistSession: true,
+        autoRefreshToken: true,
+        detectSessionInUrl: true,
+        flowType: "pkce"
+      }
+    })
   : null;
 
-async function fetchCloudRecord(syncId) {
-  if (!sb || !syncId) return { data: null, error: null };
+let currentUser = null;
+let authTabMode = "signin";
+let syncStatus = "guest"; // guest | connecting | connected | error
+let lastSyncedAt = null;
+let lastPullCheckMs = 0;
+let hasPendingLocalChanges = false;
+let pushDebounceTimer = null;
+let isSyncingNow = false;
+
+function getAuthRedirectUrl() {
+  return window.location.origin + window.location.pathname;
+}
+function getLastSyncStorageKey(uid) {
+  return `mego_last_synced_at_${uid}`;
+}
+function getLegacyMigratedKey(uid, syncId) {
+  return `mego_legacy_migrated_${uid}_${syncId}`;
+}
+
+function setAuthModalMsg(elId, msg, isError = false) {
+  const el = $(elId);
+  if (!el) return;
+  if (!msg) {
+    el.hidden = true;
+    el.textContent = "";
+    el.className = "auth-msg";
+    return;
+  }
+  el.textContent = msg;
+  el.className = "auth-msg" + (isError ? " error" : "");
+  el.hidden = false;
+}
+
+function setSyncStatus(nextStatus) {
+  syncStatus = nextStatus;
+  updateAuthUI();
+}
+
+function formatSyncTime(iso) {
+  if (!iso) return "";
+  const dt = new Date(iso);
+  if (isNaN(dt.getTime())) return "";
+  return `${dt.getMonth() + 1}/${dt.getDate()} ${String(dt.getHours()).padStart(2, "0")}:${String(dt.getMinutes()).padStart(2, "0")}`;
+}
+
+function updateAuthUI() {
+  const isKo = state.lang === "ko";
+  const dot = $("authStatusDot");
+  const headerLabel = $("authHeaderLabel");
+  const headerBtn = $("authHeaderBtn");
+  if (dot) {
+    dot.className = "auth-dot" + (syncStatus !== "guest" ? ` ${syncStatus}` : "");
+  }
+  if (headerBtn && headerLabel) {
+    const existingMini = headerBtn.querySelector(".auth-mini-avatar");
+    if (existingMini) existingMini.remove();
+    if (currentUser) {
+      const avatarUrl = currentUser.user_metadata?.avatar_url || currentUser.user_metadata?.picture || "";
+      if (avatarUrl) {
+        const img = document.createElement("img");
+        img.src = avatarUrl;
+        img.alt = "";
+        img.className = "auth-mini-avatar";
+        img.referrerPolicy = "no-referrer";
+        headerBtn.insertBefore(img, headerLabel);
+      }
+      const display = currentUser.user_metadata?.name || (currentUser.email || "").split("@")[0] || (isKo ? "계정" : "Account");
+      headerLabel.textContent = display.slice(0, 14);
+    } else {
+      headerLabel.textContent = isKo ? "로그인" : "Sign in";
+    }
+  }
+
+  const outView = $("authSignedOutView");
+  const inView = $("authSignedInView");
+  const titleEl = $("authModalTitle");
+  const subEl = $("authModalSub");
+  if (outView && inView) {
+    if (currentUser) {
+      outView.style.display = "none";
+      inView.style.display = "flex";
+      titleEl.textContent = isKo ? "MeGo 계정 & 클라우드" : "MeGo Account & Sync";
+      subEl.textContent = syncStatus === "connected"
+        ? (isKo ? "계정 전용 클라우드 동기화가 활성화되어 있습니다" : "Private cloud sync is active")
+        : syncStatus === "error"
+          ? (isKo ? "동기화 연결을 확인해 주세요 (로컬 저장 유지)" : "Check sync connection (local storage active)")
+          : (isKo ? "클라우드 연결 확인 중..." : "Checking cloud sync...");
+
+      const email = currentUser.email || (isKo ? "로그인됨" : "Signed in");
+      const provider = currentUser.app_metadata?.provider || "email";
+      const avatarUrl = currentUser.user_metadata?.avatar_url || currentUser.user_metadata?.picture || "";
+      const avatarEl = $("authUserAvatar");
+      if (avatarEl) {
+        avatarEl.innerHTML = "";
+        if (avatarUrl) {
+          const img = document.createElement("img");
+          img.src = avatarUrl;
+          img.alt = "";
+          img.referrerPolicy = "no-referrer";
+          avatarEl.appendChild(img);
+        } else {
+          avatarEl.textContent = email.slice(0, 1).toUpperCase();
+        }
+      }
+      $("authUserEmail").textContent = email;
+      $("authUserMeta").textContent = `${provider === "google" ? "Google" : (isKo ? "이메일" : "Email")} · UID ${currentUser.id.slice(0, 8)}…`;
+
+      const daysCount = Object.keys(state.recordsByDate || {}).filter(k => (state.recordsByDate[k] || []).length > 0).length;
+      const habitsCount = (state.habits || []).length;
+      const diariesCount = Object.keys(state.diariesByDate || {}).length;
+      $("authStatDays").textContent = isKo ? `${daysCount}일` : `${daysCount}d`;
+      $("authStatHabits").textContent = isKo ? `${habitsCount}개` : `${habitsCount}`;
+      $("authStatDiaries").textContent = isKo ? `${diariesCount}건` : `${diariesCount}`;
+
+      const syncLbl = $("authLastSyncLabel");
+      if (syncLbl) {
+        const tStr = formatSyncTime(lastSyncedAt);
+        syncLbl.textContent = tStr
+          ? (isKo ? `마지막 동기화: ${tStr}` : `Last synced: ${tStr}`)
+          : (isKo ? "아직 클라우드 동기화 기록이 없습니다" : "Not synced yet");
+      }
+
+      const legacyInput = $("legacySyncIdInput");
+      if (legacyInput && !legacyInput.value) {
+        legacyInput.value = localStorage.getItem("daily_flow_sync_id") || "";
+      }
+    } else {
+      inView.style.display = "none";
+      outView.style.display = "flex";
+      titleEl.textContent = isKo ? "MeGo 클라우드 로그인" : "MeGo Cloud Sign In";
+      subEl.textContent = isKo
+        ? "Google 계정으로 로그인하면 PC·모바일이 안전하게 동기화됩니다"
+        : "Sign in with Google to securely sync across devices";
+    }
+  }
+
+  renderSettingsSyncBox();
+}
+
+function mergeStates(localSt, cloudSt) {
+  if (!cloudSt || !cloudSt.recordsByDate) return localSt;
+  if (!localSt || !localSt.recordsByDate) return cloudSt;
+
+  const merged = {
+    ...cloudSt,
+    dark: Boolean(localSt.dark),
+    lang: localSt.lang || cloudSt.lang || "ko",
+    isPro: Boolean(localSt.isPro || cloudSt.isPro),
+    work: localSt.work || cloudSt.work || { on: true, start: "08:00", end: "17:00" },
+    offDays: { ...(cloudSt.offDays || {}), ...(localSt.offDays || {}) },
+    routines: [...(cloudSt.routines || [])],
+    habits: [],
+    recordsByDate: {},
+    diariesByDate: {}
+  };
+
+  // Merge routines by id
+  const routineIds = new Set(merged.routines.map(r => r.id));
+  (localSt.routines || []).forEach(r => {
+    if (!routineIds.has(r.id)) merged.routines.push(r);
+  });
+
+  // Merge habits by id (union logs)
+  const habitMap = new Map();
+  (cloudSt.habits || []).forEach(h => {
+    habitMap.set(h.id, { ...h, logs: { ...(h.logs || {}) } });
+  });
+  (localSt.habits || []).forEach(h => {
+    if (habitMap.has(h.id)) {
+      const existing = habitMap.get(h.id);
+      const nextLogs = { ...existing.logs };
+      Object.entries(h.logs || {}).forEach(([d, v]) => {
+        if (v) nextLogs[d] = true;
+        else if (!(d in nextLogs)) nextLogs[d] = false;
+      });
+      habitMap.set(h.id, { ...existing, title: h.title || existing.title, logs: nextLogs });
+    } else {
+      habitMap.set(h.id, { ...h, logs: { ...(h.logs || {}) } });
+    }
+  });
+  merged.habits = [...habitMap.values()];
+
+  // Merge recordsByDate by date + item id
+  const allDates = new Set([
+    ...Object.keys(cloudSt.recordsByDate || {}),
+    ...Object.keys(localSt.recordsByDate || {})
+  ]);
+  allDates.forEach(dateKey => {
+    const itemMap = new Map();
+    (cloudSt.recordsByDate?.[dateKey] || []).forEach(it => itemMap.set(it.id, { ...it }));
+    (localSt.recordsByDate?.[dateKey] || []).forEach(it => {
+      if (itemMap.has(it.id)) {
+        const prev = itemMap.get(it.id);
+        itemMap.set(it.id, { ...prev, ...it, done: Boolean(prev.done || it.done) });
+      } else {
+        itemMap.set(it.id, { ...it });
+      }
+    });
+    merged.recordsByDate[dateKey] = [...itemMap.values()];
+  });
+
+  // Merge diariesByDate by date + entry id
+  const allDiaryDates = new Set([
+    ...Object.keys(cloudSt.diariesByDate || {}),
+    ...Object.keys(localSt.diariesByDate || {})
+  ]);
+  allDiaryDates.forEach(dateKey => {
+    const cRec = cloudSt.diariesByDate?.[dateKey];
+    const lRec = localSt.diariesByDate?.[dateKey];
+    if (!cRec) { merged.diariesByDate[dateKey] = lRec; return; }
+    if (!lRec) { merged.diariesByDate[dateKey] = cRec; return; }
+    const entryMap = new Map();
+    const cEntries = Array.isArray(cRec.entries) ? cRec.entries : [];
+    const lEntries = Array.isArray(lRec.entries) ? lRec.entries : [];
+    [...cEntries, ...lEntries].forEach(en => {
+      if (en && en.id) entryMap.set(en.id, en);
+    });
+    const entries = [...entryMap.values()].sort((a, b) => String(a.createdAt || "").localeCompare(String(b.createdAt || "")));
+    const useLocalSummary = String(lRec.updatedAt || "") >= String(cRec.updatedAt || "");
+    merged.diariesByDate[dateKey] = {
+      summary: (useLocalSummary ? lRec.summary : cRec.summary) || lRec.summary || cRec.summary || "",
+      rawText: entries.map(e => e.rawText).join("\n\n") || lRec.rawText || cRec.rawText || "",
+      entries,
+      updatedAt: useLocalSummary ? (lRec.updatedAt || cRec.updatedAt || "") : (cRec.updatedAt || lRec.updatedAt || "")
+    };
+  });
+
+  return merged;
+}
+
+async function fetchUserCloudRecord() {
+  if (!sb || !currentUser) return { data: null, error: null };
   return await sb
-    .from("daily_flow_sync")
+    .from("mego_user_state")
     .select("payload, updated_at")
-    .eq("sync_id", syncId)
+    .eq("user_id", currentUser.id)
     .maybeSingle();
 }
 
-async function pushCloudSync(showSuccessToast = false) {
-  const syncId = localStorage.getItem("daily_flow_sync_id");
-  if (!syncId) return false;
-  if (!sb) {
-    showToast("오류: Supabase 연결 객체(sb)가 초기화되지 않았습니다.");
+async function importLegacySyncId(rawSyncId, isAuto = false) {
+  const cleanId = String(rawSyncId || "").trim();
+  if (!sb || !currentUser || !cleanId) return false;
+  try {
+    const { data, error } = await sb.rpc("claim_legacy_sync", { p_sync_id: cleanId });
+    if (error) {
+      if (!isAuto) setAuthModalMsg("authSignedInMsg", `이전 데이터 가져오기 실패: ${error.message}`, true);
+      return false;
+    }
+    const row = Array.isArray(data) ? data[0] : data;
+    if (!row || !row.payload || !row.payload.recordsByDate) {
+      if (!isAuto) setAuthModalMsg("authSignedInMsg", `'${cleanId}'로 저장된 이전 데이터를 찾지 못했습니다.`, true);
+      return false;
+    }
+    try { localStorage.setItem("daily_flow_prev", JSON.stringify(state)); } catch (e) {}
+    state = mergeStates(state, row.payload);
+    state.diariesByDate = state.diariesByDate || {};
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    localStorage.setItem(getLegacyMigratedKey(currentUser.id, cleanId), "1");
+    renderAll();
+    const ok = await pushCloudSyncNow(true, false);
+    if (ok) {
+      const msg = `기존 Sync ID(${cleanId}) 데이터를 계정으로 안전하게 이전했습니다!`;
+      if (!isAuto) setAuthModalMsg("authSignedInMsg", msg, false);
+      showToast(msg);
+    }
+    return ok;
+  } catch (err) {
+    if (!isAuto) setAuthModalMsg("authSignedInMsg", `이전 실패: ${err.message || err}`, true);
     return false;
   }
-  const { error } = await sb.from("daily_flow_sync").upsert({
-    sync_id: syncId,
-    payload: state,
-    updated_at: new Date().toISOString()
-  });
-  if (error) {
-    showToast(`저장 실패: ${error.message}`);
-    console.error("Supabase upsert error:", error);
-    return false;
+}
+
+async function pushCloudSyncNow(force = false, showSuccessToast = false) {
+  if (!sb || !currentUser) return false;
+  if (isSyncingNow && !force) return false;
+  isSyncingNow = true;
+  try {
+    // Conflict guard: if not forced and we haven't checked recently, merge newer cloud changes first
+    if (!force && lastSyncedAt && (Date.now() - lastPullCheckMs > 30000)) {
+      const { data: remote, error: checkErr } = await fetchUserCloudRecord();
+      lastPullCheckMs = Date.now();
+      if (!checkErr && remote && remote.updated_at && remote.updated_at > lastSyncedAt && remote.payload?.recordsByDate) {
+        state = mergeStates(state, remote.payload);
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        renderAll();
+      }
+    }
+    const nowIso = new Date().toISOString();
+    const { error } = await sb.from("mego_user_state").upsert({
+      user_id: currentUser.id,
+      payload: state,
+      updated_at: nowIso
+    }, { onConflict: "user_id" });
+    if (error) {
+      setSyncStatus("error");
+      if (showSuccessToast) showToast(`클라우드 저장 실패: ${error.message}`);
+      console.error("Supabase upsert error:", error);
+      return false;
+    }
+    lastSyncedAt = nowIso;
+    lastPullCheckMs = Date.now();
+    hasPendingLocalChanges = false;
+    try { localStorage.setItem(getLastSyncStorageKey(currentUser.id), nowIso); } catch (e) {}
+    setSyncStatus("connected");
+    if (showSuccessToast) showToast("현재 기기 데이터를 클라우드에 저장했습니다.");
+    return true;
+  } finally {
+    isSyncingNow = false;
   }
-  if (showSuccessToast) showToast("현재 기기 데이터를 클라우드에 올렸습니다.");
-  return true;
+}
+
+function pushCloudSync(showSuccessToast = false) {
+  if (!sb || !currentUser) return;
+  hasPendingLocalChanges = true;
+  if (showSuccessToast) {
+    clearTimeout(pushDebounceTimer);
+    pushCloudSyncNow(true, true);
+    return;
+  }
+  clearTimeout(pushDebounceTimer);
+  pushDebounceTimer = setTimeout(() => {
+    pushCloudSyncNow(false, false);
+  }, 600);
 }
 
 async function pullCloudSync(silent = false) {
-  const syncId = localStorage.getItem("daily_flow_sync_id");
-  if (!sb || !syncId) return false;
-  const { data, error } = await fetchCloudRecord(syncId);
+  if (!sb || !currentUser) return false;
+  if (!silent) setSyncStatus("connecting");
+  const { data, error } = await fetchUserCloudRecord();
+  lastPullCheckMs = Date.now();
   if (error) {
-    if (!silent) showToast(`불러오기 실패: ${error.message}`);
+    setSyncStatus("error");
+    if (!silent) showToast(`클라우드 불러오기 실패: ${error.message}`);
     return false;
   }
+
   if (data && data.payload && data.payload.recordsByDate) {
-    if (!silent) {
+    const cloudIsNewer = !lastSyncedAt || !data.updated_at || data.updated_at > lastSyncedAt;
+    if (!silent || cloudIsNewer) {
       try { localStorage.setItem("daily_flow_prev", JSON.stringify(state)); } catch (e) {}
+      if (hasPendingLocalChanges) {
+        state = mergeStates(state, data.payload);
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        lastSyncedAt = data.updated_at || new Date().toISOString();
+        try { localStorage.setItem(getLastSyncStorageKey(currentUser.id), lastSyncedAt); } catch (e) {}
+        renderAll();
+        await pushCloudSyncNow(true, false);
+      } else {
+        state = data.payload;
+        state.diariesByDate = state.diariesByDate || {};
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        lastSyncedAt = data.updated_at || new Date().toISOString();
+        try { localStorage.setItem(getLastSyncStorageKey(currentUser.id), lastSyncedAt); } catch (e) {}
+        renderAll();
+      }
     }
-    state = data.payload;
-    state.diariesByDate = state.diariesByDate || {};
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-    renderAll();
-    if (!silent) showToast("클라우드에서 최신 일정을 불러왔습니다.");
+    setSyncStatus("connected");
+    if (!silent) showToast("클라우드에서 최신 데이터를 동기화했습니다.");
     return true;
-  } else if (!silent) {
-    showToast("저장된 동기화 데이터가 없거나 키를 확인해 주세요.");
   }
-  return false;
+
+  // First login for this user: auto-migrate saved legacy Sync ID if available, otherwise upload local state
+  const savedLegacyId = localStorage.getItem("daily_flow_sync_id");
+  if (savedLegacyId && !localStorage.getItem(getLegacyMigratedKey(currentUser.id, savedLegacyId))) {
+    const migrated = await importLegacySyncId(savedLegacyId, true);
+    if (migrated) return true;
+  }
+  const uploaded = await pushCloudSyncNow(true, false);
+  if (uploaded && !silent) showToast("현재 기기 데이터를 새 클라우드 계정에 저장했습니다.");
+  return uploaded;
+}
+
+async function handleAuthSession(session, eventName) {
+  const nextUser = session?.user || null;
+  const prevUid = currentUser?.id || null;
+  currentUser = nextUser;
+
+  if (!currentUser) {
+    lastSyncedAt = null;
+    setSyncStatus("guest");
+    if (eventName === "SIGNED_OUT") showToast("로그아웃되었습니다. (로컬 저장 모드)");
+    return;
+  }
+
+  lastSyncedAt = localStorage.getItem(getLastSyncStorageKey(currentUser.id)) || null;
+  if (prevUid !== currentUser.id || eventName === "SIGNED_IN" || eventName === "INITIAL_SESSION") {
+    setSyncStatus("connecting");
+    await pullCloudSync(eventName !== "SIGNED_IN");
+    if (eventName === "SIGNED_IN") {
+      $("authModal")?.classList.remove("open");
+    }
+  } else {
+    updateAuthUI();
+  }
 }
 
 // === AI 대화형 기록 (Supabase Edge Function: parse-daily-flow) ===
@@ -2146,73 +2715,219 @@ try {
 const _origSaveState = saveState;
 saveState = function() {
   _origSaveState();
-  pushCloudSync();
+  pushCloudSync(false);
 };
 
-const settingsPanel = $("view-settings");
-if (settingsPanel && !$("syncIdInput")) {
-  const syncBox = document.createElement("div");
-  syncBox.style.cssText = "margin-top:16px;padding-top:16px;border-top:1px solid var(--border);display:flex;flex-wrap:wrap;gap:8px;align-items:center";
-  syncBox.innerHTML = '<span class="muted">☁️ 기기 간 클라우드 동기화 (Sync ID):</span><input type="text" id="syncIdInput" placeholder="예: paul-daily-2026"><button type="button" id="saveSyncBtn">동기화 연결</button><button type="button" id="pullSyncBtn">지금 불러오기</button><button type="button" id="pushSyncBtn">지금 올리기</button>';
-  settingsPanel.appendChild(syncBox);
-}
-if ($("syncIdInput")) {
-  $("syncIdInput").value = localStorage.getItem("daily_flow_sync_id") || "";
-  $("saveSyncBtn").addEventListener("click", async () => {
-    const id = $("syncIdInput").value.trim();
-    if (!id) { showToast("동기화 코드를 입력해 주세요."); return; }
-    if (!sb) { showToast("Supabase 클라이언트가 초기화되지 않았습니다."); return; }
+const _origRenderAll = renderAll;
+renderAll = function() {
+  _origRenderAll();
+  updateAuthUI();
+};
 
-    const btn = $("saveSyncBtn");
-    btn.disabled = true;
-    try {
-      const { data, error } = await fetchCloudRecord(id);
-      if (error) {
-        showToast(`동기화 확인 실패: ${error.message}`);
-        return;
-      }
-      localStorage.setItem("daily_flow_sync_id", id);
-      if (data && data.payload && data.payload.recordsByDate) {
-        try { localStorage.setItem("daily_flow_prev", JSON.stringify(state)); } catch (e) {}
-        state = data.payload;
-        state.diariesByDate = state.diariesByDate || {};
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-        renderAll();
-        showToast(`기존 클라우드 데이터를 불러와 연결했습니다 (${id})`);
-      } else {
-        const ok = await pushCloudSync(false);
-        if (ok) showToast(`새 동기화 코드로 저장 및 연결 완료 (${id})`);
-      }
-    } finally {
-      btn.disabled = false;
-    }
-  });
-  $("pullSyncBtn").addEventListener("click", async () => {
-    const typedId = $("syncIdInput").value.trim();
-    if (typedId) localStorage.setItem("daily_flow_sync_id", typedId);
-    await pullCloudSync(false);
-  });
-  if ($("pushSyncBtn")) {
-    $("pushSyncBtn").addEventListener("click", async () => {
-      const id = $("syncIdInput").value.trim() || localStorage.getItem("daily_flow_sync_id") || "";
-      if (!id) { showToast("먼저 동기화 코드를 입력해 주세요."); return; }
-      const { data, error } = await fetchCloudRecord(id);
-      if (error) { showToast(`클라우드 확인 실패: ${error.message}`); return; }
-      if (data && data.payload && data.payload.recordsByDate) {
-        const confirmed = confirm("클라우드에 이미 저장된 데이터가 있습니다. 현재 기기의 데이터로 덮어쓸까요?");
-        if (!confirmed) return;
-      }
-      localStorage.setItem("daily_flow_sync_id", id);
-      await pushCloudSync(true);
-    });
+function renderSettingsSyncBox() {
+  const settingsPanel = $("view-settings");
+  if (!settingsPanel) return;
+  let syncBox = $("settingsSyncBox");
+  if (!syncBox) {
+    syncBox = document.createElement("div");
+    syncBox.id = "settingsSyncBox";
+    syncBox.style.cssText = "margin-top:16px;padding-top:16px;border-top:1px solid var(--border);display:flex;flex-wrap:wrap;gap:8px;align-items:center";
+    settingsPanel.appendChild(syncBox);
+  }
+  const isKo = state.lang === "ko";
+  if (currentUser) {
+    const email = escapeHtml(currentUser.email || "");
+    const tStr = formatSyncTime(lastSyncedAt);
+    syncBox.innerHTML = `
+      <span class="muted">☁️ ${isKo ? "클라우드 동기화 연결됨:" : "Cloud Sync:"} <strong>${email}</strong>${tStr ? ` (${escapeHtml(tStr)})` : ""}</span>
+      <button type="button" id="settingsOpenAuthBtn">${isKo ? "계정 관리" : "Account"}</button>
+      <button type="button" id="settingsPullBtn">${isKo ? "지금 불러오기" : "Sync Down"}</button>
+      <button type="button" id="settingsPushBtn">${isKo ? "지금 올리기" : "Sync Up"}</button>
+    `;
+    $("settingsOpenAuthBtn").addEventListener("click", openAuthModal);
+    $("settingsPullBtn").addEventListener("click", () => pullCloudSync(false));
+    $("settingsPushBtn").addEventListener("click", () => pushCloudSyncNow(true, true));
+  } else {
+    syncBox.innerHTML = `
+      <span class="muted">☁️ ${isKo ? "클라우드 동기화: 로그인하면 PC·모바일이 안전하게 동기화됩니다" : "Cloud Sync: Sign in to sync securely across devices"}</span>
+      <button type="button" id="settingsOpenAuthBtn" class="btn-dark">${isKo ? "Google / 이메일 로그인" : "Sign in with Google / Email"}</button>
+    `;
+    $("settingsOpenAuthBtn").addEventListener("click", openAuthModal);
   }
 }
-window.addEventListener("focus", () => pullCloudSync(true));
-  document.addEventListener("visibilitychange", () => {
-  if (document.visibilityState === "visible") pullCloudSync(true);
+
+function setAuthTab(mode) {
+  authTabMode = mode;
+  const isIn = mode === "signin";
+  $("authTabSignIn")?.classList.toggle("active", isIn);
+  $("authTabSignUp")?.classList.toggle("active", !isIn);
+  const submitBtn = $("authEmailSubmitBtn");
+  if (submitBtn) {
+    submitBtn.textContent = isIn
+      ? (state.lang === "ko" ? "로그인" : "Sign in")
+      : (state.lang === "ko" ? "회원가입" : "Sign up");
+  }
+  const pwInput = $("authPasswordInput");
+  if (pwInput) pwInput.autocomplete = isIn ? "current-password" : "new-password";
+  setAuthModalMsg("authSignedOutMsg", "");
+}
+
+function openAuthModal() {
+  setAuthModalMsg("authSignedOutMsg", "");
+  setAuthModalMsg("authSignedInMsg", "");
+  updateAuthUI();
+  $("authModal")?.classList.add("open");
+}
+
+$("authHeaderBtn")?.addEventListener("click", openAuthModal);
+$("closeAuthModalBtn")?.addEventListener("click", () => $("authModal")?.classList.remove("open"));
+$("authTabSignIn")?.addEventListener("click", () => setAuthTab("signin"));
+$("authTabSignUp")?.addEventListener("click", () => setAuthTab("signup"));
+
+// Backdrop click & Escape key to close modals cleanly
+["authModal", "obsidianModal", "proModal", "iosInstallModal"].forEach(id => {
+  const el = $(id);
+  if (el) {
+    el.addEventListener("click", e => {
+      if (e.target === el) el.classList.remove("open");
+    });
+  }
 });
-pullCloudSync(true);
+document.addEventListener("keydown", e => {
+  if (e.key === "Escape") {
+    ["authModal", "obsidianModal", "proModal", "iosInstallModal"].forEach(id => $(id)?.classList.remove("open"));
+  }
+});
+
+$("googleLoginBtn")?.addEventListener("click", async () => {
+  if (!sb) {
+    setAuthModalMsg("authSignedOutMsg", "Supabase 클라이언트가 초기화되지 않았습니다.", true);
+    return;
+  }
+  setAuthModalMsg("authSignedOutMsg", "Google 로그인 화면으로 이동합니다…", false);
+  const { error } = await sb.auth.signInWithOAuth({
+    provider: "google",
+    options: { redirectTo: getAuthRedirectUrl() }
+  });
+  if (error) {
+    const msg = /provider is not enabled|unsupported provider/i.test(String(error.message || ""))
+      ? "Supabase 대시보드 → Authentication → Providers에서 Google 로그인을 먼저 켜주세요."
+      : `Google 로그인 실패: ${error.message}`;
+    setAuthModalMsg("authSignedOutMsg", msg, true);
+  }
+});
+
+$("authEmailForm")?.addEventListener("submit", async e => {
+  e.preventDefault();
+  if (!sb) {
+    setAuthModalMsg("authSignedOutMsg", "Supabase 클라이언트가 초기화되지 않았습니다.", true);
+    return;
+  }
+  const email = $("authEmailInput").value.trim();
+  const password = $("authPasswordInput").value;
+  if (!email || password.length < 6) {
+    setAuthModalMsg("authSignedOutMsg", "이메일과 6자 이상 비밀번호를 입력해 주세요.", true);
+    return;
+  }
+  const btn = $("authEmailSubmitBtn");
+  btn.disabled = true;
+  try {
+    if (authTabMode === "signin") {
+      const { error } = await sb.auth.signInWithPassword({ email, password });
+      if (error) setAuthModalMsg("authSignedOutMsg", `로그인 실패: ${error.message}`, true);
+    } else {
+      const { data, error } = await sb.auth.signUp({
+        email,
+        password,
+        options: { emailRedirectTo: getAuthRedirectUrl() }
+      });
+      if (error) {
+        setAuthModalMsg("authSignedOutMsg", `회원가입 실패: ${error.message}`, true);
+      } else if (data?.user && !data?.session) {
+        setAuthModalMsg("authSignedOutMsg", "인증 메일을 보냈습니다. 메일함에서 확인 후 로그인해 주세요.", false);
+      } else {
+        setAuthModalMsg("authSignedOutMsg", "가입 및 로그인이 완료되었습니다!", false);
+      }
+    }
+  } finally {
+    btn.disabled = false;
+  }
+});
+
+$("authResetPwBtn")?.addEventListener("click", async () => {
+  if (!sb) return;
+  const email = $("authEmailInput").value.trim();
+  if (!email) {
+    setAuthModalMsg("authSignedOutMsg", "비밀번호를 재설정할 이메일 주소를 먼저 입력해 주세요.", true);
+    return;
+  }
+  const { error } = await sb.auth.resetPasswordForEmail(email, { redirectTo: getAuthRedirectUrl() });
+  if (error) setAuthModalMsg("authSignedOutMsg", `메일 발송 실패: ${error.message}`, true);
+  else setAuthModalMsg("authSignedOutMsg", "비밀번호 재설정 메일을 보냈습니다.", false);
+});
+
+$("authSyncPullBtn")?.addEventListener("click", async () => {
+  const ok = await pullCloudSync(false);
+  if (ok) setAuthModalMsg("authSignedInMsg", "최신 클라우드 데이터와 동기화되었습니다.", false);
+});
+
+$("authSyncPushBtn")?.addEventListener("click", async () => {
+  const ok = await pushCloudSyncNow(true, true);
+  if (ok) setAuthModalMsg("authSignedInMsg", "현재 기기 데이터를 클라우드에 저장했습니다.", false);
+});
+
+$("legacyMigrateBtn")?.addEventListener("click", async () => {
+  const id = $("legacySyncIdInput")?.value.trim() || "";
+  if (!id) {
+    setAuthModalMsg("authSignedInMsg", "이전 Sync ID(예: paul)를 입력해 주세요.", true);
+    return;
+  }
+  const btn = $("legacyMigrateBtn");
+  btn.disabled = true;
+  try {
+    await importLegacySyncId(id, false);
+  } finally {
+    btn.disabled = false;
+  }
+});
+
+$("authSignOutBtn")?.addEventListener("click", async () => {
+  if (!sb) return;
+  if (hasPendingLocalChanges) await pushCloudSyncNow(false, false);
+  await sb.auth.signOut();
+  $("authModal")?.classList.remove("open");
+});
+
+window.addEventListener("focus", () => { if (currentUser) pullCloudSync(true); });
+document.addEventListener("visibilitychange", () => {
+  if (document.visibilityState === "visible" && currentUser) pullCloudSync(true);
+});
+window.addEventListener("pagehide", () => {
+  if (currentUser && hasPendingLocalChanges) pushCloudSyncNow(false, false);
+});
+
+async function initAuthAndSync() {
+  if (!sb) {
+    setSyncStatus("error");
+    return;
+  }
+  sb.auth.onAuthStateChange((event, session) => {
+    setTimeout(() => { handleAuthSession(session, event); }, 0);
+  });
+  try {
+    const { data, error } = await sb.auth.getSession();
+    if (error) {
+      setSyncStatus("error");
+      return;
+    }
+    await handleAuthSession(data?.session || null, "INITIAL_SESSION");
+  } catch (e) {
+    setSyncStatus("error");
+  }
+}
+
 renderAll();
+initAuthAndSync();
 </script>
 </body>
 </html>

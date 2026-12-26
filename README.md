@@ -1,4 +1,4 @@
-# MeGo v2.4.1
+# MeGo v2.5.0
 
 24시간 원형 타임 다이얼, 데일리 습관 트래커, AI 대화형 기록을 결합한 **Local-first PWA** 일정 관리 웹 앱입니다.
 
@@ -24,9 +24,10 @@
 - 주간(월~일) 도트 매트릭스로 데일리 습관 달성 현황을 간편하게 기록합니다.
 - 오늘의 완료율, 집중 시간, 연속 달성 일수(Streak)를 자동으로 집계합니다.
 
-### 4. Supabase 동기화
+### 4. Google 로그인 & Supabase 클라우드 동기화
 - 기본적으로 브라우저 `localStorage`에 즉시 저장되는 Local-first 방식으로 동작합니다.
-- `설정` 탭에서 **Sync ID**를 등록하면 Supabase 클라우드(`daily_flow_sync`)와 연동되어 PC·모바일 등 여러 기기 간 일정·습관·일기를 동기화할 수 있습니다.
+- 상단 **`로그인`** 버튼에서 **Google 계정(또는 이메일)**으로 로그인하면 Supabase Auth + RLS(`mego_user_state`)로 본인 계정 전용 클라우드 동기화가 활성화됩니다.
+- 기존 Sync ID(`daily_flow_sync`) 사용자는 첫 로그인 시 자동 또는 1클릭으로 기존 데이터를 안전하게 계정에 이전할 수 있습니다.
 
 ### 5. PWA (Progressive Web App)
 - `manifest.json`과 Service Worker(`sw.js`)를 통해 오프라인 환경에서도 실행할 수 있습니다.
@@ -36,6 +37,7 @@
 
 - `index.html`: 앱 UI, 스타일, 로직 및 Supabase 동기화/AI 호출 통합 파일
 - `manifest.json`: PWA 앱 메타데이터 및 아이콘 설정
-- `sw.js`: 오프라인 캐싱용 Service Worker (`mego-v2.4.1`)
+- `sw.js`: 오프라인 캐싱용 Service Worker (`mego-v2.5.0`, HTML Network-first)
 - `icon.svg`: 앱 아이콘
 - `supabase/functions/parse-daily-flow/index.ts`: Gemini 연동 Supabase Edge Function
+- `supabase/migrations/20261226_mego_auth_rls.sql`: 인증 기반 클라우드 동기화 테이블 및 RLS 마이그레이션
