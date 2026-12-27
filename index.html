@@ -3,7 +3,17 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>MeGo · v3.0.0</title>
+<title>MeGo · Your AI Daily Companion</title>
+<meta name="description" content="나를 앞으로 가게 만드는 24시간 서카디언 타임 다이얼, 데일리 습관 트래커 & AI 대화형 일기 동반자">
+<meta property="og:type" content="website">
+<meta property="og:title" content="MeGo — 나를 앞으로 가게 만드는 AI 하루 동반자">
+<meta property="og:description" content="24시간 원형 타임 다이얼, 습관 트래커, 말로 기록하는 AI 일기·일정 관리 PWA">
+<meta property="og:url" content="https://paulkim910728.github.io/TODO/">
+<meta property="og:image" content="https://paulkim910728.github.io/TODO/icon-512.png">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="MeGo — Your AI Daily Companion">
+<meta name="twitter:description" content="24-hour circadian time dial, daily habits & conversational AI journal.">
+<meta name="twitter:image" content="https://paulkim910728.github.io/TODO/icon-512.png">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0"></script>
 <link rel="icon" type="image/png" href="./icon-512.png">
 <link rel="icon" type="image/svg+xml" href="./icon.svg">
@@ -663,7 +673,27 @@ body.dark .tb-card.lavender { --tone-wash: rgba(139, 92, 246, 0.14); --tone-bord
   margin-top: 9px; padding-top: 9px; border-top: 1px dashed var(--border-strong);
   display: flex; flex-direction: column; gap: 5px; font-size: 0.8rem; color: var(--text-sec);
 }
-.tb-actions { display: flex; gap: 4px; margin-top: 8px; opacity: 0.68; transition: opacity 0.15s; }
+.tb-sub-form {
+  margin-top: 8px; display: flex; gap: 6px; align-items: center;
+}
+.tb-sub-form input {
+  flex: 1; min-width: 0; padding: 5px 10px; font-size: 0.78rem;
+  background: var(--surface-solid); border-color: var(--border-strong);
+}
+.tb-sub-form button { padding: 5px 10px; font-size: 0.75rem; }
+.routine-list {
+  margin-top: 12px; display: flex; flex-wrap: wrap; gap: 6px;
+}
+.routine-chip {
+  display: inline-flex; align-items: center; gap: 6px;
+  padding: 5px 10px; border-radius: 999px; font-size: 0.76rem;
+  background: var(--surface-sub); border: 1px solid var(--border); color: var(--text);
+}
+.routine-chip button {
+  border: 0; background: transparent; color: var(--text-muted); padding: 0 2px; font-size: 0.8rem;
+}
+.routine-chip button:hover { color: #EF4444; }
+.tb-actions { display: flex; gap: 4px; margin-top: 8px; opacity: 0.68; transition: opacity 0.15s; flex-wrap: wrap; }
 .tb-card:hover .tb-actions, .tb-actions:focus-within { opacity: 1; }
 @media (hover: none) { .tb-actions { opacity: 0.92; } }
 .tb-actions button {
@@ -837,7 +867,7 @@ body.dark .btn-danger-ghost { color: #F87171; border-color: rgba(248, 113, 113, 
           <img src="./icon-512.png" alt="MeGo" width="36" height="36" style="width:100%;height:100%;object-fit:cover;display:block">
         </span>
         <h1>Me<span class="brand-go">Go</span></h1>
-        <span class="ver-pill">v3.0</span>
+        <span class="ver-pill">BETA</span>
       </div>
       <div class="date-nav">
         <button type="button" id="prevDayBtn" title="이전 날" aria-label="이전 날">‹</button>
@@ -855,7 +885,6 @@ body.dark .btn-danger-ghost { color: #F87171; border-color: rgba(248, 113, 113, 
       <button type="button" id="headerThemeBtn" class="btn-icon" title="다크 모드 전환" aria-label="다크 모드 전환">🌙</button>
       <button type="button" id="langBtn" class="btn-ghost-pill">KO</button>
       <button type="button" id="obsidianBtn" class="btn-dark"><span>✦</span><span data-i18n="exportObsidian">Obsidian</span></button>
-      <button type="button" id="proBadgeBtn" class="btn-pro free">FREE</button>
     </div>
   </header>
 
@@ -873,6 +902,10 @@ body.dark .btn-danger-ghost { color: #F87171; border-color: rgba(248, 113, 113, 
   <div id="rolloverBanner" class="banner banner-info">
     <span id="rolloverText"></span>
     <button type="button" id="rolloverBtn" data-i18n="bringRollover">오늘로 가져오기</button>
+  </div>
+  <div id="sampleBanner" class="banner banner-info">
+    <span id="sampleBannerText">✨ 체험용 샘플 일정이 표시되고 있습니다. 내 하루로 바로 시작해 보세요!</span>
+    <button type="button" id="clearSampleBannerBtn">샘플 비우고 시작하기</button>
   </div>
 
   <main id="view-day" class="view-panel active">
@@ -1056,10 +1089,6 @@ body.dark .btn-danger-ghost { color: #F87171; border-color: rgba(248, 113, 113, 
             <input type="text" id="habitInput" placeholder="새 데일리 습관 입력 (예: 아침 회고)">
             <button type="submit" data-i18n="addHabitBtn">+ 추가</button>
           </form>
-          <div class="limit-bar" id="limitBar">
-            <span id="limitText">3 / 3 무료 한도</span>
-            <button type="button" id="openUpgradeFromLimit" data-i18n="upgradePro">Pro 업그레이드 →</button>
-          </div>
         </section>
 
         <section class="card">
@@ -1131,7 +1160,8 @@ body.dark .btn-danger-ghost { color: #F87171; border-color: rgba(248, 113, 113, 
       <button type="button" id="importJsonBtn" data-i18n="importJson">JSON 불러오기</button>
       <input type="file" id="importFile" accept="application/json" hidden>
       <button type="button" id="undoBtn" data-i18n="undoBackup">↩ 직전 데이터 복구</button>
-      <button type="button" id="sampleResetBtn" data-i18n="resetSample">샘플 데이터 초기화</button>
+      <button type="button" id="clearFreshBtn" data-i18n="clearFresh">빈 화면으로 시작</button>
+      <button type="button" id="sampleResetBtn" data-i18n="resetSample">샘플 데이터 보기</button>
     </div>
     <div style="margin-top:16px;display:flex;align-items:center;gap:8px;flex-wrap:wrap">
       <span class="muted">💼 업무 시간 표시:</span>
@@ -1140,11 +1170,15 @@ body.dark .btn-danger-ghost { color: #F87171; border-color: rgba(248, 113, 113, 
         <input type="checkbox" id="workOn"> 평일 업무 블록 표시
       </label>
     </div>
+    <div id="settingsRoutinesBox" style="margin-top:16px;padding-top:16px;border-top:1px solid var(--border)" hidden>
+      <div class="muted" style="font-weight:700">🔁 등록된 반복 일정</div>
+      <div id="settingsRoutinesList" class="routine-list"></div>
+    </div>
   </section>
 
   <footer>
-    <span>MeGo v3.0.0 · Solaris Flow Edition · Local-first PWA</span>
-    <span>Personal AI Companion · Contact: support@mego.app</span>
+    <span>MeGo v3.1.0 Open Beta · Local-first PWA &amp; Cloud Sync</span>
+    <span>Personal AI Companion</span>
   </footer>
 </div>
 
@@ -1226,15 +1260,6 @@ body.dark .btn-danger-ghost { color: #F87171; border-color: rgba(248, 113, 113, 
         <button type="button" id="authSyncPushBtn" style="width:100%;padding:8px">☁️ 현재 기기 데이터를 클라우드에 올리기</button>
       </div>
 
-      <div class="legacy-box" id="legacyMigrateBox">
-        <div style="font-size:0.76rem;font-weight:700;color:var(--text-sec)">이전 Sync ID 데이터 가져오기 (1회 이전)</div>
-        <div class="legacy-row">
-          <input type="text" id="legacySyncIdInput" placeholder="예: paul">
-          <button type="button" id="legacyMigrateBtn">가져오기</button>
-        </div>
-        <div class="muted" style="font-size:0.72rem">예전에 Sync ID로 저장해 둔 기록이 있다면 Google 계정에 안전하게 병합합니다.</div>
-      </div>
-
       <div id="authSignedInMsg" class="auth-msg" role="status" hidden></div>
       <button type="button" id="authSignOutBtn" class="btn-danger-ghost" style="padding:8px">로그아웃</button>
     </div>
@@ -1249,37 +1274,7 @@ body.dark .btn-danger-ghost { color: #F87171; border-color: rgba(248, 113, 113, 
     </div>
     <pre id="obsidianPreview"></pre>
     <div style="display:flex;gap:8px;justify-content:flex-end">
-      <button type="button" id="copyObsidianBtn" class="btn-dark">마크다운 복사 (PRO)</button>
-    </div>
-  </div>
-</div>
-
-<div id="proModal" class="modal-backdrop">
-  <div class="modal">
-    <div class="card-head" style="margin-bottom:0">
-      <span class="card-title">MeGo Pro</span>
-      <button type="button" id="closeProModal">✕</button>
-    </div>
-    <p class="muted">무제한 데일리 습관 트래킹, 옵시디언 Daily Note 원클릭 내보내기, 클라우드 동기화 권한을 잠금 해제하세요.</p>
-    <div class="plan-cards">
-      <div class="plan-box">
-        <div class="muted">월간 구독</div>
-        <div style="font-size:1.3rem;font-weight:700;margin:4px 0">$12 <span class="muted">/ 월</span></div>
-        <button type="button" id="buyMonthlyBtn" style="width:100%;margin-top:8px">월간 플랜 시작</button>
-      </div>
-      <div class="plan-box highlight">
-        <div style="font-size:0.74rem;font-weight:700;color:var(--pro-purple)">EARLY ADOPTER</div>
-        <div style="font-size:1.3rem;font-weight:700;margin:4px 0">$49 <span class="muted">평생권</span></div>
-        <button type="button" id="buyLifetimeBtn" class="btn-pro" style="width:100%;margin-top:8px;border-radius:10px;padding:7px">평생 라이선스 구매</button>
-      </div>
-    </div>
-    <div style="display:flex;gap:6px">
-      <input type="text" id="licenseKeyInput" placeholder="라이선스 키 입력 (예: MEGO-PRO-2026)" style="flex:1">
-      <button type="button" id="activateKeyBtn">인증</button>
-    </div>
-    <div style="border-top:1px solid var(--border);padding-top:10px;display:flex;justify-content:space-between;align-items:center">
-      <span class="muted">개발자 테스트용 모드 전환:</span>
-      <button type="button" id="toggleProDemoBtn">Pro 모드 켜기 / 끄기</button>
+      <button type="button" id="copyObsidianBtn" class="btn-dark">마크다운 복사</button>
     </div>
   </div>
 </div>
@@ -1298,7 +1293,6 @@ body.dark .btn-danger-ghost { color: #F87171; border-color: rgba(248, 113, 113, 
 
 <script>
 const STORAGE_KEY = "daily_flow_todo_v1_1";
-const FREE_HABIT_LIMIT = 3;
 const TONE_COLORS = {
   amber: "#F59E0B", blue: "#3B82F6", coral: "#F43F5E", sage: "#10B981", lavender: "#8B5CF6"
 };
@@ -1314,7 +1308,7 @@ const I18N = {
     thisWeek: "이번 주", periodTitle: "시간대별 리듬 분석", recentDiariesTitle: "최근 AI 일기 아카이브",
     settingsTitle: "환경 설정 및 백업", darkToggle: "다크 모드 전환", chimeTest: "정각 알림 테스트",
     exportJson: "JSON 백업 내보내기", importJson: "JSON 불러오기", undoBackup: "↩ 직전 데이터 복구",
-    resetSample: "샘플 데이터 초기화", aiTitle: "MeGo AI 기록",
+    clearFresh: "빈 화면으로 시작", resetSample: "샘플 데이터 보기", aiTitle: "MeGo AI 기록",
     aiSubtitle: "오늘 한 일을 편하게 말하면 일기와 일정을 한 번에 정리합니다",
     aiAnalyzeBtn: "AI 분석", aiPreviewTitle: "AI 분석 미리보기", aiDiaryLabel: "오늘의 일기 요약 (수정 가능)",
     aiItemsLabel: "추출된 타임블록 일정", aiCancelBtn: "취소", aiSaveBtn: "저장 / 반영", diaryTag: "오늘의 일기",
@@ -1332,7 +1326,7 @@ const I18N = {
     thisWeek: "This Week", periodTitle: "Rhythm Analytics", recentDiariesTitle: "Recent AI Diaries",
     settingsTitle: "Preferences & Backup", darkToggle: "Toggle Dark Mode", chimeTest: "Test Chime",
     exportJson: "Export JSON", importJson: "Import JSON", undoBackup: "↩ Undo Restore",
-    resetSample: "Reset Sample Data", aiTitle: "MeGo AI Log",
+    clearFresh: "Start Fresh", resetSample: "Load Sample Data", aiTitle: "MeGo AI Log",
     aiSubtitle: "Speak or type your day to save both diary & schedule",
     aiAnalyzeBtn: "Analyze", aiPreviewTitle: "AI Preview", aiDiaryLabel: "Daily Diary Summary (editable)",
     aiItemsLabel: "Extracted Time-Block Items", aiCancelBtn: "Cancel", aiSaveBtn: "Save & Apply", diaryTag: "Daily Diary",
@@ -1527,6 +1521,29 @@ function parseQuick(raw) {
   };
 }
 
+function createEmptyState() {
+  return {
+    dark: Boolean(state?.dark),
+    lang: state?.lang || (navigator.language && navigator.language.toLowerCase().startsWith("ko") ? "ko" : "en"),
+    work: state?.work || { on: true, start: "08:00", end: "17:00" },
+    offDays: {},
+    routines: [],
+    habits: [
+      { id: "h1", title: "아침 회고", logs: {} },
+      { id: "h2", title: "독서 30분", logs: {} },
+      { id: "h3", title: "운동 40분", logs: {} }
+    ],
+    recordsByDate: { [toDateKey()]: [] },
+    diariesByDate: {}
+  };
+}
+
+function isSampleStateActive() {
+  const sampleIds = new Set(["t1", "t2", "t3", "t4", "t5"]);
+  const todayItems = state.recordsByDate?.[selectedDate] || [];
+  return todayItems.length > 0 && todayItems.every(it => sampleIds.has(it.id));
+}
+
 function applyI18n() {
   const dict = I18N[state.lang] || I18N.ko;
   document.documentElement.lang = state.lang;
@@ -1534,8 +1551,6 @@ function applyI18n() {
     const k = el.getAttribute("data-i18n");
     if (dict[k]) el.textContent = dict[k];
   });
-  $("proBadgeBtn").textContent = state.isPro ? "PRO" : "FREE";
-  $("proBadgeBtn").classList.toggle("free", !state.isPro);
   if ($("langBtn")) $("langBtn").textContent = state.lang === "ko" ? "KO" : "EN";
   if ($("headerThemeBtn")) $("headerThemeBtn").textContent = state.dark ? "☀️" : "🌙";
 }
@@ -1827,12 +1842,6 @@ function renderHabits() {
   const count = state.habits.length;
   const doneToday = state.habits.filter(h => h.logs && h.logs[selectedDate]).length;
   $("habitCountBadge").textContent = `${doneToday} / ${count}`;
-  if ($("limitBar")) {
-    $("limitBar").hidden = Boolean(state.isPro || count < FREE_HABIT_LIMIT);
-  }
-  $("limitText").textContent = state.lang === "ko"
-    ? `무료 한도 ${count}/${FREE_HABIT_LIMIT} 사용 중`
-    : `Free limit ${count}/${FREE_HABIT_LIMIT}`;
 }
 
 function setDetailedFormOpen(open) {
@@ -1955,30 +1964,73 @@ function renderTasks() {
     }
 
     if (!ro) {
+      const subForm = document.createElement("form");
+      subForm.className = "tb-sub-form";
+      subForm.hidden = true;
+      const subInput = document.createElement("input");
+      subInput.type = "text";
+      subInput.placeholder = state.lang === "ko" ? "세부 항목 입력 후 Enter..." : "Add subtask and press Enter...";
+      const subAddBtn = document.createElement("button");
+      subAddBtn.type = "submit";
+      subAddBtn.className = "btn-dark";
+      subAddBtn.style.borderRadius = "8px";
+      subAddBtn.textContent = state.lang === "ko" ? "추가" : "Add";
+      const subCloseBtn = document.createElement("button");
+      subCloseBtn.type = "button";
+      subCloseBtn.textContent = "✕";
+      subCloseBtn.addEventListener("click", () => { subForm.hidden = true; });
+      subForm.append(subInput, subAddBtn, subCloseBtn);
+      subForm.addEventListener("submit", ev => {
+        ev.preventDefault();
+        const t = subInput.value.trim();
+        if (!t) return;
+        item.subItems = item.subItems || [];
+        item.subItems.push({ id: "sub_" + Date.now(), text: t, done: false });
+        saveState(); renderAll();
+      });
+      card.appendChild(subForm);
+
       const acts = document.createElement("div");
       acts.className = "tb-actions";
       const subBtn = document.createElement("button");
       subBtn.type = "button";
-      subBtn.textContent = "+ 세부항목";
+      subBtn.textContent = state.lang === "ko" ? "+ 세부항목" : "+ Subtask";
       subBtn.addEventListener("click", () => {
-        const t = prompt("세부 체크 항목 입력:");
-        if (!t || !t.trim()) return;
-        item.subItems = item.subItems || [];
-        item.subItems.push({ id: "sub_" + Date.now(), text: t.trim(), done: false });
-        saveState(); renderAll();
+        subForm.hidden = !subForm.hidden;
+        if (!subForm.hidden) subInput.focus();
       });
       const editBtn = document.createElement("button");
       editBtn.type = "button";
-      editBtn.textContent = "수정";
+      editBtn.textContent = state.lang === "ko" ? "수정" : "Edit";
       editBtn.addEventListener("click", () => startEdit(item));
+      acts.append(subBtn, editBtn);
+
+      if ((item.repeat && item.repeat !== "none") || item.routineId) {
+        const stopRepBtn = document.createElement("button");
+        stopRepBtn.type = "button";
+        stopRepBtn.textContent = state.lang === "ko" ? "🔁 반복 해제" : "Stop Repeat";
+        stopRepBtn.addEventListener("click", () => {
+          state.routines = (state.routines || []).filter(r =>
+            item.routineId
+              ? r.id !== item.routineId
+              : !(r.title === item.title && r.start === item.start && r.end === item.end)
+          );
+          item.repeat = "none";
+          delete item.routineId;
+          saveState(); renderAll();
+          showToast(state.lang === "ko" ? "반복 일정을 해제했습니다." : "Recurring schedule stopped.");
+        });
+        acts.appendChild(stopRepBtn);
+      }
+
       const delBtn = document.createElement("button");
       delBtn.type = "button";
-      delBtn.textContent = "삭제";
+      delBtn.textContent = state.lang === "ko" ? "삭제" : "Delete";
       delBtn.addEventListener("click", () => {
         state.recordsByDate[selectedDate] = state.recordsByDate[selectedDate].filter(x => x.id !== item.id);
         saveState(); renderAll();
       });
-      acts.append(subBtn, editBtn, delBtn);
+      acts.appendChild(delBtn);
       card.appendChild(acts);
     }
 
@@ -2419,6 +2471,32 @@ function formatDateDisplay(key) {
   return isToday ? `${enMon} ${d} (${enDow}) · Today` : `${enMon} ${d}, ${y} (${enDow})`;
 }
 
+function renderRoutinesSettings() {
+  const box = $("settingsRoutinesBox");
+  const list = $("settingsRoutinesList");
+  if (!box || !list) return;
+  const routines = state.routines || [];
+  box.hidden = routines.length === 0;
+  list.innerHTML = "";
+  routines.forEach(r => {
+    const chip = document.createElement("span");
+    chip.className = "routine-chip";
+    const repLabel = r.repeat === "daily" ? "매일" : (r.repeat === "weekdays" ? "평일" : r.repeat);
+    chip.innerHTML = `<span>🔁 ${escapeHtml(repLabel)} · ${escapeHtml(r.start)}-${escapeHtml(r.end)} <strong>${escapeHtml(r.title)}</strong></span>`;
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.title = "반복 해제";
+    btn.textContent = "×";
+    btn.addEventListener("click", () => {
+      state.routines = (state.routines || []).filter(x => x.id !== r.id);
+      saveState(); renderAll();
+      showToast("반복 일정을 해제했습니다.");
+    });
+    chip.appendChild(btn);
+    list.appendChild(chip);
+  });
+}
+
 function renderAll() {
   const todayKey = toDateKey();
   getItemsForDate(todayKey);
@@ -2427,6 +2505,7 @@ function renderAll() {
   $("selectedDateLabel").textContent = formatDateDisplay(selectedDate);
   if ($("todayBtn")) $("todayBtn").hidden = selectedDate === todayKey;
   $("readonlyBanner").classList.toggle("show", isReadOnly());
+  if ($("sampleBanner")) $("sampleBanner").classList.toggle("show", !isReadOnly() && isSampleStateActive());
   $("workStart").value = state.work.start;
   $("workEnd").value = state.work.end;
   $("workOn").checked = state.work.on;
@@ -2436,6 +2515,7 @@ function renderAll() {
   renderHabits();
   renderTasks();
   renderMetrics();
+  renderRoutinesSettings();
 }
 
 document.querySelectorAll("#topTabs button").forEach(btn => {
@@ -2509,13 +2589,15 @@ $("addForm").addEventListener("submit", e => {
     editingId = null;
     $("addSubmitBtn").textContent = I18N[state.lang].addBtn;
   } else {
+    const routineId = repeat !== "none" ? "r_" + Date.now() : undefined;
     const newItem = {
       id: "t_" + Date.now(), scope, tone: selectedTone, title, start, end,
-      done: false, notified: false, subItems: [], repeat
+      done: false, notified: false, subItems: [], repeat,
+      ...(routineId ? { routineId } : {})
     };
     getItemsForDate(selectedDate).push(newItem);
     if (repeat !== "none") {
-      state.routines.push({ id: "r_" + Date.now(), scope, tone: selectedTone, title, start, end, repeat, from: selectedDate });
+      state.routines.push({ id: routineId, scope, tone: selectedTone, title, start, end, repeat, from: selectedDate });
     }
   }
   $("titleInput").value = "";
@@ -2524,12 +2606,9 @@ $("addForm").addEventListener("submit", e => {
 
 $("habitForm").addEventListener("submit", e => {
   e.preventDefault();
+  if (isReadOnly()) return;
   const title = $("habitInput").value.trim();
   if (!title) return;
-  if (!state.isPro && state.habits.length >= FREE_HABIT_LIMIT) {
-    $("proModal").classList.add("open");
-    return;
-  }
   state.habits.push({ id: "h_" + Date.now(), title, logs: {} });
   $("habitInput").value = "";
   saveState(); renderAll();
@@ -2555,36 +2634,19 @@ $("toggleDetailedFormBtn")?.addEventListener("click", () => {
 });
 $("closeObsidianModal").addEventListener("click", () => $("obsidianModal").classList.remove("open"));
 $("copyObsidianBtn").addEventListener("click", () => {
-  if (!state.isPro) {
-    $("obsidianModal").classList.remove("open");
-    $("proModal").classList.add("open");
-    return;
-  }
   navigator.clipboard.writeText($("obsidianPreview").textContent);
-  showToast("옵시디언 Daily Note가 클립보드에 복사되었습니다!");
+  showToast(state.lang === "ko" ? "옵시디언 Daily Note가 클립보드에 복사되었습니다!" : "Copied Daily Note Markdown!");
 });
 
-$("proBadgeBtn").addEventListener("click", () => $("proModal").classList.add("open"));
-$("openUpgradeFromLimit").addEventListener("click", () => $("proModal").classList.add("open"));
-$("closeProModal").addEventListener("click", () => $("proModal").classList.remove("open"));
-$("toggleProDemoBtn").addEventListener("click", () => {
-  state.isPro = !state.isPro;
-  saveState(); renderAll();
-  showToast(state.isPro ? "Pro 모드가 활성화되었습니다." : "Free 모드로 전환되었습니다.");
-});
-$("activateKeyBtn").addEventListener("click", () => {
-  const k = $("licenseKeyInput").value.trim();
-  if (k.length >= 6) {
-    state.isPro = true;
-    saveState(); renderAll();
-    $("proModal").classList.remove("open");
-    showToast("Pro 라이선스가 인증되었습니다!");
-  } else {
-    showToast("유효한 라이선스 키를 입력해 주세요.");
-  }
-});
-$("buyMonthlyBtn").addEventListener("click", () => showToast("Lemon Squeezy 월간 체크아웃 URL을 연결해 주세요."));
-$("buyLifetimeBtn").addEventListener("click", () => showToast("Lemon Squeezy 평생권 체크아웃 URL을 연결해 주세요."));
+function clearToFreshState() {
+  try { localStorage.setItem("daily_flow_prev", JSON.stringify(state)); } catch (e) {}
+  state = createEmptyState();
+  saveState();
+  renderAll();
+  showToast(state.lang === "ko" ? "샘플을 비웠습니다. 오늘 하루를 시작해 보세요!" : "Cleared sample data. Ready for your day!");
+}
+$("clearSampleBannerBtn")?.addEventListener("click", clearToFreshState);
+$("clearFreshBtn")?.addEventListener("click", clearToFreshState);
 
 $("weekPrev").addEventListener("click", () => { weekStart = addDays(weekStart, -7); renderWeek(); });
 $("weekNext").addEventListener("click", () => { weekStart = addDays(weekStart, 7); renderWeek(); });
@@ -2703,9 +2765,6 @@ function getAuthRedirectUrl() {
 function getLastSyncStorageKey(uid) {
   return `mego_last_synced_at_${uid}`;
 }
-function getLegacyMigratedKey(uid, syncId) {
-  return `mego_legacy_migrated_${uid}_${syncId}`;
-}
 
 function setAuthModalMsg(elId, msg, isError = false) {
   const el = $(elId);
@@ -2808,11 +2867,6 @@ function updateAuthUI() {
         syncLbl.textContent = tStr
           ? (isKo ? `마지막 동기화: ${tStr}` : `Last synced: ${tStr}`)
           : (isKo ? "아직 클라우드 동기화 기록이 없습니다" : "Not synced yet");
-      }
-
-      const legacyInput = $("legacySyncIdInput");
-      if (legacyInput && !legacyInput.value) {
-        legacyInput.value = localStorage.getItem("daily_flow_sync_id") || "";
       }
     } else {
       inView.style.display = "none";
@@ -2927,39 +2981,6 @@ async function fetchUserCloudRecord() {
     .maybeSingle();
 }
 
-async function importLegacySyncId(rawSyncId, isAuto = false) {
-  const cleanId = String(rawSyncId || "").trim();
-  if (!sb || !currentUser || !cleanId) return false;
-  try {
-    const { data, error } = await sb.rpc("claim_legacy_sync", { p_sync_id: cleanId });
-    if (error) {
-      if (!isAuto) setAuthModalMsg("authSignedInMsg", `이전 데이터 가져오기 실패: ${error.message}`, true);
-      return false;
-    }
-    const row = Array.isArray(data) ? data[0] : data;
-    if (!row || !row.payload || !row.payload.recordsByDate) {
-      if (!isAuto) setAuthModalMsg("authSignedInMsg", `'${cleanId}'로 저장된 이전 데이터를 찾지 못했습니다.`, true);
-      return false;
-    }
-    try { localStorage.setItem("daily_flow_prev", JSON.stringify(state)); } catch (e) {}
-    state = mergeStates(state, row.payload);
-    state.diariesByDate = state.diariesByDate || {};
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-    localStorage.setItem(getLegacyMigratedKey(currentUser.id, cleanId), "1");
-    renderAll();
-    const ok = await pushCloudSyncNow(true, false);
-    if (ok) {
-      const msg = `기존 Sync ID(${cleanId}) 데이터를 계정으로 안전하게 이전했습니다!`;
-      if (!isAuto) setAuthModalMsg("authSignedInMsg", msg, false);
-      showToast(msg);
-    }
-    return ok;
-  } catch (err) {
-    if (!isAuto) setAuthModalMsg("authSignedInMsg", `이전 실패: ${err.message || err}`, true);
-    return false;
-  }
-}
-
 async function pushCloudSyncNow(force = false, showSuccessToast = false) {
   if (!sb || !currentUser) return false;
   if (isSyncingNow && !force) return false;
@@ -3049,12 +3070,7 @@ async function pullCloudSync(silent = false) {
     return true;
   }
 
-  // First login for this user: auto-migrate saved legacy Sync ID if available, otherwise upload local state
-  const savedLegacyId = localStorage.getItem("daily_flow_sync_id");
-  if (savedLegacyId && !localStorage.getItem(getLegacyMigratedKey(currentUser.id, savedLegacyId))) {
-    const migrated = await importLegacySyncId(savedLegacyId, true);
-    if (migrated) return true;
-  }
+  // First login for this user: upload current local state to initialize cloud account
   const uploaded = await pushCloudSyncNow(true, false);
   if (uploaded && !silent) showToast("현재 기기 데이터를 새 클라우드 계정에 저장했습니다.");
   return uploaded;
@@ -3240,6 +3256,15 @@ if ($("aiForm")) {
       showToast("Supabase 클라이언트가 초기화되지 않았습니다.");
       return;
     }
+    if (!currentUser) {
+      const needAuthMsg = state.lang === "ko"
+        ? "AI 분석은 로그인 후 이용할 수 있습니다. Google 또는 이메일로 로그인해 주세요."
+        : "Please sign in with Google or email to use AI analysis.";
+      setAiStatus(needAuthMsg, true);
+      showToast(needAuthMsg);
+      openAuthModal();
+      return;
+    }
 
     const btn = $("aiAnalyzeBtn");
     const prevLabel = btn.textContent;
@@ -3293,7 +3318,15 @@ if ($("aiForm")) {
         summary,
         items
       };
-      setAiStatus("");
+      if (data.quota && typeof data.quota.remaining === "number") {
+        setAiStatus(
+          state.lang === "ko"
+            ? `분석 완료 · 오늘 남은 AI 호출 ${data.quota.remaining}/${data.quota.limit}회`
+            : `Done · ${data.quota.remaining}/${data.quota.limit} AI calls left today`
+        );
+      } else {
+        setAiStatus("");
+      }
       renderAiPreview();
     } catch (err) {
       console.error("AI parse error:", err);
@@ -3488,7 +3521,7 @@ $("authTabSignIn")?.addEventListener("click", () => setAuthTab("signin"));
 $("authTabSignUp")?.addEventListener("click", () => setAuthTab("signup"));
 
 // Backdrop click & Escape key to close modals cleanly
-["authModal", "obsidianModal", "proModal", "iosInstallModal"].forEach(id => {
+["authModal", "obsidianModal", "iosInstallModal"].forEach(id => {
   const el = $(id);
   if (el) {
     el.addEventListener("click", e => {
@@ -3498,7 +3531,7 @@ $("authTabSignUp")?.addEventListener("click", () => setAuthTab("signup"));
 });
 document.addEventListener("keydown", e => {
   if (e.key === "Escape") {
-    ["authModal", "obsidianModal", "proModal", "iosInstallModal"].forEach(id => $(id)?.classList.remove("open"));
+    ["authModal", "obsidianModal", "iosInstallModal"].forEach(id => $(id)?.classList.remove("open"));
   }
 });
 
@@ -3577,21 +3610,6 @@ $("authSyncPullBtn")?.addEventListener("click", async () => {
 $("authSyncPushBtn")?.addEventListener("click", async () => {
   const ok = await pushCloudSyncNow(true, true);
   if (ok) setAuthModalMsg("authSignedInMsg", "현재 기기 데이터를 클라우드에 저장했습니다.", false);
-});
-
-$("legacyMigrateBtn")?.addEventListener("click", async () => {
-  const id = $("legacySyncIdInput")?.value.trim() || "";
-  if (!id) {
-    setAuthModalMsg("authSignedInMsg", "이전 Sync ID(예: paul)를 입력해 주세요.", true);
-    return;
-  }
-  const btn = $("legacyMigrateBtn");
-  btn.disabled = true;
-  try {
-    await importLegacySyncId(id, false);
-  } finally {
-    btn.disabled = false;
-  }
 });
 
 $("authSignOutBtn")?.addEventListener("click", async () => {

@@ -1,4 +1,4 @@
-const CACHE_NAME = "mego-v3.0.1";
+const CACHE_NAME = "mego-v3.1.0";
 const ASSETS = ["./", "./index.html", "./manifest.json", "./icon.svg", "./icon-512.png", "./apple-touch-icon.png"];
 
 self.addEventListener("install", (e) => {

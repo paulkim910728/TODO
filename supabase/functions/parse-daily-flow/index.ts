@@ -1,7 +1,9 @@
-// Supabase Edge Function: parse-daily-flow
+// Supabase Edge Function: parse-daily-flow (MeGo AI Companion)
 // Deploy path: supabase/functions/parse-daily-flow/index.ts
 // Required Secret: GEMINI_API_KEY
-// Optional Secret: GEMINI_MODEL (default: auto-fallback starting from gemini-3.5-flash-lite)
+// Optional Secrets:
+//   - GEMINI_MODEL (default: auto-fallback starting from gemini-3.5-flash-lite)
+//   - AI_DAILY_LIMIT (default: 30 calls/user/day)
 
 const corsHeaders: Record<string, string> = {
   "Access-Control-Allow-Origin": "*",
@@ -41,6 +43,12 @@ interface ParsedItem {
   tone?: string;
 }
 
+interface QuotaResult {
+  allowed: boolean;
+  current_count: number;
+  remaining: number;
+}
+
 function jsonResponse(body: unknown, status = 200): Response {
   return new Response(JSON.stringify(body), {
     status,
@@ -67,6 +75,74 @@ function fromMinutes(total: number): string {
   return `${String(Math.floor(clamped / 60)).padStart(2, "0")}:${String(clamped % 60).padStart(2, "0")}`;
 }
 
+function getServerQuotaDate(): string {
+  // Server-controlled UTC date prevents clients from bypassing quota via body.date
+  return new Date().toISOString().slice(0, 10);
+}
+
+async function verifyAuthenticatedUser(
+  req: Request,
+  supabaseUrl: string,
+  supabaseAnonKey: string
+): Promise<{ id: string; email?: string } | null> {
+  const authHeader = req.headers.get("Authorization") || "";
+  const match = authHeader.match(/^Bearer\s+(.+)$/i);
+  if (!match) return null;
+  const token = match[1].trim();
+  if (!token) return null;
+
+  try {
+    const res = await fetch(`${supabaseUrl}/auth/v1/user`, {
+      method: "GET",
+      headers: {
+        Authorization: `Bearer ${token}`,
+        apikey: supabaseAnonKey,
+      },
+    });
+    if (!res.ok) return null;
+    const user = (await res.json()) as { id?: string; email?: string; is_anonymous?: boolean };
+    if (!user?.id || user.is_anonymous) return null;
+    return { id: user.id, email: user.email };
+  } catch (err) {
+    console.error("Auth verification error:", err);
+    return null;
+  }
+}
+
+async function consumeDailyQuota(
+  supabaseUrl: string,
+  serviceRoleKey: string,
+  userId: string,
+  usageDate: string,
+  limit: number
+): Promise<QuotaResult> {
+  const res = await fetch(`${supabaseUrl}/rest/v1/rpc/consume_ai_quota`, {
+    method: "POST",
+    headers: {
+      Authorization: `Bearer ${serviceRoleKey}`,
+      apikey: serviceRoleKey,
+      "Content-Type": "application/json",
+    },
+    body: JSON.stringify({
+      p_user_id: userId,
+      p_usage_date: usageDate,
+      p_limit: limit,
+    }),
+  });
+
+  if (!res.ok) {
+    const errText = await res.text();
+    throw new Error(`Quota RPC failed (${res.status}): ${errText}`);
+  }
+
+  const rows = (await res.json()) as QuotaResult[];
+  const row = Array.isArray(rows) ? rows[0] : (rows as unknown as QuotaResult);
+  if (!row || typeof row.allowed !== "boolean") {
+    throw new Error("Unexpected quota RPC response");
+  }
+  return row;
+}
+
 function sanitizeItems(rawItems: unknown, fallbackNow = "09:00"): ParsedItem[] {
   if (!Array.isArray(rawItems)) return [];
   const results: ParsedItem[] = [];
@@ -86,7 +162,7 @@ function sanitizeItems(rawItems: unknown, fallbackNow = "09:00"): ParsedItem[] {
     const category =
       typeof obj.category === "string" && obj.category.trim()
         ? obj.category.trim().slice(0, 40)
-        : "Daily Flow";
+        : "MeGo";
 
     const scope =
       typeof obj.scope === "string" && VALID_SCOPES.has(obj.scope)
@@ -142,7 +218,7 @@ function buildPrompt(params: {
         .join("\n")
     : "[Existing diary context]: None (first entry of the day)";
 
-  return `You are the AI assistant for "Daily Flow", a 24-hour time-blocking & daily journal app.
+  return `You are the AI companion for "MeGo", a 24-hour time-blocking & daily journal app.
 Parse the user's natural language voice/text log for ${date} (current local time: ${nowTime}).
 
 ${existingSection}
@@ -248,11 +324,34 @@ Deno.serve(async (req: Request) => {
     return jsonResponse({ error: "Method not allowed" }, 405);
   }
 
+  const supabaseUrl = Deno.env.get("SUPABASE_URL");
+  const supabaseAnonKey = Deno.env.get("SUPABASE_ANON_KEY");
+  const serviceRoleKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");
   const apiKey = Deno.env.get("GEMINI_API_KEY");
+
+  if (!supabaseUrl || !supabaseAnonKey || !serviceRoleKey) {
+    return jsonResponse(
+      { error: "Supabase runtime environment variables are not configured." },
+      500
+    );
+  }
+
   if (!apiKey) {
     return jsonResponse(
       { error: "GEMINI_API_KEY secret is not configured on Supabase." },
       500
+    );
+  }
+
+  // 1. Require a genuine logged-in user (rejects anonymous/anon-key callers)
+  const user = await verifyAuthenticatedUser(req, supabaseUrl, supabaseAnonKey);
+  if (!user) {
+    return jsonResponse(
+      {
+        error: "AI 분석은 로그인 후 이용할 수 있습니다. 상단 '로그인' 버튼으로 Google 로그인해 주세요.",
+        code: "AUTH_REQUIRED",
+      },
+      401
     );
   }
 
@@ -274,11 +373,48 @@ Deno.serve(async (req: Request) => {
     );
   }
 
+  const lang = body.lang === "en" ? "en" : "ko";
+  const dailyLimitRaw = Number(Deno.env.get("AI_DAILY_LIMIT") || "30");
+  const dailyLimit = Number.isFinite(dailyLimitRaw) && dailyLimitRaw > 0
+    ? Math.min(500, Math.floor(dailyLimitRaw))
+    : 30;
+
+  // 2. Enforce server-side per-user daily rate limit
+  let quota: QuotaResult;
+  try {
+    quota = await consumeDailyQuota(
+      supabaseUrl,
+      serviceRoleKey,
+      user.id,
+      getServerQuotaDate(),
+      dailyLimit
+    );
+  } catch (err) {
+    console.error("Quota check error:", err);
+    return jsonResponse(
+      { error: "Failed to check daily AI quota." },
+      500
+    );
+  }
+
+  if (!quota.allowed) {
+    const limitMsg = lang === "en"
+      ? `Daily AI limit (${dailyLimit}/day) reached. Please try again tomorrow.`
+      : `오늘 AI 분석 한도(${dailyLimit}회)를 모두 사용했습니다. 내일 다시 이용해 주세요.`;
+    return jsonResponse(
+      {
+        error: limitMsg,
+        code: "DAILY_LIMIT_EXCEEDED",
+        quota: { used: quota.current_count, limit: dailyLimit, remaining: 0 },
+      },
+      429
+    );
+  }
+
   const date =
     typeof body.date === "string" && /^\d{4}-\d{2}-\d{2}$/.test(body.date)
       ? body.date
       : new Date().toISOString().slice(0, 10);
-  const lang = body.lang === "en" ? "en" : "ko";
   const nowTime = normalizeTime(body.nowTime, "09:00");
   const preferredModel = Deno.env.get("GEMINI_MODEL")?.trim() || undefined;
 
@@ -387,11 +523,16 @@ Deno.serve(async (req: Request) => {
       },
       items,
       model: usedModel,
+      quota: {
+        used: quota.current_count,
+        limit: dailyLimit,
+        remaining: quota.remaining,
+      },
     });
   } catch (err) {
     console.error("parse-daily-flow error:", err);
     return jsonResponse(
-      { error: "Failed to parse daily flow input." },
+      { error: "Failed to parse MeGo input." },
       500
     );
   }
