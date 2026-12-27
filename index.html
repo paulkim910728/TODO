@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>MeGo · v2.5.0 PWA</title>
+<title>MeGo · v2.6.0 PWA</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0"></script>
 <link rel="manifest" href="./manifest.json">
 <link rel="apple-touch-icon" href="./icon.svg">
@@ -17,33 +17,47 @@
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard/dist/web/static/pretendard.css">
 <style>
 :root {
-  --bg: #FAF9F6;
+  color-scheme: light;
+  --bg: #F6F5F1;
   --surface: #FFFFFF;
-  --surface-sub: #F4F2ED;
-  --text: #18181B;
-  --text-sec: #52525B;
-  --text-muted: #A1A1AA;
-  --border: #E5E2DC;
-  --accent: #4C6FFF;
-  --accent-soft: rgba(76, 111, 255, 0.10);
+  --surface-sub: #F1EFE9;
+  --surface-hover: #EAE7DF;
+  --text: #141518;
+  --text-sec: #5E626E;
+  --text-muted: #989CA8;
+  --border: rgba(20, 21, 24, 0.08);
+  --border-strong: rgba(20, 21, 24, 0.14);
+  --accent: #4361EE;
+  --accent-hover: #3451D1;
+  --accent-soft: rgba(67, 97, 238, 0.09);
+  --emerald: #10B981;
+  --emerald-soft: rgba(16, 185, 129, 0.12);
   --pro-purple: #7C3AED;
-  --shadow: 0 2px 12px rgba(24, 24, 27, 0.04);
-  --radius-card: 18px;
-  --radius-item: 12px;
+  --shadow: 0 1px 2px rgba(20, 21, 24, 0.03), 0 8px 24px rgba(20, 21, 24, 0.035);
+  --shadow-sm: 0 1px 3px rgba(20, 21, 24, 0.05);
+  --radius-card: 20px;
+  --radius-item: 14px;
   --font-sans: 'Pretendard', 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
   --font-mono: 'JetBrains Mono', monospace;
 }
 body.dark {
-  --bg: #121214;
-  --surface: #1A1A1E;
-  --surface-sub: #242429;
-  --text: #F4F4F5;
-  --text-sec: #A1A1AA;
-  --text-muted: #71717A;
-  --border: #2E2E34;
+  color-scheme: dark;
+  --bg: #0D0F12;
+  --surface: #15181E;
+  --surface-sub: #1E222B;
+  --surface-hover: #262B36;
+  --text: #F3F4F6;
+  --text-sec: #9CA3AF;
+  --text-muted: #6B7280;
+  --border: rgba(255, 255, 255, 0.08);
+  --border-strong: rgba(255, 255, 255, 0.15);
   --accent: #6B8AFF;
+  --accent-hover: #809CFF;
   --accent-soft: rgba(107, 138, 255, 0.14);
-  --shadow: 0 4px 20px rgba(0, 0, 0, 0.35);
+  --emerald: #34D399;
+  --emerald-soft: rgba(52, 211, 153, 0.15);
+  --shadow: 0 2px 10px rgba(0, 0, 0, 0.28), 0 12px 32px rgba(0, 0, 0, 0.22);
+  --shadow-sm: 0 1px 4px rgba(0, 0, 0, 0.28);
 }
 * { box-sizing: border-box; margin: 0; padding: 0; }
 body {
@@ -51,187 +65,475 @@ body {
   background: var(--bg);
   color: var(--text);
   line-height: 1.5;
-  padding: calc(16px + env(safe-area-inset-top, 0px)) 20px calc(32px + env(safe-area-inset-bottom, 0px));
-  transition: background 0.2s, color 0.2s;
+  -webkit-font-smoothing: antialiased;
+  padding: calc(18px + env(safe-area-inset-top, 0px)) 24px calc(36px + env(safe-area-inset-bottom, 0px));
+  transition: background 0.22s ease, color 0.22s ease;
 }
-.app { max-width: 1320px; margin: 0 auto; display: flex; flex-direction: column; gap: 16px; }
+.app { max-width: 1240px; margin: 0 auto; display: flex; flex-direction: column; gap: 16px; }
+
+/* Header */
 header {
   display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
-  gap: 12px; padding: 4px 2px;
+  gap: 12px; padding: 2px 0 4px;
 }
-.brand { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
-.brand-logo {
-  width: 28px; height: 28px; border-radius: 50%;
-  border: 3px solid var(--border); border-top-color: var(--accent); border-right-color: #10B981;
-}
-.brand h1 { font-size: 1.25rem; font-weight: 700; letter-spacing: -0.02em; }
+.brand { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
+.brand-id { display: flex; align-items: center; gap: 8px; }
+.brand-logo { display: inline-flex; align-items: center; justify-content: center; flex: none; }
+.brand h1 { font-size: 1.28rem; font-weight: 800; letter-spacing: -0.03em; }
 .ver-pill {
-  font-family: var(--font-mono); font-size: 0.72rem; font-weight: 600;
-  padding: 2px 8px; border-radius: 999px; background: var(--surface-sub);
-  border: 1px solid var(--border); color: var(--text-sec);
+  font-family: var(--font-mono); font-size: 0.68rem; font-weight: 600;
+  padding: 2px 7px; border-radius: 999px; background: var(--surface-sub);
+  border: 1px solid var(--border); color: var(--text-muted);
 }
 .date-nav {
-  display: inline-flex; align-items: center; gap: 4px;
+  display: inline-flex; align-items: center; gap: 2px;
   background: var(--surface); border: 1px solid var(--border);
-  border-radius: 999px; padding: 2px 6px;
+  border-radius: 999px; padding: 3px 5px; box-shadow: var(--shadow-sm);
 }
 .date-nav button {
-  border: 0; background: transparent; padding: 3px 8px; border-radius: 999px;
-  font-size: 0.78rem; color: var(--text-sec);
+  border: 0; background: transparent; padding: 3px 9px; border-radius: 999px;
+  font-size: 0.9rem; color: var(--text-sec); line-height: 1.2;
 }
 .date-nav button:hover { background: var(--surface-sub); color: var(--text); }
-.date-nav span { font-size: 0.82rem; font-weight: 600; padding: 0 6px; }
-.header-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.date-nav span {
+  font-size: 0.82rem; font-weight: 600; padding: 0 8px;
+  font-variant-numeric: tabular-nums; letter-spacing: -0.01em;
+}
+.date-nav .today-jump {
+  font-size: 0.72rem; font-weight: 700; padding: 3px 9px;
+  background: var(--accent-soft); color: var(--accent); margin-right: 2px;
+}
+.date-nav .today-jump[hidden] { display: none; }
+.header-actions { display: flex; align-items: center; gap: 7px; flex-wrap: wrap; }
+
 button, select, input[type="text"], input[type="time"], input[type="email"], input[type="password"] {
   font: inherit; color: var(--text); background: var(--surface);
-  border: 1px solid var(--border); border-radius: 10px; padding: 6px 12px;
-  font-size: 0.82rem; outline: none; transition: 0.15s;
+  border: 1px solid var(--border-strong); border-radius: 10px; padding: 7px 12px;
+  font-size: 0.82rem; outline: none; transition: border-color 0.15s, background 0.15s, box-shadow 0.15s, transform 0.12s;
+}
+input:focus, select:focus {
+  border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft);
 }
 button { cursor: pointer; font-weight: 600; white-space: nowrap; }
 button:hover:not(:disabled) { border-color: var(--text-sec); }
-button:disabled { opacity: 0.45; cursor: not-allowed; }
+button:active:not(:disabled) { transform: scale(0.985); }
+button:disabled { opacity: 0.42; cursor: not-allowed; }
 .btn-dark {
-  background: #18181B; color: #FFFFFF; border-color: #18181B;
-  display: inline-flex; align-items: center; gap: 6px;
+  background: #141518; color: #FFFFFF; border-color: #141518;
+  display: inline-flex; align-items: center; gap: 6px; border-radius: 999px; padding: 6px 13px;
 }
-body.dark .btn-dark { background: #F4F4F5; color: #18181B; border-color: #F4F4F5; }
+.btn-dark:hover:not(:disabled) { background: #272930; border-color: #272930; }
+body.dark .btn-dark { background: #F3F4F6; color: #141518; border-color: #F3F4F6; }
+body.dark .btn-dark:hover:not(:disabled) { background: #E5E7EB; border-color: #E5E7EB; }
+.btn-accent {
+  background: var(--accent); color: #FFFFFF; border-color: var(--accent);
+  display: inline-flex; align-items: center; gap: 6px; border-radius: 10px;
+}
+.btn-accent:hover:not(:disabled) { background: var(--accent-hover); border-color: var(--accent-hover); }
+.btn-icon {
+  width: 32px; height: 32px; padding: 0; border-radius: 999px;
+  display: inline-grid; place-content: center; font-size: 0.85rem;
+  background: var(--surface); border-color: var(--border);
+}
+.btn-ghost-pill {
+  padding: 5px 10px; border-radius: 999px; font-size: 0.76rem; font-family: var(--font-mono);
+  background: var(--surface); border-color: var(--border); color: var(--text-sec);
+}
 .btn-pro {
   background: var(--pro-purple); color: #FFFFFF; border-color: var(--pro-purple);
-  font-size: 0.74rem; padding: 4px 10px; border-radius: 999px;
+  font-size: 0.7rem; letter-spacing: 0.03em; padding: 4px 10px; border-radius: 999px;
 }
-.btn-pro.free { background: var(--surface-sub); color: var(--pro-purple); border-color: rgba(124,58,237,0.3); }
+.btn-pro.free {
+  background: transparent; color: var(--text-sec); border-color: var(--border-strong);
+}
+
+/* Navigation Tabs */
 .top-tabs {
-  display: flex; align-items: center; gap: 22px;
-  border-bottom: 1px solid var(--border); padding: 0 4px;
+  display: flex; align-items: center; gap: 6px;
+  border-bottom: 1px solid var(--border); padding-bottom: 0;
   overflow-x: auto;
 }
 .top-tabs button {
-  border: 0; border-bottom: 2px solid transparent; border-radius: 0;
-  background: transparent; padding: 8px 2px 10px; font-size: 0.9rem;
-  font-weight: 500; color: var(--text-sec);
+  border: 0; border-bottom: 2px solid transparent; border-radius: 8px 8px 0 0;
+  background: transparent; padding: 8px 12px 10px; font-size: 0.88rem;
+  font-weight: 600; color: var(--text-sec);
 }
+.top-tabs button:hover { color: var(--text); background: var(--surface-sub); }
 .top-tabs button.active {
-  color: var(--text); font-weight: 700; border-bottom-color: var(--text);
+  color: var(--text); font-weight: 700; border-bottom-color: var(--text); background: transparent;
 }
+
+/* Banners */
 .banner {
   display: none; align-items: center; justify-content: space-between; gap: 10px;
-  padding: 10px 14px; border-radius: 12px; font-size: 0.84rem; font-weight: 600;
+  padding: 10px 16px; border-radius: 14px; font-size: 0.83rem; font-weight: 600;
 }
 .banner.show { display: flex; flex-wrap: wrap; }
-.banner-warn { background: rgba(217, 119, 6, 0.12); border: 1px solid rgba(217, 119, 6, 0.3); color: #B45309; }
+.banner-warn { background: rgba(217, 119, 6, 0.1); border: 1px solid rgba(217, 119, 6, 0.28); color: #B45309; }
 body.dark .banner-warn { color: #FBBF24; }
-.banner-info { background: var(--accent-soft); border: 1px solid rgba(76, 111, 255, 0.25); color: var(--accent); }
-.bento {
-  display: grid; grid-template-columns: 1.15fr 1fr 0.68fr; gap: 16px; align-items: start;
-}
-@media (max-width: 1120px) { .bento { grid-template-columns: 1fr 1fr; } .col-metrics { grid-column: 1 / -1; } }
-@media (max-width: 780px) { .bento { grid-template-columns: 1fr; } }
+.banner-info { background: var(--accent-soft); border: 1px solid rgba(67, 97, 238, 0.22); color: var(--accent); }
+
+/* Cards */
 .card {
   background: var(--surface); border: 1px solid var(--border);
-  border-radius: var(--radius-card); padding: 18px; box-shadow: var(--shadow);
+  border-radius: var(--radius-card); padding: 20px 22px; box-shadow: var(--shadow);
 }
-.card + .card { margin-top: 16px; }
 .card-head {
   display: flex; align-items: center; justify-content: space-between;
-  gap: 8px; margin-bottom: 14px;
+  gap: 10px; margin-bottom: 16px;
 }
-.card-title { font-size: 0.96rem; font-weight: 700; letter-spacing: -0.01em; }
+.card-title { font-size: 0.96rem; font-weight: 700; letter-spacing: -0.015em; }
 .muted { color: var(--text-sec); font-size: 0.8rem; }
-.clock-stage { display: flex; flex-direction: column; align-items: center; gap: 14px; }
+.pill-count {
+  font-family: var(--font-mono); font-size: 0.72rem; font-weight: 600;
+  padding: 2px 8px; border-radius: 999px; background: var(--surface-sub);
+  color: var(--text-sec); font-variant-numeric: tabular-nums;
+}
+
+/* AI Companion Hero Card */
+.ai-card {
+  margin-bottom: 16px; padding: 16px 20px;
+  background: linear-gradient(135deg, var(--surface) 0%, var(--surface) 65%, var(--accent-soft) 100%);
+  border: 1px solid rgba(67, 97, 238, 0.18);
+}
+.ai-head {
+  display: flex; align-items: center; justify-content: space-between;
+  gap: 8px; flex-wrap: wrap; margin-bottom: 10px;
+}
+.ai-title-wrap { display: flex; align-items: center; gap: 7px; flex-wrap: wrap; }
+.ai-spark {
+  display: inline-grid; place-content: center; width: 22px; height: 22px;
+  border-radius: 7px; background: var(--accent-soft); color: var(--accent); font-size: 0.78rem;
+}
+.ai-sub { font-size: 0.78rem; }
+.ai-badge {
+  font-family: var(--font-mono); font-size: 0.72rem; font-weight: 600;
+  color: var(--accent);
+}
+.ai-composer {
+  display: flex; align-items: flex-end; gap: 8px;
+  background: var(--surface-sub); border: 1px solid var(--border-strong);
+  border-radius: 14px; padding: 6px 6px 6px 14px;
+  transition: border-color 0.15s, box-shadow 0.15s, background 0.15s;
+}
+.ai-composer:focus-within {
+  background: var(--surface); border-color: var(--accent);
+  box-shadow: 0 0 0 3px var(--accent-soft);
+}
+.ai-composer textarea {
+  flex: 1; min-width: 0; resize: none; overflow-y: auto; border: 0; background: transparent;
+  font: inherit; font-size: 0.88rem; line-height: 1.5; color: var(--text);
+  padding: 6px 0; min-height: 36px; max-height: 120px; outline: none;
+}
+.ai-composer textarea:focus { box-shadow: none; }
+.ai-composer-actions { display: flex; align-items: center; gap: 6px; flex: none; }
+.ai-kbd {
+  font-family: var(--font-mono); font-size: 0.68rem; color: var(--text-muted);
+  padding: 2px 6px; border-radius: 6px; border: 1px solid var(--border);
+  background: var(--surface);
+}
+.ai-voice-btn {
+  width: 36px; height: 36px; padding: 0; border-radius: 10px; flex: none;
+  display: inline-grid; place-content: center; background: var(--surface); border-color: var(--border);
+}
+.ai-voice-btn.recording {
+  background: rgba(239, 68, 68, 0.14); border-color: #EF4444; color: #DC2626;
+}
+.ai-analyze-btn { height: 36px; padding: 0 15px; flex: none; font-size: 0.82rem; }
+.ai-status { margin-top: 8px; font-size: 0.8rem; color: var(--text-sec); display: none; }
+.ai-status.show { display: block; }
+.ai-status.error { color: #DC2626; font-weight: 600; }
+body.dark .ai-status.error { color: #F87171; }
+.ai-preview {
+  display: none; flex-direction: column; gap: 10px;
+  margin-top: 12px; padding: 14px 16px; border-radius: 14px;
+  background: var(--accent-soft); border: 1px solid rgba(67, 97, 238, 0.22);
+}
+.ai-preview.show { display: flex; }
+.ai-preview-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; font-size: 0.82rem; }
+.ai-preview-label { font-size: 0.74rem; font-weight: 700; color: var(--text-sec); margin-bottom: 4px; }
+.ai-preview textarea {
+  width: 100%; resize: vertical; font: inherit; font-size: 0.84rem; line-height: 1.45;
+  color: var(--text); background: var(--surface); border: 1px solid var(--border-strong);
+  border-radius: 10px; padding: 8px 10px; outline: none;
+}
+.ai-preview-items { display: flex; flex-direction: column; gap: 6px; }
+.ai-preview-item {
+  display: flex; align-items: center; gap: 8px; flex-wrap: wrap;
+  background: var(--surface); border: 1px solid var(--border);
+  border-radius: 10px; padding: 8px 10px; font-size: 0.82rem;
+}
+.ai-preview-time { font-family: var(--font-mono); font-size: 0.74rem; color: var(--text-sec); }
+.ai-preview-chip {
+  font-size: 0.7rem; font-weight: 600; padding: 1px 7px; border-radius: 999px;
+  background: var(--surface-sub); color: var(--text-sec); border: 1px solid var(--border);
+}
+.ai-preview-chip.done {
+  background: var(--emerald-soft); color: #059669; border-color: rgba(16, 185, 129, 0.28);
+}
+body.dark .ai-preview-chip.done { color: #34D399; }
+.ai-preview-actions { display: flex; justify-content: flex-end; gap: 8px; }
+.diary-box {
+  margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--border);
+  display: flex; flex-direction: column; gap: 8px;
+}
+.diary-box[hidden] { display: none; }
+.diary-summary-row { display: flex; align-items: flex-start; gap: 10px; flex-wrap: wrap; }
+.diary-tag {
+  flex: none; font-size: 0.7rem; font-weight: 700; padding: 3px 9px; border-radius: 999px;
+  background: var(--surface-sub); border: 1px solid var(--border); color: var(--text-sec);
+}
+.diary-summary-text { flex: 1; min-width: 180px; font-size: 0.86rem; color: var(--text); line-height: 1.55; }
+.diary-raw-btn { padding: 3px 9px; font-size: 0.72rem; color: var(--text-sec); background: var(--surface-sub); border-color: var(--border); border-radius: 999px; }
+.diary-raw-list {
+  display: flex; flex-direction: column; gap: 6px;
+  background: var(--surface-sub); border-radius: 12px; padding: 10px 14px;
+}
+.diary-raw-list[hidden] { display: none; }
+.diary-raw-entry { display: flex; gap: 10px; align-items: baseline; font-size: 0.8rem; color: var(--text-sec); }
+.diary-raw-time { font-family: var(--font-mono); font-size: 0.72rem; color: var(--text-muted); flex: none; }
+
+/* Executive 4-Card KPI Strip */
+.kpi-strip {
+  display: grid; grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 14px; margin-bottom: 16px;
+}
+@media (max-width: 1040px) { .kpi-strip { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 540px) { .kpi-strip { grid-template-columns: 1fr 1fr; gap: 10px; } }
+.kpi-card {
+  background: var(--surface); border: 1px solid var(--border);
+  border-radius: 18px; padding: 16px 18px; box-shadow: var(--shadow);
+  display: flex; flex-direction: column; justify-content: space-between; gap: 8px;
+  min-height: 112px; transition: border-color 0.15s, transform 0.15s;
+}
+.kpi-card:hover { border-color: var(--border-strong); }
+.kpi-top { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.kpi-top-compact { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; }
+.kpi-label {
+  font-size: 0.74rem; font-weight: 600; color: var(--text-sec);
+  letter-spacing: -0.01em; margin-bottom: 2px;
+}
+.kpi-value {
+  font-family: var(--font-mono); font-size: 1.55rem; font-weight: 700;
+  letter-spacing: -0.03em; line-height: 1.15; font-variant-numeric: tabular-nums;
+}
+.kpi-val-row { display: flex; align-items: baseline; gap: 6px; flex-wrap: wrap; }
+.kpi-unit {
+  font-family: var(--font-mono); font-size: 0.76rem; color: var(--text-muted);
+  font-variant-numeric: tabular-nums;
+}
+.kpi-sub { font-size: 0.74rem; color: var(--text-sec); line-height: 1.35; }
+.kpi-ring { flex: none; }
+.kpi-progress-track {
+  width: 100%; height: 6px; border-radius: 999px; background: var(--surface-sub); overflow: hidden;
+}
+.kpi-progress-fill {
+  height: 100%; border-radius: 999px;
+  background: linear-gradient(90deg, var(--accent), var(--emerald));
+  transition: width 0.35s ease;
+}
+.kpi-streak-pill {
+  font-size: 0.68rem; font-weight: 700; padding: 2px 8px; border-radius: 999px;
+  background: var(--surface-sub); color: var(--text-sec); white-space: nowrap;
+}
+.kpi-streak-pill.active { background: var(--emerald-soft); color: #059669; }
+body.dark .kpi-streak-pill.active { color: #34D399; }
+.momentum-bars {
+  display: grid; grid-template-columns: repeat(7, 1fr); gap: 5px;
+  align-items: end; height: 42px; margin-top: 2px;
+}
+.m-col {
+  display: flex; flex-direction: column; align-items: center; gap: 3px; height: 100%;
+  justify-content: flex-end;
+}
+.m-bar-wrap {
+  width: 100%; flex: 1; display: flex; align-items: flex-end; justify-content: center;
+  background: var(--surface-sub); border-radius: 5px; overflow: hidden; min-height: 26px;
+}
+.m-bar {
+  width: 100%; border-radius: 4px; background: transparent;
+  transition: height 0.3s ease;
+}
+.m-bar.has-done { background: var(--accent); opacity: 0.78; min-height: 4px; }
+.m-bar.today { background: var(--emerald); opacity: 1; min-height: 4px; }
+.m-dow { font-family: var(--font-mono); font-size: 0.62rem; color: var(--text-muted); line-height: 1; }
+.m-dow.today { color: var(--text); font-weight: 700; }
+.kpi-free-chip {
+  font-family: var(--font-mono); font-size: 0.7rem; font-weight: 600;
+  padding: 2px 8px; border-radius: 999px; background: var(--surface-sub);
+  color: var(--text-sec); white-space: nowrap;
+}
+.kpi-next-title {
+  font-size: 0.96rem; font-weight: 700; letter-spacing: -0.015em;
+  overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+}
+
+/* Main 2-Column Balanced Workspace */
+.bento {
+  display: grid; grid-template-columns: 1.02fr 1fr; gap: 16px; align-items: start;
+}
+@media (max-width: 900px) { .bento { grid-template-columns: 1fr; } }
+.right-stack { display: flex; flex-direction: column; gap: 16px; }
+
+/* 24H Time Dial */
+.dial-legend {
+  font-family: var(--font-mono); font-size: 0.72rem; font-weight: 600;
+  padding: 3px 9px; border-radius: 999px; background: var(--emerald-soft);
+  color: #059669;
+}
+body.dark .dial-legend { color: #34D399; }
+.dial-legend:empty { display: none; }
+.clock-stage { display: flex; flex-direction: column; align-items: center; gap: 16px; }
 svg#clockSvg { width: 100%; max-width: 390px; height: auto; aspect-ratio: 1; overflow: visible; }
+svg#clockSvg path.clock-arc { transition: opacity 0.15s, filter 0.15s; cursor: pointer; }
+svg#clockSvg path.clock-arc:hover { opacity: 0.92 !important; filter: brightness(1.04); }
+.dial-composer {
+  width: 100%; display: flex; flex-direction: column; gap: 10px;
+  padding-top: 12px; border-top: 1px solid var(--border);
+}
 .quick-bar { width: 100%; display: flex; gap: 6px; }
-.quick-bar input { flex: 1; min-width: 0; background: var(--surface-sub); }
+.quick-bar input { flex: 1; min-width: 0; background: var(--surface-sub); border-color: var(--border); }
 .quick-preview {
   width: 100%; display: none; align-items: center; justify-content: space-between; gap: 8px;
-  padding: 8px 12px; border-radius: 10px; background: var(--accent-soft);
+  padding: 8px 12px; border-radius: 12px; background: var(--accent-soft);
   font-size: 0.8rem; font-weight: 600;
 }
 .quick-preview.show { display: flex; flex-wrap: wrap; }
-.add-compact {
-  width: 100%; display: grid; grid-template-columns: 1fr 86px 86px auto; gap: 6px;
+.detail-toggle-btn {
+  width: 100%; display: flex; align-items: center; justify-content: space-between;
+  padding: 7px 12px; border-radius: 10px; border: 1px dashed var(--border-strong);
+  background: transparent; color: var(--text-sec); font-size: 0.78rem; font-weight: 600;
 }
-@media (max-width: 520px) { .add-compact { grid-template-columns: 1fr 1fr; } .add-compact input[type="text"] { grid-column: 1 / -1; } }
+.detail-toggle-btn:hover { background: var(--surface-sub); color: var(--text); border-color: var(--text-sec); }
+.detail-panel {
+  display: flex; flex-direction: column; gap: 10px;
+  padding: 12px; border-radius: 14px; background: var(--surface-sub); border: 1px solid var(--border);
+}
+.detail-panel[hidden] { display: none; }
+.add-compact {
+  width: 100%; display: grid; grid-template-columns: 1fr 1fr auto; gap: 8px;
+}
+.add-compact input[type="text"] { grid-column: 1 / -1; }
+.add-compact input[type="time"] { min-width: 0; width: 100%; }
 .swatch-row { width: 100%; display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
-.swatches { display: flex; gap: 6px; align-items: center; }
+.swatches { display: flex; gap: 7px; align-items: center; }
 .swatch {
   width: 20px; height: 20px; border-radius: 50%; border: 2px solid transparent; cursor: pointer; padding: 0;
 }
-.swatch.active { border-color: var(--text); transform: scale(1.12); }
-.habit-table { width: 100%; display: flex; flex-direction: column; gap: 8px; }
+.swatch.active { border-color: var(--text); transform: scale(1.14); }
+
+/* Habits Matrix */
+.habit-table { width: 100%; display: flex; flex-direction: column; gap: 6px; }
 .habit-header, .habit-row {
-  display: grid; grid-template-columns: 1fr repeat(7, 22px) 22px; align-items: center; gap: 4px;
+  display: grid; grid-template-columns: 1fr repeat(7, 26px) 22px; align-items: center; gap: 3px;
 }
 .habit-header span {
-  font-family: var(--font-mono); font-size: 0.7rem; color: var(--text-muted); text-align: center;
+  font-family: var(--font-mono); font-size: 0.68rem; color: var(--text-muted);
+  text-align: center; padding: 2px 0; border-radius: 6px;
 }
+.habit-header span.is-today {
+  color: var(--accent); font-weight: 700; background: var(--accent-soft);
+}
+.habit-row { padding: 4px 0; border-radius: 10px; }
 .habit-name {
-  display: flex; align-items: center; gap: 8px; font-size: 0.85rem; font-weight: 500;
-  overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+  display: flex; align-items: center; gap: 9px; font-size: 0.85rem; font-weight: 500;
+  overflow: hidden; text-overflow: ellipsis; white-space: nowrap; padding-right: 6px;
 }
+.habit-name input[type="checkbox"] {
+  width: 16px; height: 16px; accent-color: var(--emerald); cursor: pointer; flex: none;
+}
+.habit-name span.done-txt { color: var(--text-muted); text-decoration: line-through; }
+.dot-cell { display: flex; justify-content: center; padding: 2px 0; border-radius: 6px; }
+.dot-cell.is-today { background: var(--accent-soft); }
 .dot-btn {
-  width: 18px; height: 18px; border-radius: 50%; padding: 0;
-  border: 1px solid var(--border); background: var(--surface-sub);
+  width: 20px; height: 20px; border-radius: 50%; padding: 0;
+  border: 1px solid var(--border-strong); background: var(--surface-sub);
   display: grid; place-content: center; font-size: 10px; color: transparent;
 }
-.dot-btn.checked { background: #78716C; border-color: #78716C; color: #FFFFFF; }
-.habit-del { border: 0; background: transparent; color: var(--text-muted); padding: 0; font-size: 0.85rem; }
-.habit-del:hover { color: #DC2626; }
-.habit-add-row { display: flex; gap: 6px; margin-top: 10px; }
-.habit-add-row input { flex: 1; background: var(--surface-sub); }
+.dot-btn:hover:not(:disabled) { border-color: var(--emerald); }
+.dot-btn.checked { background: var(--emerald); border-color: var(--emerald); color: #FFFFFF; }
+.habit-del { border: 0; background: transparent; color: var(--text-muted); padding: 0; font-size: 0.9rem; }
+.habit-del:hover:not(:disabled) { color: #DC2626; }
+.habit-add-row { display: flex; gap: 6px; margin-top: 12px; }
+.habit-add-row input { flex: 1; background: var(--surface-sub); border-color: var(--border); }
 .limit-bar {
   margin-top: 10px; padding: 7px 12px; border-radius: 10px; background: var(--surface-sub);
-  font-size: 0.78rem; color: var(--text-sec); display: flex; justify-content: space-between; align-items: center;
+  font-size: 0.76rem; color: var(--text-sec); display: flex; justify-content: space-between; align-items: center;
 }
-.limit-bar button { border: 0; background: transparent; color: var(--pro-purple); padding: 0; font-size: 0.78rem; }
-.seg-filter { display: inline-flex; background: var(--surface-sub); padding: 2px; border-radius: 8px; }
-.seg-filter button { border: 0; background: transparent; padding: 3px 9px; font-size: 0.74rem; border-radius: 6px; color: var(--text-sec); }
-.seg-filter button.active { background: var(--surface); color: var(--text); box-shadow: 0 1px 3px rgba(0,0,0,0.06); }
-.tb-list { display: flex; flex-direction: column; gap: 10px; }
+.limit-bar button { border: 0; background: transparent; color: var(--pro-purple); padding: 0; font-size: 0.76rem; }
+
+/* Segmented Filter */
+.seg-filter { display: inline-flex; background: var(--surface-sub); padding: 3px; border-radius: 10px; }
+.seg-filter button {
+  border: 0; background: transparent; padding: 4px 10px; font-size: 0.74rem;
+  border-radius: 7px; color: var(--text-sec);
+}
+.seg-filter button.active {
+  background: var(--surface); color: var(--text); box-shadow: var(--shadow-sm);
+}
+
+/* Consultancy-grade Time-Block Cards */
+.tb-list { display: flex; flex-direction: column; gap: 9px; }
 .tb-card {
-  border-radius: var(--radius-item); padding: 12px 14px;
-  border: 1px solid rgba(0,0,0,0.08); transition: 0.15s;
+  position: relative; border-radius: var(--radius-item); padding: 13px 15px 13px 18px;
+  background: var(--surface); border: 1px solid var(--border);
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.02);
+  transition: border-color 0.15s, box-shadow 0.15s, opacity 0.15s;
+  overflow: hidden;
 }
-.tb-card.amber { background: #FEF3C7; border-color: #FCD34D; color: #78350F; }
-.tb-card.blue { background: #DBEAFE; border-color: #93C5FD; color: #1E3A8A; }
-.tb-card.coral { background: #FEE2E2; border-color: #FCA5A5; color: #7F1D1D; }
-.tb-card.sage { background: #DCFCE7; border-color: #86EFAC; color: #14532D; }
-.tb-card.lavender { background: #EDE9FE; border-color: #C4B5FD; color: #4C1D95; }
-body.dark .tb-card.amber { background: rgba(245,158,11,0.16); border-color: rgba(245,158,11,0.35); color: #FDE68A; }
-body.dark .tb-card.blue { background: rgba(59,130,246,0.16); border-color: rgba(59,130,246,0.35); color: #BFDBFE; }
-body.dark .tb-card.coral { background: rgba(239,68,68,0.16); border-color: rgba(239,68,68,0.35); color: #FECACA; }
-body.dark .tb-card.sage { background: rgba(16,185,129,0.16); border-color: rgba(16,185,129,0.35); color: #A7F3D0; }
-body.dark .tb-card.lavender { background: rgba(139,92,246,0.16); border-color: rgba(139,92,246,0.35); color: #DDD6FE; }
-.tb-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; }
-.tb-time { font-family: var(--font-mono); font-size: 0.74rem; opacity: 0.8; }
-.tb-title { font-size: 0.94rem; font-weight: 700; margin: 2px 0 6px; }
-.tb-title.done { text-decoration: line-through; opacity: 0.6; }
+.tb-card::before {
+  content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 4px;
+  background: var(--tone-color, #F59E0B);
+}
+.tb-card:hover { border-color: var(--border-strong); box-shadow: var(--shadow-sm); }
+.tb-card.is-done { opacity: 0.68; background: var(--surface-sub); }
+.tb-card.amber { --tone-color: #F59E0B; --tone-soft: rgba(245, 158, 11, 0.13); }
+.tb-card.blue { --tone-color: #3B82F6; --tone-soft: rgba(59, 130, 246, 0.13); }
+.tb-card.coral { --tone-color: #F43F5E; --tone-soft: rgba(244, 63, 94, 0.13); }
+.tb-card.sage { --tone-color: #10B981; --tone-soft: rgba(16, 185, 129, 0.13); }
+.tb-card.lavender { --tone-color: #8B5CF6; --tone-soft: rgba(139, 92, 246, 0.13); }
+.tb-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
+.tb-meta-row { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; margin-bottom: 4px; }
+.tb-time {
+  font-family: var(--font-mono); font-size: 0.72rem; font-weight: 600;
+  padding: 2px 7px; border-radius: 6px; background: var(--tone-soft); color: var(--text);
+  font-variant-numeric: tabular-nums;
+}
+.tb-dur { font-family: var(--font-mono); font-size: 0.7rem; color: var(--text-muted); }
+.tb-title { font-size: 0.93rem; font-weight: 700; letter-spacing: -0.01em; margin: 2px 0 6px; color: var(--text); }
+.tb-title.done { text-decoration: line-through; color: var(--text-sec); }
 .tb-pills { display: flex; flex-wrap: wrap; gap: 5px; align-items: center; }
 .tb-pill {
-  font-size: 0.72rem; font-weight: 600; padding: 2px 8px; border-radius: 999px;
-  background: rgba(255,255,255,0.65); color: inherit;
+  font-size: 0.7rem; font-weight: 600; padding: 2px 8px; border-radius: 999px;
+  background: var(--surface-sub); color: var(--text-sec); border: 1px solid var(--border);
 }
-body.dark .tb-pill { background: rgba(0,0,0,0.28); }
 .check-circle {
   width: 24px; height: 24px; border-radius: 50%; padding: 0; flex: none;
-  border: 1.5px solid currentColor; background: rgba(255,255,255,0.5);
+  border: 1.5px solid var(--border-strong); background: var(--surface);
   display: grid; place-content: center; font-size: 12px; color: transparent;
 }
-.check-circle.done { background: currentColor; }
+.check-circle:hover:not(:disabled) { border-color: var(--emerald); }
+.check-circle.done { background: var(--emerald); border-color: var(--emerald); }
 .check-circle.done::after { content: "✓"; color: #FFFFFF; font-weight: 800; }
-body.dark .check-circle.done::after { color: #18181B; }
-.tb-sublist { margin-top: 8px; padding-top: 8px; border-top: 1px dashed rgba(0,0,0,0.12); display: flex; flex-direction: column; gap: 4px; font-size: 0.8rem; }
-.tb-actions { display: flex; gap: 6px; margin-top: 8px; }
-.tb-actions button { padding: 2px 8px; font-size: 0.72rem; background: rgba(255,255,255,0.6); border: 0; color: inherit; }
-body.dark .tb-actions button { background: rgba(0,0,0,0.25); }
-.metric-block { padding: 14px 0; border-bottom: 1px solid var(--border); }
-.metric-block:first-child { padding-top: 0; }
-.metric-block:last-of-type { border-bottom: 0; }
-.metric-label { font-size: 0.8rem; color: var(--text-sec); margin-bottom: 4px; }
-.metric-val { font-family: var(--font-mono); font-size: 1.35rem; font-weight: 700; letter-spacing: -0.02em; }
-.streak-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.tb-sublist {
+  margin-top: 9px; padding-top: 9px; border-top: 1px dashed var(--border-strong);
+  display: flex; flex-direction: column; gap: 5px; font-size: 0.8rem; color: var(--text-sec);
+}
+.tb-actions {
+  display: flex; gap: 4px; margin-top: 8px; opacity: 0.62; transition: opacity 0.15s;
+}
+.tb-card:hover .tb-actions, .tb-actions:focus-within { opacity: 1; }
+@media (hover: none) { .tb-actions { opacity: 0.9; } }
+.tb-actions button {
+  padding: 3px 8px; font-size: 0.72rem; background: var(--surface-sub);
+  border: 1px solid transparent; color: var(--text-sec); border-radius: 7px;
+}
+.tb-actions button:hover { border-color: var(--border-strong); color: var(--text); }
+
+/* Views */
 .view-panel { display: none; }
 .view-panel.active { display: block; }
-.week-scroll { max-height: 68vh; overflow: auto; border: 1px solid var(--border); border-radius: 14px; background: var(--surface); }
+.week-scroll { max-height: 68vh; overflow: auto; border: 1px solid var(--border); border-radius: 16px; background: var(--surface); }
 #weekGrid { min-width: 620px; }
 .wk-head { display: grid; grid-template-columns: 48px repeat(7, 1fr); position: sticky; top: 0; background: var(--surface); z-index: 3; border-bottom: 1px solid var(--border); }
 .wk-day { border: 0; border-radius: 0; background: transparent; padding: 10px 4px; font-size: 0.82rem; }
@@ -241,29 +543,47 @@ body.dark .tb-actions button { background: rgba(0,0,0,0.25); }
 .wk-col { position: relative; border-left: 1px solid var(--border); background: repeating-linear-gradient(to bottom, transparent 0, transparent 39px, var(--border) 39px, var(--border) 40px); cursor: pointer; }
 .wk-col.today { background-color: var(--accent-soft); }
 .wk-work { position: absolute; left: 0; right: 0; background: rgba(16, 185, 129, 0.08); pointer-events: none; }
-.wk-ev { position: absolute; overflow: hidden; font-size: 0.72rem; font-weight: 600; padding: 2px 5px; border-radius: 6px; border: 1px solid rgba(0,0,0,0.12); text-align: left; }
+.wk-ev { position: absolute; overflow: hidden; font-size: 0.72rem; font-weight: 600; padding: 3px 6px; border-radius: 7px; border: 0; text-align: left; box-shadow: 0 1px 3px rgba(0,0,0,0.12); }
+
+/* Analytics */
 .analytics-grid { display: grid; grid-template-columns: 360px 1fr; gap: 16px; }
 @media (max-width: 840px) { .analytics-grid { grid-template-columns: 1fr; } }
 .cal-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; text-align: center; }
-.cal-dow { font-size: 0.74rem; color: var(--text-muted); padding: 4px 0; }
-.cal-day { aspect-ratio: 1; border-radius: 50%; border: 0; background: transparent; display: flex; flex-direction: column; align-items: center; justify-content: center; font-size: 0.82rem; }
-.cal-day.today { box-shadow: inset 0 0 0 1.5px var(--accent); font-weight: 700; }
+.cal-dow { font-size: 0.72rem; font-weight: 600; color: var(--text-muted); padding: 4px 0; }
+.cal-day { aspect-ratio: 1; border-radius: 12px; border: 0; background: transparent; display: flex; flex-direction: column; align-items: center; justify-content: center; font-size: 0.82rem; font-variant-numeric: tabular-nums; }
+.cal-day:hover { background: var(--surface-sub); }
+.cal-day.today { box-shadow: inset 0 0 0 1.5px var(--accent); font-weight: 700; color: var(--accent); }
 .cal-day.selected { background: var(--text); color: var(--bg); }
 .cal-dot { width: 5px; height: 5px; border-radius: 50%; margin-top: 2px; }
 .periods { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; }
 @media (max-width: 600px) { .periods { grid-template-columns: repeat(2, 1fr); } }
-.period-box { background: var(--surface-sub); border-radius: 12px; padding: 12px; }
-.bar { height: 6px; background: var(--border); border-radius: 999px; overflow: hidden; margin-top: 6px; }
-.bar > i { display: block; height: 100%; background: var(--accent); }
+.period-box { background: var(--surface-sub); border: 1px solid var(--border); border-radius: 14px; padding: 14px; }
+.bar { height: 6px; background: var(--border); border-radius: 999px; overflow: hidden; margin-top: 8px; }
+.bar > i { display: block; height: 100%; background: linear-gradient(90deg, var(--accent), var(--emerald)); border-radius: 999px; }
+.diary-archive-list { display: flex; flex-direction: column; gap: 10px; }
+.diary-archive-item {
+  display: flex; flex-direction: column; gap: 5px;
+  padding: 13px 15px; border-radius: 14px; background: var(--surface-sub);
+  border: 1px solid var(--border); cursor: pointer; text-align: left; width: 100%;
+  white-space: normal; font-weight: 400;
+}
+.diary-archive-item:hover { border-color: var(--accent); background: var(--surface); }
+.diary-archive-meta {
+  display: flex; align-items: center; justify-content: space-between; gap: 8px;
+  font-family: var(--font-mono); font-size: 0.74rem; font-weight: 600; color: var(--accent);
+}
+.diary-archive-text { font-size: 0.85rem; color: var(--text); line-height: 1.5; }
+
+/* Modals & Toast */
 .modal-backdrop {
-  position: fixed; inset: 0; background: rgba(0, 0, 0, 0.45); backdrop-filter: blur(4px);
+  position: fixed; inset: 0; background: rgba(10, 12, 16, 0.5); backdrop-filter: blur(6px);
   display: none; align-items: center; justify-content: center; padding: 16px; z-index: 100;
 }
 .modal-backdrop.open { display: flex; }
 .modal {
-  background: var(--surface); border: 1px solid var(--border); border-radius: 20px;
-  max-width: 500px; width: 100%; padding: 22px; box-shadow: 0 20px 48px rgba(0,0,0,0.2);
-  display: flex; flex-direction: column; gap: 14px;
+  background: var(--surface); border: 1px solid var(--border-strong); border-radius: 22px;
+  max-width: 480px; width: 100%; padding: 22px; box-shadow: 0 24px 56px rgba(0,0,0,0.24);
+  display: flex; flex-direction: column; gap: 14px; max-height: 90vh; overflow-y: auto;
 }
 .modal pre {
   background: var(--surface-sub); border: 1px solid var(--border); border-radius: 12px;
@@ -274,174 +594,53 @@ body.dark .tb-actions button { background: rgba(0,0,0,0.25); }
 .plan-box { border: 1px solid var(--border); border-radius: 14px; padding: 14px; }
 .plan-box.highlight { border-color: var(--pro-purple); background: rgba(124, 58, 237, 0.05); }
 footer {
-  margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--border);
+  margin-top: 12px; padding-top: 14px; border-top: 1px solid var(--border);
   display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px;
-  font-size: 0.76rem; color: var(--text-muted);
+  font-size: 0.75rem; color: var(--text-muted);
 }
 .toast {
   position: fixed; bottom: 20px; right: 20px; background: var(--text); color: var(--bg);
   padding: 10px 18px; border-radius: 999px; font-size: 0.84rem; font-weight: 600;
   opacity: 0; transform: translateY(10px); pointer-events: none; transition: 0.2s; z-index: 120;
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.2);
 }
 .toast.show { opacity: 1; transform: none; }
-.ai-card {
-  margin-bottom: 16px;
-  padding: 14px 16px;
-  border-color: rgba(76, 111, 255, 0.24);
-}
-.ai-head {
-  display: flex; align-items: center; justify-content: space-between;
-  gap: 8px; flex-wrap: wrap; margin-bottom: 10px;
-}
-.ai-input-row {
-  display: flex; gap: 8px; align-items: flex-end;
-}
-.ai-input-row textarea {
-  flex: 1; min-width: 0; resize: none; overflow-y: auto;
-  font: inherit; font-size: 0.86rem; line-height: 1.45;
-  color: var(--text); background: var(--surface-sub);
-  border: 1px solid var(--border); border-radius: 10px;
-  padding: 8px 12px; min-height: 40px; max-height: 120px; outline: none;
-  transition: border-color 0.15s;
-}
-.ai-input-row textarea:focus { border-color: var(--accent); }
-.ai-voice-btn {
-  padding: 8px 11px; min-height: 40px; flex: none;
-}
-.ai-voice-btn.recording {
-  background: rgba(239, 68, 68, 0.14); border-color: #EF4444; color: #DC2626;
-}
-.ai-analyze-btn { min-height: 40px; padding: 8px 14px; flex: none; }
-.ai-status {
-  margin-top: 8px; font-size: 0.8rem; color: var(--text-sec); display: none;
-}
-.ai-status.show { display: block; }
-.ai-status.error { color: #DC2626; font-weight: 600; }
-body.dark .ai-status.error { color: #F87171; }
-.ai-preview {
-  display: none; flex-direction: column; gap: 10px;
-  margin-top: 12px; padding: 12px 14px; border-radius: 12px;
-  background: var(--accent-soft); border: 1px solid rgba(76, 111, 255, 0.25);
-}
-.ai-preview.show { display: flex; }
-.ai-preview-head {
-  display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap;
-  font-size: 0.82rem;
-}
-.ai-preview-label {
-  font-size: 0.74rem; font-weight: 700; color: var(--text-sec); margin-bottom: 4px;
-}
-.ai-preview textarea {
-  width: 100%; resize: vertical; font: inherit; font-size: 0.84rem; line-height: 1.45;
-  color: var(--text); background: var(--surface); border: 1px solid var(--border);
-  border-radius: 10px; padding: 8px 10px; outline: none;
-}
-.ai-preview-items {
-  display: flex; flex-direction: column; gap: 6px;
-}
-.ai-preview-item {
-  display: flex; align-items: center; gap: 8px; flex-wrap: wrap;
-  background: var(--surface); border: 1px solid var(--border);
-  border-radius: 10px; padding: 7px 10px; font-size: 0.82rem;
-}
-.ai-preview-time {
-  font-family: var(--font-mono); font-size: 0.74rem; color: var(--text-sec);
-}
-.ai-preview-chip {
-  font-size: 0.7rem; font-weight: 600; padding: 1px 7px; border-radius: 999px;
-  background: var(--surface-sub); color: var(--text-sec); border: 1px solid var(--border);
-}
-.ai-preview-chip.done {
-  background: rgba(16, 185, 129, 0.14); color: #059669; border-color: rgba(16, 185, 129, 0.3);
-}
-body.dark .ai-preview-chip.done { color: #34D399; }
-.ai-preview-actions {
-  display: flex; justify-content: flex-end; gap: 8px;
-}
-.diary-box {
-  margin-top: 10px; padding-top: 10px; border-top: 1px solid var(--border);
-  display: flex; flex-direction: column; gap: 8px;
-}
-.diary-box[hidden] { display: none; }
-.diary-summary-row {
-  display: flex; align-items: flex-start; gap: 10px; flex-wrap: wrap;
-}
-.diary-tag {
-  flex: none; font-size: 0.72rem; font-weight: 700; padding: 2px 8px; border-radius: 999px;
-  background: var(--surface-sub); border: 1px solid var(--border); color: var(--text-sec);
-}
-.diary-summary-text {
-  flex: 1; min-width: 180px; font-size: 0.86rem; color: var(--text); line-height: 1.5;
-}
-.diary-raw-btn {
-  padding: 3px 9px; font-size: 0.74rem; color: var(--text-sec); background: var(--surface-sub);
-}
-.diary-raw-list {
-  display: flex; flex-direction: column; gap: 6px;
-  background: var(--surface-sub); border-radius: 10px; padding: 10px 12px;
-}
-.diary-raw-list[hidden] { display: none; }
-.diary-raw-entry {
-  display: flex; gap: 8px; align-items: baseline; font-size: 0.8rem; color: var(--text-sec);
-}
-.diary-raw-time {
-  font-family: var(--font-mono); font-size: 0.72rem; color: var(--text-muted); flex: none;
-}
+
+/* Auth Components */
 .btn-auth {
   display: inline-flex; align-items: center; gap: 6px;
-  padding: 5px 11px; border-radius: 999px; font-size: 0.8rem;
+  padding: 5px 12px; border-radius: 999px; font-size: 0.8rem;
+  background: var(--surface); border-color: var(--border);
 }
-.auth-dot {
-  width: 7px; height: 7px; border-radius: 50%; flex: none;
-  background: var(--text-muted);
-}
-.auth-dot.connected { background: #10B981; }
+.auth-dot { width: 7px; height: 7px; border-radius: 50%; flex: none; background: var(--text-muted); }
+.auth-dot.connected { background: var(--emerald); }
 .auth-dot.connecting { background: #F59E0B; }
 .auth-dot.error { background: #EF4444; }
-.auth-mini-avatar {
-  width: 18px; height: 18px; border-radius: 50%; object-fit: cover; flex: none;
-}
+.auth-mini-avatar { width: 18px; height: 18px; border-radius: 50%; object-fit: cover; flex: none; }
 .auth-google-btn {
   width: 100%; padding: 10px 14px; border-radius: 12px;
   display: flex; align-items: center; justify-content: center; gap: 10px;
   font-size: 0.88rem; font-weight: 600; background: var(--surface);
-  border: 1px solid var(--border); color: var(--text);
+  border: 1px solid var(--border-strong); color: var(--text);
 }
-.auth-google-btn:hover:not(:disabled) {
-  border-color: var(--accent); background: var(--surface-sub);
-}
-.auth-divider {
-  display: flex; align-items: center; gap: 10px;
-  font-size: 0.74rem; color: var(--text-muted);
-}
-.auth-divider::before, .auth-divider::after {
-  content: ""; flex: 1; height: 1px; background: var(--border);
-}
+.auth-google-btn:hover:not(:disabled) { border-color: var(--accent); background: var(--surface-sub); }
+.auth-divider { display: flex; align-items: center; gap: 10px; font-size: 0.74rem; color: var(--text-muted); }
+.auth-divider::before, .auth-divider::after { content: ""; flex: 1; height: 1px; background: var(--border); }
 .auth-tabs {
   display: grid; grid-template-columns: 1fr 1fr; gap: 4px;
   background: var(--surface-sub); padding: 3px; border-radius: 10px;
 }
-.auth-tabs button {
-  border: 0; background: transparent; padding: 6px; border-radius: 8px;
-  font-size: 0.8rem; color: var(--text-sec);
-}
-.auth-tabs button.active {
-  background: var(--surface); color: var(--text); box-shadow: 0 1px 3px rgba(0,0,0,0.08);
-}
+.auth-tabs button { border: 0; background: transparent; padding: 6px; border-radius: 8px; font-size: 0.8rem; color: var(--text-sec); }
+.auth-tabs button.active { background: var(--surface); color: var(--text); box-shadow: var(--shadow-sm); }
 .auth-form { display: flex; flex-direction: column; gap: 10px; }
 .auth-field { display: flex; flex-direction: column; gap: 4px; }
 .auth-field label { font-size: 0.76rem; font-weight: 600; color: var(--text-sec); }
 .auth-field input { width: 100%; background: var(--surface-sub); padding: 9px 12px; }
-.auth-field input:focus { border-color: var(--accent); }
 .auth-msg {
   font-size: 0.8rem; padding: 8px 12px; border-radius: 10px;
-  background: var(--accent-soft); color: var(--accent);
-  border: 1px solid rgba(76, 111, 255, 0.25);
+  background: var(--accent-soft); color: var(--accent); border: 1px solid rgba(67, 97, 238, 0.25);
 }
-.auth-msg.error {
-  background: rgba(239, 68, 68, 0.1); color: #DC2626;
-  border-color: rgba(239, 68, 68, 0.3);
-}
+.auth-msg.error { background: rgba(239, 68, 68, 0.1); color: #DC2626; border-color: rgba(239, 68, 68, 0.3); }
 body.dark .auth-msg.error { color: #F87171; }
 .auth-msg[hidden] { display: none; }
 .auth-profile {
@@ -456,28 +655,24 @@ body.dark .auth-msg.error { color: #F87171; }
 }
 .auth-avatar img { width: 100%; height: 100%; object-fit: cover; }
 .auth-stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; text-align: center; }
-.auth-stat-box {
-  background: var(--surface-sub); border: 1px solid var(--border);
-  border-radius: 12px; padding: 10px 6px;
-}
+.auth-stat-box { background: var(--surface-sub); border: 1px solid var(--border); border-radius: 12px; padding: 10px 6px; }
 .auth-stat-label { font-size: 0.7rem; color: var(--text-sec); }
 .auth-stat-val { font-family: var(--font-mono); font-size: 0.95rem; font-weight: 700; margin-top: 2px; }
-.legacy-box {
-  border-top: 1px dashed var(--border); padding-top: 12px;
-  display: flex; flex-direction: column; gap: 8px;
-}
+.legacy-box { border-top: 1px dashed var(--border-strong); padding-top: 12px; display: flex; flex-direction: column; gap: 8px; }
 .legacy-row { display: flex; gap: 6px; }
 .legacy-row input { flex: 1; min-width: 0; background: var(--surface-sub); }
-.btn-danger-ghost {
-  width: 100%; background: transparent; color: #DC2626;
-  border-color: rgba(220, 38, 38, 0.3);
-}
+.btn-danger-ghost { width: 100%; background: transparent; color: #DC2626; border-color: rgba(220, 38, 38, 0.3); }
 body.dark .btn-danger-ghost { color: #F87171; border-color: rgba(248, 113, 113, 0.3); }
+
 @media (max-width: 600px) {
-  .ai-card { padding: 12px; }
-  .ai-input-row { flex-wrap: wrap; }
-  .ai-input-row textarea { flex: 1 1 100%; }
-  .ai-analyze-btn { flex: 1; justify-content: center; }
+  body { padding: calc(12px + env(safe-area-inset-top, 0px)) 14px calc(28px + env(safe-area-inset-bottom, 0px)); }
+  .card { padding: 16px; border-radius: 18px; }
+  .ai-card { padding: 14px; }
+  .ai-composer { flex-direction: column; align-items: stretch; padding: 8px 10px; }
+  .ai-composer-actions { justify-content: flex-end; }
+  .ai-kbd { display: none; }
+  .kpi-card { padding: 13px 14px; min-height: 100px; }
+  .kpi-value { font-size: 1.32rem; }
 }
 </style>
 </head>
@@ -485,14 +680,23 @@ body.dark .btn-danger-ghost { color: #F87171; border-color: rgba(248, 113, 113, 
 <div class="app">
   <header>
     <div class="brand">
-      <span class="brand-logo"></span>
-      <h1>MeGo</h1>
-      <span class="ver-pill">v2.5.0</span>
+      <div class="brand-id">
+        <span class="brand-logo" aria-hidden="true">
+          <svg viewBox="0 0 32 32" width="28" height="28">
+            <circle cx="16" cy="16" r="11" fill="none" stroke="var(--border-strong)" stroke-width="3"/>
+            <path d="M16 5 A11 11 0 0 1 27 16" fill="none" stroke="var(--accent)" stroke-width="3" stroke-linecap="round"/>
+            <path d="M27 16 A11 11 0 0 1 16 27" fill="none" stroke="#10B981" stroke-width="3" stroke-linecap="round"/>
+            <circle cx="16" cy="16" r="2.2" fill="var(--text)"/>
+          </svg>
+        </span>
+        <h1>MeGo</h1>
+        <span class="ver-pill">v2.6.0</span>
+      </div>
       <div class="date-nav">
-        <button type="button" id="prevDayBtn" title="이전 날">◀</button>
+        <button type="button" id="prevDayBtn" title="이전 날" aria-label="이전 날">‹</button>
         <span id="selectedDateLabel"></span>
-        <button type="button" id="todayBtn" data-i18n="today">오늘</button>
-        <button type="button" id="nextDayBtn" title="다음 날">▶</button>
+        <button type="button" id="todayBtn" data-i18n="today" class="today-jump">오늘</button>
+        <button type="button" id="nextDayBtn" title="다음 날" aria-label="다음 날">›</button>
       </div>
     </div>
     <div class="header-actions">
@@ -501,8 +705,9 @@ body.dark .btn-danger-ghost { color: #F87171; border-color: rgba(248, 113, 113, 
         <span id="authStatusDot" class="auth-dot"></span>
         <span id="authHeaderLabel" data-i18n="signIn">로그인</span>
       </button>
-      <button type="button" id="langBtn">KO / EN</button>
-      <button type="button" id="obsidianBtn" class="btn-dark"><span>✦</span><span data-i18n="exportObsidian">옵시디언 내보내기</span></button>
+      <button type="button" id="headerThemeBtn" class="btn-icon" title="다크 모드 전환" aria-label="다크 모드 전환">🌙</button>
+      <button type="button" id="langBtn" class="btn-ghost-pill">KO</button>
+      <button type="button" id="obsidianBtn" class="btn-dark"><span>✦</span><span data-i18n="exportObsidian">Obsidian</span></button>
       <button type="button" id="proBadgeBtn" class="btn-pro free">FREE</button>
     </div>
   </header>
@@ -526,16 +731,20 @@ body.dark .btn-danger-ghost { color: #F87171; border-color: rgba(248, 113, 113, 
   <main id="view-day" class="view-panel active">
     <section class="card ai-card" id="aiDiaryCard">
       <div class="ai-head">
-        <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
-          <span class="card-title" data-i18n="aiTitle">✦ AI 대화형 기록</span>
-          <span class="muted" id="aiSubtitle" data-i18n="aiSubtitle">오늘 한 일을 말하면 일기와 일정을 한 번에 정리합니다</span>
+        <div class="ai-title-wrap">
+          <span class="ai-spark">✦</span>
+          <span class="card-title" data-i18n="aiTitle">MeGo AI 기록</span>
+          <span class="muted ai-sub" id="aiSubtitle" data-i18n="aiSubtitle">오늘 한 일을 편하게 말하면 일기와 일정을 한 번에 정리합니다</span>
         </div>
-        <span class="muted" id="aiDiaryBadge"></span>
+        <span class="ai-badge" id="aiDiaryBadge"></span>
       </div>
-      <form id="aiForm" class="ai-input-row">
+      <form id="aiForm" class="ai-composer">
         <textarea id="aiInput" rows="1" placeholder="예: 아침 8시 반에 기획서 끝냈고, 오후 2시에 치과 갔다 왔어. 저녁 7시에 러닝할 예정"></textarea>
-        <button type="button" id="aiVoiceBtn" class="ai-voice-btn" title="음성 입력" hidden>🎤</button>
-        <button type="submit" id="aiAnalyzeBtn" class="btn-dark ai-analyze-btn" data-i18n="aiAnalyzeBtn">AI 분석</button>
+        <div class="ai-composer-actions">
+          <span class="ai-kbd" aria-hidden="true">⌘↵</span>
+          <button type="button" id="aiVoiceBtn" class="ai-voice-btn" title="음성 입력" hidden>🎤</button>
+          <button type="submit" id="aiAnalyzeBtn" class="btn-accent ai-analyze-btn" data-i18n="aiAnalyzeBtn">AI 분석</button>
+        </div>
       </form>
       <div id="aiStatus" class="ai-status" role="status"></div>
       <div id="aiPreview" class="ai-preview">
@@ -566,64 +775,121 @@ body.dark .btn-danger-ghost { color: #F87171; border-color: rgba(248, 113, 113, 
       </div>
     </section>
 
+    <section class="kpi-strip" aria-label="오늘의 핵심 지표">
+      <div class="kpi-card">
+        <div class="kpi-top">
+          <div>
+            <div class="kpi-label" data-i18n="metricFlow">오늘의 플로우</div>
+            <div class="kpi-value" id="metricCompletion">0%</div>
+            <div class="kpi-sub" id="metricFlowSub">일정 0/0 · 습관 0/0</div>
+          </div>
+          <svg id="flowRingSvg" class="kpi-ring" width="54" height="54" viewBox="0 0 54 54" aria-hidden="true"></svg>
+        </div>
+      </div>
+
+      <div class="kpi-card">
+        <div class="kpi-label" data-i18n="metricFocus">집중 시간</div>
+        <div class="kpi-val-row">
+          <span class="kpi-value" id="metricHours">0.0h</span>
+          <span class="kpi-unit" id="metricPlannedHours">/ 계획 0.0h</span>
+        </div>
+        <div class="kpi-progress-track"><div class="kpi-progress-fill" id="metricFocusBar" style="width:0%"></div></div>
+        <div class="kpi-sub" id="metricFocusSub">완료된 타임블록 기준</div>
+      </div>
+
+      <div class="kpi-card">
+        <div class="kpi-top-compact">
+          <div>
+            <div class="kpi-label" data-i18n="metricStreak">연속 달성 · 7일 리듬</div>
+            <div class="kpi-value" id="metricStreakVal">0일</div>
+          </div>
+          <span class="kpi-streak-pill" id="metricStreakPill">시작 전</span>
+        </div>
+        <div class="momentum-bars" id="streakBars" aria-label="최근 7일 달성 추이"></div>
+      </div>
+
+      <div class="kpi-card">
+        <div class="kpi-top-compact">
+          <div class="kpi-label" id="metricNextLabel" data-i18n="metricNext">다음 일정</div>
+          <span class="kpi-free-chip" id="freeTimeLabel">여유 24.0h</span>
+        </div>
+        <div class="kpi-next-title" id="metricNextTitle">남은 일정 없음</div>
+        <div class="kpi-sub" id="metricNextSub">여유로운 하루를 보내세요</div>
+      </div>
+    </section>
+
     <div class="bento">
-      <section class="card">
+      <section class="card clock-card">
         <div class="card-head">
-          <span class="card-title" data-i18n="clockTitle">24시간 타임 다이얼</span>
-          <span class="muted" id="freeTimeLabel"></span>
+          <div>
+            <span class="card-title" data-i18n="clockTitle">24시간 타임 다이얼</span>
+            <div class="muted" style="font-size:0.75rem;margin-top:2px" data-i18n="clockHint">블록을 클릭하면 바로 수정할 수 있습니다</div>
+          </div>
+          <span class="dial-legend" id="dialWorkLegend"></span>
         </div>
         <div class="clock-stage">
           <svg id="clockSvg" viewBox="-195 -195 390 390"></svg>
-          <form id="quickForm" class="quick-bar">
-            <input type="text" id="quickInput" placeholder="빠른 입력: 내일 오후 3시 팀 회의 1시간">
-            <button type="submit" data-i18n="parseBtn">분석</button>
-          </form>
-          <div id="quickPreview" class="quick-preview">
-            <span id="quickPreviewText"></span>
-            <div style="display:flex;gap:4px">
-              <button type="button" id="quickAddBtn" data-i18n="quickAdd">바로 추가</button>
-              <button type="button" id="quickCancelBtn">✕</button>
+
+          <div class="dial-composer">
+            <form id="quickForm" class="quick-bar">
+              <input type="text" id="quickInput" placeholder="빠른 입력: 내일 오후 3시 팀 회의 1시간">
+              <button type="submit" data-i18n="parseBtn">분석</button>
+            </form>
+            <div id="quickPreview" class="quick-preview">
+              <span id="quickPreviewText"></span>
+              <div style="display:flex;gap:4px">
+                <button type="button" id="quickAddBtn" class="btn-dark" style="padding:4px 10px;font-size:0.75rem" data-i18n="quickAdd">바로 추가</button>
+                <button type="button" id="quickCancelBtn" style="padding:4px 8px">✕</button>
+              </div>
             </div>
-          </div>
-          <form id="addForm" class="add-compact">
-            <input type="text" id="titleInput" placeholder="새 타임블록 일정 입력..." required>
-            <input type="time" id="startInput" value="09:00">
-            <input type="time" id="endInput" value="10:30">
-            <button type="submit" id="addSubmitBtn" data-i18n="addBtn">추가</button>
-          </form>
-          <div class="swatch-row">
-            <div class="swatches" id="swatchPicker">
-              <button type="button" class="swatch active" data-tone="amber" style="background:#FCD34D" title="Deep Work"></button>
-              <button type="button" class="swatch" data-tone="blue" style="background:#93C5FD" title="Sync / Meeting"></button>
-              <button type="button" class="swatch" data-tone="coral" style="background:#FCA5A5" title="Review / Design"></button>
-              <button type="button" class="swatch" data-tone="sage" style="background:#86EFAC" title="Focus / Health"></button>
-              <button type="button" class="swatch" data-tone="lavender" style="background:#C4B5FD" title="Evening / Reading"></button>
-            </div>
-            <div style="display:flex;gap:6px">
-              <select id="scopeInput">
-                <option value="personal">🏠 개인</option>
-                <option value="work">💼 업무</option>
-              </select>
-              <select id="repeatInput">
-                <option value="none">반복 없음</option>
-                <option value="daily">매일</option>
-                <option value="weekdays">평일</option>
-              </select>
+
+            <button type="button" id="toggleDetailedFormBtn" class="detail-toggle-btn">
+              <span id="detailToggleLabel">+ 상세 시간·색상 직접 입력</span>
+              <span id="detailToggleChevron">▾</span>
+            </button>
+
+            <div id="detailedFormPanel" class="detail-panel" hidden>
+              <form id="addForm" class="add-compact">
+                <input type="text" id="titleInput" placeholder="새 타임블록 일정 입력..." required>
+                <input type="time" id="startInput" value="09:00">
+                <input type="time" id="endInput" value="10:30">
+                <button type="submit" id="addSubmitBtn" class="btn-dark" data-i18n="addBtn">추가</button>
+              </form>
+              <div class="swatch-row">
+                <div class="swatches" id="swatchPicker">
+                  <button type="button" class="swatch active" data-tone="amber" style="background:#F59E0B" title="Deep Work"></button>
+                  <button type="button" class="swatch" data-tone="blue" style="background:#3B82F6" title="Sync / Meeting"></button>
+                  <button type="button" class="swatch" data-tone="coral" style="background:#F43F5E" title="Review / Design"></button>
+                  <button type="button" class="swatch" data-tone="sage" style="background:#10B981" title="Focus / Health"></button>
+                  <button type="button" class="swatch" data-tone="lavender" style="background:#8B5CF6" title="Evening / Reading"></button>
+                </div>
+                <div style="display:flex;gap:6px">
+                  <select id="scopeInput">
+                    <option value="personal">🏠 개인</option>
+                    <option value="work">💼 업무</option>
+                  </select>
+                  <select id="repeatInput">
+                    <option value="none">반복 없음</option>
+                    <option value="daily">매일</option>
+                    <option value="weekdays">평일</option>
+                  </select>
+                </div>
+              </div>
             </div>
           </div>
         </div>
       </section>
 
-      <div>
+      <div class="right-stack">
         <section class="card">
           <div class="card-head">
             <span class="card-title" data-i18n="habitsTitle">오늘의 습관</span>
-            <span class="muted" id="habitCountBadge">0 / 3</span>
+            <span class="pill-count" id="habitCountBadge">0 / 3</span>
           </div>
           <div class="habit-table" id="habitMatrix"></div>
           <form id="habitForm" class="habit-add-row">
             <input type="text" id="habitInput" placeholder="새 데일리 습관 입력 (예: 아침 회고)">
-            <button type="submit" data-i18n="addHabitBtn">+ 습관 추가</button>
+            <button type="submit" data-i18n="addHabitBtn">+ 추가</button>
           </form>
           <div class="limit-bar" id="limitBar">
             <span id="limitText">3 / 3 무료 한도</span>
@@ -633,7 +899,10 @@ body.dark .btn-danger-ghost { color: #F87171; border-color: rgba(248, 113, 113, 
 
         <section class="card">
           <div class="card-head">
-            <span class="card-title" data-i18n="tasksTitle">타임블록 일정</span>
+            <div style="display:flex;align-items:center;gap:8px">
+              <span class="card-title" data-i18n="tasksTitle">타임블록 일정</span>
+              <span class="pill-count" id="taskCountBadge">0</span>
+            </div>
             <div class="seg-filter" id="scopeFilterSeg">
               <button type="button" data-s="all" class="active">전체</button>
               <button type="button" data-s="personal">개인</button>
@@ -644,27 +913,6 @@ body.dark .btn-danger-ghost { color: #F87171; border-color: rgba(248, 113, 113, 
           <div class="tb-list" id="taskList"></div>
         </section>
       </div>
-
-      <aside class="card col-metrics">
-        <div class="metric-block">
-          <div class="metric-label" data-i18n="metricFlow">오늘의 플로우:</div>
-          <div class="metric-val" id="metricCompletion">0% 완료</div>
-        </div>
-        <div class="metric-block">
-          <div class="metric-label" data-i18n="metricFocus">집중 시간:</div>
-          <div class="metric-val" id="metricHours">0.0h</div>
-        </div>
-        <div class="metric-block">
-          <div class="metric-label" data-i18n="metricStreak">연속 달성:</div>
-          <div class="streak-row">
-            <div class="metric-val" id="metricStreakVal">0일</div>
-            <svg id="streakSparkSvg" width="84" height="32" viewBox="0 0 84 32" aria-label="최근 7일 달성 추이"></svg>
-          </div>
-        </div>
-        <div style="margin-top:14px;display:flex;flex-direction:column;gap:8px">
-          <button type="button" id="sideObsidianBtn" style="width:100%" data-i18n="generateDailyNote">✦ Daily Note 생성</button>
-        </div>
-      </aside>
     </div>
   </main>
 
@@ -700,6 +948,13 @@ body.dark .btn-danger-ghost { color: #F87171; border-color: rgba(248, 113, 113, 
         <div class="periods" id="periodsGrid"></div>
       </div>
     </div>
+    <div class="card" style="margin-top:16px">
+      <div class="card-head">
+        <span class="card-title" data-i18n="recentDiariesTitle">최근 AI 일기 아카이브</span>
+        <span class="muted" id="recentDiariesCount"></span>
+      </div>
+      <div id="recentDiariesList" class="diary-archive-list"></div>
+    </div>
   </section>
 
   <section id="view-settings" class="view-panel card">
@@ -723,7 +978,7 @@ body.dark .btn-danger-ghost { color: #F87171; border-color: rgba(248, 113, 113, 
   </section>
 
   <footer>
-    <span>MeGo v2.5.0 · Local-first PWA (Browser &amp; Cloud Sync)</span>
+    <span>MeGo v2.6.0 · Local-first PWA (Browser &amp; Cloud Sync)</span>
     <span>Personal AI Companion · Contact: support@mego.app</span>
   </footer>
 </div>
@@ -880,38 +1135,40 @@ body.dark .btn-danger-ghost { color: #F87171; border-color: rgba(248, 113, 113, 
 const STORAGE_KEY = "daily_flow_todo_v1_1";
 const FREE_HABIT_LIMIT = 3;
 const TONE_COLORS = {
-  amber: "#F59E0B", blue: "#3B82F6", coral: "#EF4444", sage: "#10B981", lavender: "#8B5CF6"
+  amber: "#F59E0B", blue: "#3B82F6", coral: "#F43F5E", sage: "#10B981", lavender: "#8B5CF6"
 };
 const I18N = {
   ko: {
-    today: "오늘", installApp: "📲 앱 설치", exportObsidian: "옵시디언 내보내기",
+    today: "오늘", installApp: "📲 앱 설치", exportObsidian: "Obsidian",
     tabDay: "오늘", tabWeek: "주간", tabAnalytics: "리듬·분석", tabSettings: "설정",
     readonlyMsg: "과거 날짜는 읽기 전용입니다. 수정하려면 오늘로 돌아가세요.", goToday: "오늘로 이동",
-    bringRollover: "오늘로 가져오기", clockTitle: "24시간 타임 다이얼", parseBtn: "분석",
-    quickAdd: "바로 추가", addBtn: "추가", habitsTitle: "오늘의 습관", addHabitBtn: "+ 습관 추가",
-    upgradePro: "Pro 업그레이드 →", tasksTitle: "타임블록 일정", metricFlow: "오늘의 플로우:",
-    metricFocus: "집중 시간:", metricStreak: "연속 달성:", generateDailyNote: "✦ Daily Note 생성",
-    thisWeek: "이번 주", periodTitle: "시간대별 리듬 분석", settingsTitle: "환경 설정 및 백업",
-    darkToggle: "다크 모드 전환", chimeTest: "정각 알림 테스트", exportJson: "JSON 백업 내보내기",
-    importJson: "JSON 불러오기", undoBackup: "↩ 직전 데이터 복구", resetSample: "샘플 데이터 초기화",
-    aiTitle: "✦ AI 대화형 기록", aiSubtitle: "오늘 한 일을 말하면 일기와 일정을 한 번에 정리합니다",
+    bringRollover: "오늘로 가져오기", clockTitle: "24시간 타임 다이얼", clockHint: "블록을 클릭하면 바로 수정할 수 있습니다",
+    parseBtn: "분석", quickAdd: "바로 추가", addBtn: "추가", habitsTitle: "오늘의 습관", addHabitBtn: "+ 추가",
+    upgradePro: "Pro 업그레이드 →", tasksTitle: "타임블록 일정", metricFlow: "오늘의 플로우",
+    metricFocus: "집중 시간", metricStreak: "연속 달성 · 7일 리듬", metricNext: "다음 일정",
+    thisWeek: "이번 주", periodTitle: "시간대별 리듬 분석", recentDiariesTitle: "최근 AI 일기 아카이브",
+    settingsTitle: "환경 설정 및 백업", darkToggle: "다크 모드 전환", chimeTest: "정각 알림 테스트",
+    exportJson: "JSON 백업 내보내기", importJson: "JSON 불러오기", undoBackup: "↩ 직전 데이터 복구",
+    resetSample: "샘플 데이터 초기화", aiTitle: "MeGo AI 기록",
+    aiSubtitle: "오늘 한 일을 편하게 말하면 일기와 일정을 한 번에 정리합니다",
     aiAnalyzeBtn: "AI 분석", aiPreviewTitle: "AI 분석 미리보기", aiDiaryLabel: "오늘의 일기 요약 (수정 가능)",
     aiItemsLabel: "추출된 타임블록 일정", aiCancelBtn: "취소", aiSaveBtn: "저장 / 반영", diaryTag: "오늘의 일기",
     signIn: "로그인", continueGoogle: "Google로 계속하기", orEmail: "또는 이메일로 계속하기",
     emailSignIn: "이메일 로그인", signUp: "회원가입", emailLabel: "이메일", passwordLabel: "비밀번호"
   },
   en: {
-    today: "Today", installApp: "📲 Install App", exportObsidian: "Export to Obsidian",
-    tabDay: "Day", tabWeek: "Week", tabAnalytics: "Analytics", tabSettings: "Settings",
+    today: "Today", installApp: "📲 Install App", exportObsidian: "Obsidian",
+    tabDay: "Today", tabWeek: "Week", tabAnalytics: "Analytics", tabSettings: "Settings",
     readonlyMsg: "Past dates are read-only. Return to Today to make edits.", goToday: "Go to Today",
-    bringRollover: "Move to Today", clockTitle: "24H Time Dial", parseBtn: "Parse",
-    quickAdd: "Quick Add", addBtn: "Add", habitsTitle: "Daily Habits", addHabitBtn: "+ Add Habit",
-    upgradePro: "Upgrade to PRO →", tasksTitle: "Time-Block Tasks", metricFlow: "Today's Flow:",
-    metricFocus: "Focus Time:", metricStreak: "Streak:", generateDailyNote: "✦ Generate Daily Note",
-    thisWeek: "This Week", periodTitle: "Rhythm Analytics", settingsTitle: "Preferences & Backup",
-    darkToggle: "Toggle Dark Mode", chimeTest: "Test Chime", exportJson: "Export JSON",
-    importJson: "Import JSON", undoBackup: "↩ Undo Restore", resetSample: "Reset Sample Data",
-    aiTitle: "✦ AI Conversational Log", aiSubtitle: "Speak or type your day to save both diary & schedule",
+    bringRollover: "Move to Today", clockTitle: "24H Time Dial", clockHint: "Click any block on the dial to edit",
+    parseBtn: "Parse", quickAdd: "Quick Add", addBtn: "Add", habitsTitle: "Daily Habits", addHabitBtn: "+ Add",
+    upgradePro: "Upgrade to PRO →", tasksTitle: "Time-Block Schedule", metricFlow: "Today's Flow",
+    metricFocus: "Focus Time", metricStreak: "Streak · 7D Rhythm", metricNext: "Next Up",
+    thisWeek: "This Week", periodTitle: "Rhythm Analytics", recentDiariesTitle: "Recent AI Diaries",
+    settingsTitle: "Preferences & Backup", darkToggle: "Toggle Dark Mode", chimeTest: "Test Chime",
+    exportJson: "Export JSON", importJson: "Import JSON", undoBackup: "↩ Undo Restore",
+    resetSample: "Reset Sample Data", aiTitle: "MeGo AI Log",
+    aiSubtitle: "Speak or type your day to save both diary & schedule",
     aiAnalyzeBtn: "Analyze", aiPreviewTitle: "AI Preview", aiDiaryLabel: "Daily Diary Summary (editable)",
     aiItemsLabel: "Extracted Time-Block Items", aiCancelBtn: "Cancel", aiSaveBtn: "Save & Apply", diaryTag: "Daily Diary",
     signIn: "Sign in", continueGoogle: "Continue with Google", orEmail: "or continue with email",
@@ -1114,6 +1371,8 @@ function applyI18n() {
   });
   $("proBadgeBtn").textContent = state.isPro ? "PRO" : "FREE";
   $("proBadgeBtn").classList.toggle("free", !state.isPro);
+  if ($("langBtn")) $("langBtn").textContent = state.lang === "ko" ? "KO" : "EN";
+  if ($("headerThemeBtn")) $("headerThemeBtn").textContent = state.dark ? "☀️" : "🌙";
 }
 
 function polar(r, deg) {
@@ -1139,30 +1398,53 @@ function renderClock() {
   svg.innerHTML = "";
   const items = getItemsForDate(selectedDate);
   const now = new Date();
+  const isToday = selectedDate === toDateKey();
 
-  svg.appendChild(svgEl("circle", { cx: 0, cy: 0, r: 174, fill: "var(--surface)", stroke: "var(--border)", "stroke-width": 1.5 }));
+  // Outer track & subtle inner face
+  svg.appendChild(svgEl("circle", { cx: 0, cy: 0, r: 174, fill: "var(--surface-sub)", stroke: "var(--border)", "stroke-width": 1.2 }));
   svg.appendChild(svgEl("circle", { cx: 0, cy: 0, r: 102, fill: "var(--surface)", stroke: "var(--border)", "stroke-width": 1 }));
+
+  // Work hours subtle halo on workdays
+  const workLegend = $("dialWorkLegend");
+  if (isWorkDay(selectedDate)) {
+    const ws = timeToMinutes(state.work.start), we = timeToMinutes(state.work.end);
+    if (we > ws) {
+      svg.appendChild(svgEl("path", {
+        d: arcPath(162, 173, ws, we),
+        fill: "var(--emerald)",
+        opacity: 0.22
+      }));
+    }
+    if (workLegend) workLegend.textContent = `💼 ${state.work.start}~${state.work.end}`;
+  } else if (workLegend) {
+    workLegend.textContent = "";
+  }
 
   for (let i = 0; i < 96; i++) {
     const deg = i / 96 * 360;
+    const isCardinal = i % 24 === 0;
     const isHour = i % 4 === 0;
-    const p1 = polar(isHour ? 162 : 167, deg);
+    const p1 = polar(isCardinal ? 160 : (isHour ? 164 : 168), deg);
     const p2 = polar(173, deg);
     svg.appendChild(svgEl("line", {
       x1: p1.x, y1: p1.y, x2: p2.x, y2: p2.y,
-      stroke: isHour ? "var(--text-sec)" : "var(--border)",
-      "stroke-width": isHour ? 1.4 : 1
+      stroke: isCardinal ? "var(--text)" : (isHour ? "var(--text-muted)" : "var(--border)"),
+      "stroke-width": isCardinal ? 1.8 : (isHour ? 1.2 : 0.8)
     }));
   }
 
   for (let h = 0; h < 24; h += 2) {
     const deg = h / 24 * 360;
-    const p = polar(88, deg);
+    const isCardinal = h % 6 === 0;
+    const p = polar(87, deg);
     const txt = svgEl("text", {
       x: p.x, y: p.y + 3.5, "text-anchor": "middle",
-      "font-size": 10, "font-family": "var(--font-mono)", fill: "var(--text-sec)"
+      "font-size": isCardinal ? 10.5 : 9.2,
+      "font-weight": isCardinal ? 700 : 500,
+      "font-family": "var(--font-mono)",
+      fill: isCardinal ? "var(--text)" : "var(--text-muted)"
     });
-    txt.textContent = (h === 0 || h === 6) ? String(h).padStart(2, "0") : String(h);
+    txt.textContent = String(h).padStart(2, "0");
     svg.appendChild(txt);
   }
 
@@ -1172,60 +1454,75 @@ function renderClock() {
     if (e <= s) e = s + 30;
     const color = TONE_COLORS[item.tone] || TONE_COLORS.amber;
     const path = svgEl("path", {
-      d: arcPath(106, 160, s, e),
+      d: arcPath(106, 159, s, e),
       fill: color,
-      opacity: item.done ? 0.35 : 0.62,
+      opacity: item.done ? 0.32 : 0.78,
       stroke: "var(--surface)",
-      "stroke-width": 1.5
+      "stroke-width": 1.8,
+      class: "clock-arc"
     });
-    path.style.cursor = "pointer";
+    const tip = svgEl("title", {});
+    tip.textContent = `${item.start}-${item.end} ${item.title}`;
+    path.appendChild(tip);
     path.addEventListener("click", () => startEdit(item));
     svg.appendChild(path);
 
-    if (e - s >= 50) {
+    if (e - s >= 120) {
       const midDeg = ((s + e) / 2) / 1440 * 360;
-      const lp = polar(133, midDeg);
-      const t1 = svgEl("text", {
-        x: lp.x, y: lp.y - 3, "text-anchor": "middle",
-        "font-size": 8.5, "font-weight": 700, "font-family": "var(--font-mono)", fill: "var(--text)"
-      });
-      t1.textContent = `${item.start}-${item.end}`;
+      const lp = polar(132.5, midDeg);
       const t2 = svgEl("text", {
-        x: lp.x, y: lp.y + 8, "text-anchor": "middle",
-        "font-size": 8.5, "font-weight": 600, fill: "var(--text)"
+        x: lp.x, y: lp.y + 3, "text-anchor": "middle",
+        "font-size": 8.2, "font-weight": 700,
+        fill: item.done ? "var(--text)" : "#FFFFFF", "pointer-events": "none"
       });
-      t2.textContent = item.title.slice(0, 12);
-      svg.append(t1, t2);
+      t2.textContent = item.title.slice(0, 7);
+      svg.appendChild(t2);
     }
   });
 
   const curMin = now.getHours() * 60 + now.getMinutes();
-  const ang = curMin / 1440 * 360;
-  const h1 = polar(102, ang), h2 = polar(173, ang);
-  svg.appendChild(svgEl("line", { x1: h1.x, y1: h1.y, x2: h2.x, y2: h2.y, stroke: "#EF4444", "stroke-width": 2 }));
+  if (isToday) {
+    const ang = curMin / 1440 * 360;
+    const h1 = polar(102, ang), h2 = polar(174, ang);
+    svg.appendChild(svgEl("line", { x1: h1.x, y1: h1.y, x2: h2.x, y2: h2.y, stroke: "#EF4444", "stroke-width": 2.2, "stroke-linecap": "round" }));
+    svg.appendChild(svgEl("circle", { cx: h2.x, cy: h2.y, r: 3.5, fill: "#EF4444" }));
+  }
 
   const hr12 = now.getHours() % 12 || 12;
   const ampm = now.getHours() >= 12 ? "PM" : "AM";
-  const timeStr = `${String(hr12).padStart(2, "0")}:${String(now.getMinutes()).padStart(2, "0")} ${ampm}`;
+  const timeStr = `${String(hr12).padStart(2, "0")}:${String(now.getMinutes()).padStart(2, "0")}`;
   const bigT = svgEl("text", {
-    x: 0, y: 4, "text-anchor": "middle",
-    "font-size": 24, "font-weight": 700, "font-family": "var(--font-mono)", fill: "var(--text)"
+    x: 0, y: 2, "text-anchor": "middle",
+    "font-size": 25, "font-weight": 700, "font-family": "var(--font-mono)", fill: "var(--text)"
   });
   bigT.textContent = timeStr;
 
+  const ampmT = svgEl("text", {
+    x: 0, y: -22, "text-anchor": "middle",
+    "font-size": 9.5, "font-weight": 700, "font-family": "var(--font-mono)", fill: "var(--accent)"
+  });
+  ampmT.textContent = isToday ? ampm : selectedDate.slice(5);
+
+  const activeNow = isToday ? items.find(i => !i.done && timeToMinutes(i.start) <= curMin && timeToMinutes(i.end) > curMin) : null;
   const upcoming = items
-    .filter(i => !i.done && timeToMinutes(i.start) >= curMin)
+    .filter(i => !i.done && (!isToday || timeToMinutes(i.start) >= curMin))
     .sort((a, b) => timeToMinutes(a.start) - timeToMinutes(b.start))[0];
   const subT = svgEl("text", {
-    x: 0, y: 22, "text-anchor": "middle",
-    "font-size": 9.5, fill: "var(--text-sec)"
+    x: 0, y: 21, "text-anchor": "middle",
+    "font-size": 9.5, "font-weight": 600, fill: activeNow ? "var(--emerald)" : "var(--text-sec)"
   });
-  subT.textContent = upcoming ? `Next: ${upcoming.title.slice(0, 18)}` : "All clear for today";
-  svg.append(bigT, subT);
+  subT.textContent = activeNow
+    ? `● ${activeNow.title.slice(0, 14)}`
+    : upcoming
+      ? `Next · ${upcoming.start}`
+      : (state.lang === "ko" ? "오늘 일정 완료" : "All clear");
+  svg.append(ampmT, bigT, subT);
 
   const usedMin = items.reduce((acc, i) => acc + Math.max(0, timeToMinutes(i.end) - timeToMinutes(i.start)), 0);
-  const freeH = ((1440 - usedMin) / 60).toFixed(1);
-  $("freeTimeLabel").textContent = state.lang === "ko" ? `여유 ${freeH}h` : `${freeH}h free`;
+  const freeH = Math.max(0, (1440 - usedMin) / 60).toFixed(1);
+  if ($("freeTimeLabel")) {
+    $("freeTimeLabel").textContent = state.lang === "ko" ? `여유 ${freeH}h` : `${freeH}h free`;
+  }
 }
 
 function getWeekDates(baseKey) {
@@ -1241,11 +1538,12 @@ function renderHabits() {
   const wrap = $("habitMatrix");
   wrap.innerHTML = "";
   const weekKeys = getWeekDates(selectedDate);
+  const todayKey = toDateKey();
   const dows = state.lang === "ko" ? ["월", "화", "수", "목", "금", "토", "일"] : ["M", "T", "W", "T", "F", "S", "S"];
 
   const head = document.createElement("div");
   head.className = "habit-header";
-  head.innerHTML = `<span></span>` + dows.map(d => `<span>${d}</span>`).join("") + `<span></span>`;
+  head.innerHTML = `<span></span>` + dows.map((d, idx) => `<span class="${weekKeys[idx] === selectedDate ? "is-today" : ""}">${d}</span>`).join("") + `<span></span>`;
   wrap.appendChild(head);
 
   const ro = isReadOnly();
@@ -1254,9 +1552,10 @@ function renderHabits() {
     row.className = "habit-row";
     const name = document.createElement("div");
     name.className = "habit-name";
+    const isCheckedToday = Boolean(h.logs && h.logs[selectedDate]);
     const todayChk = document.createElement("input");
     todayChk.type = "checkbox";
-    todayChk.checked = Boolean(h.logs && h.logs[selectedDate]);
+    todayChk.checked = isCheckedToday;
     todayChk.disabled = ro;
     todayChk.addEventListener("change", () => {
       if (isReadOnly()) return;
@@ -1266,10 +1565,13 @@ function renderHabits() {
     });
     const lbl = document.createElement("span");
     lbl.textContent = h.title;
+    if (isCheckedToday) lbl.className = "done-txt";
     name.append(todayChk, lbl);
     row.appendChild(name);
 
     weekKeys.forEach(wk => {
+      const cell = document.createElement("div");
+      cell.className = "dot-cell" + (wk === selectedDate ? " is-today" : "");
       const btn = document.createElement("button");
       btn.type = "button";
       const done = Boolean(h.logs && h.logs[wk]);
@@ -1283,7 +1585,8 @@ function renderHabits() {
         h.logs[wk] = !h.logs[wk];
         saveState(); renderAll();
       });
-      row.appendChild(btn);
+      cell.appendChild(btn);
+      row.appendChild(cell);
     });
 
     const del = document.createElement("button");
@@ -1301,15 +1604,28 @@ function renderHabits() {
   });
 
   const count = state.habits.length;
-  $("habitCountBadge").textContent = state.isPro ? `${count} / ∞` : `${count} / ${FREE_HABIT_LIMIT}`;
-  $("limitText").textContent = state.isPro
-    ? (state.lang === "ko" ? "Pro 무제한 습관 활성화됨" : "Pro Unlimited Habits Active")
-    : (state.lang === "ko" ? `${count} / ${FREE_HABIT_LIMIT} 무료 한도` : `${count} / ${FREE_HABIT_LIMIT} Free Limit`);
+  const doneToday = state.habits.filter(h => h.logs && h.logs[selectedDate]).length;
+  $("habitCountBadge").textContent = `${doneToday} / ${count}`;
+  if ($("limitBar")) {
+    $("limitBar").hidden = Boolean(state.isPro || count < FREE_HABIT_LIMIT);
+  }
+  $("limitText").textContent = state.lang === "ko"
+    ? `무료 한도 ${count}/${FREE_HABIT_LIMIT} 사용 중`
+    : `Free limit ${count}/${FREE_HABIT_LIMIT}`;
+}
+
+function setDetailedFormOpen(open) {
+  const panel = $("detailedFormPanel");
+  const chev = $("detailToggleChevron");
+  if (!panel) return;
+  panel.hidden = !open;
+  if (chev) chev.textContent = open ? "▴" : "▾";
 }
 
 function startEdit(item) {
   if (isReadOnly()) return;
   editingId = item.id;
+  setDetailedFormOpen(true);
   $("titleInput").value = item.title;
   $("startInput").value = item.start;
   $("endInput").value = item.end;
@@ -1329,13 +1645,16 @@ function renderTasks() {
     .filter(i => scopeFilter === "all" || (i.scope || "personal") === scopeFilter)
     .sort((a, b) => timeToMinutes(a.start) - timeToMinutes(b.start));
 
+  const doneInView = items.filter(i => i.done).length;
+  if ($("taskCountBadge")) $("taskCountBadge").textContent = `${doneInView} / ${items.length}`;
+
   const wBar = $("workToggleBar");
   wBar.innerHTML = "";
   if (scopeFilter !== "personal" && state.work && state.work.on) {
     const off = Boolean(state.offDays && state.offDays[selectedDate]);
     const b = document.createElement("button");
     b.type = "button";
-    b.style.fontSize = "0.75rem";
+    b.style.cssText = "font-size:0.74rem;padding:4px 10px;border-radius:999px;background:var(--surface-sub);border-color:var(--border);color:var(--text-sec)";
     b.textContent = off ? "💤 휴무일 해제" : `💼 업무 시간 (${state.work.start}~${state.work.end}) 휴무 지정`;
     b.disabled = ro;
     b.addEventListener("click", () => {
@@ -1347,20 +1666,29 @@ function renderTasks() {
   }
 
   if (!items.length) {
-    list.innerHTML = `<p class="muted" style="text-align:center;padding:20px">${state.lang === "ko" ? "등록된 타임블록 일정이 없습니다." : "No time-block tasks scheduled."}</p>`;
+    list.innerHTML = `<p class="muted" style="text-align:center;padding:24px 12px">${state.lang === "ko" ? "등록된 타임블록 일정이 없습니다. 위 AI 기록이나 빠른 입력으로 추가해 보세요." : "No time-block tasks scheduled yet."}</p>`;
     return;
   }
 
   items.forEach(item => {
     const card = document.createElement("div");
-    card.className = `tb-card ${item.tone || "amber"}`;
+    card.className = `tb-card ${item.tone || "amber"}${item.done ? " is-done" : ""}`;
+
+    const durMin = Math.max(0, timeToMinutes(item.end) - timeToMinutes(item.start));
+    const durLabel = durMin >= 60
+      ? `${(durMin / 60).toFixed(durMin % 60 === 0 ? 0 : 1)}h`
+      : `${durMin}m`;
 
     const top = document.createElement("div");
     top.className = "tb-top";
 
     const info = document.createElement("div");
+    info.style.minWidth = "0";
     info.innerHTML = `
-      <div class="tb-time">${escapeHtml(item.start)} - ${escapeHtml(item.end)}</div>
+      <div class="tb-meta-row">
+        <span class="tb-time">${escapeHtml(item.start)} – ${escapeHtml(item.end)}</span>
+        <span class="tb-dur">${durLabel}</span>
+      </div>
       <div class="tb-title ${item.done ? "done" : ""}">${escapeHtml(item.title)}</div>
       <div class="tb-pills">
         <span class="tb-pill">${item.scope === "work" ? "💼 Work" : "🏠 Personal"}</span>
@@ -1371,6 +1699,7 @@ function renderTasks() {
     const chk = document.createElement("button");
     chk.type = "button";
     chk.className = "check-circle" + (item.done ? " done" : "");
+    chk.title = item.done ? "완료 취소" : "완료 표시";
     chk.disabled = ro;
     chk.addEventListener("click", () => {
       item.done = !item.done;
@@ -1385,9 +1714,10 @@ function renderTasks() {
       subWrap.className = "tb-sublist";
       item.subItems.forEach(sub => {
         const row = document.createElement("label");
-        row.style.display = "flex"; row.style.gap = "6px"; row.style.alignItems = "center";
+        row.style.display = "flex"; row.style.gap = "7px"; row.style.alignItems = "center";
         const c = document.createElement("input");
         c.type = "checkbox"; c.checked = Boolean(sub.done); c.disabled = ro;
+        c.style.accentColor = "var(--emerald)";
         c.addEventListener("change", () => { sub.done = c.checked; saveState(); renderAll(); });
         const sp = document.createElement("span");
         sp.textContent = sub.text;
@@ -1431,6 +1761,7 @@ function renderTasks() {
 }
 
 function renderMetrics() {
+  const isKo = state.lang === "ko";
   const items = getItemsForDate(selectedDate);
   const doneItems = items.filter(i => i.done);
   const hTotal = state.habits.length;
@@ -1440,52 +1771,144 @@ function renderMetrics() {
   const doneCount = doneItems.length + hDone;
   const pct = totalCount ? Math.round((doneCount / totalCount) * 100) : 0;
 
-  const focusMins = items.reduce((acc, i) => {
-    const d = Math.max(0, timeToMinutes(i.end) - timeToMinutes(i.start));
-    return acc + d;
-  }, 0);
+  // 1. Flow Score + Donut Progress Ring
+  $("metricCompletion").textContent = `${pct}%`;
+  if ($("metricFlowSub")) {
+    $("metricFlowSub").textContent = isKo
+      ? `일정 ${doneItems.length}/${items.length} · 습관 ${hDone}/${hTotal}`
+      : `Tasks ${doneItems.length}/${items.length} · Habits ${hDone}/${hTotal}`;
+  }
+  const ring = $("flowRingSvg");
+  if (ring) {
+    const r = 21;
+    const circ = 2 * Math.PI * r;
+    const offset = circ * (1 - pct / 100);
+    const strokeCol = pct >= 100 ? "var(--emerald)" : "var(--accent)";
+    ring.innerHTML = `
+      <circle cx="27" cy="27" r="${r}" fill="none" stroke="var(--surface-sub)" stroke-width="5.5"/>
+      <circle cx="27" cy="27" r="${r}" fill="none" stroke="${strokeCol}" stroke-width="5.5"
+        stroke-linecap="round" stroke-dasharray="${circ.toFixed(1)}" stroke-dashoffset="${offset.toFixed(1)}"
+        transform="rotate(-90 27 27)" style="transition:stroke-dashoffset 0.35s ease"/>
+      ${pct >= 100 ? `<text x="27" y="31" text-anchor="middle" font-size="13" font-weight="800" fill="var(--emerald)">✓</text>` : ""}
+    `;
+  }
 
-  $("metricCompletion").textContent = state.lang === "ko" ? `${pct}% 완료` : `${pct}% Completed`;
-  $("metricHours").textContent = `${(focusMins / 60).toFixed(1)}h`;
+  // 2. Focus Time (Completed vs Planned + Work/Personal breakdown)
+  const calcMins = arr => arr.reduce((acc, i) => acc + Math.max(0, timeToMinutes(i.end) - timeToMinutes(i.start)), 0);
+  const plannedMins = calcMins(items);
+  const completedMins = calcMins(doneItems);
+  const workDoneMins = calcMins(doneItems.filter(i => i.scope === "work"));
+  const personalDoneMins = completedMins - workDoneMins;
+  const focusPct = plannedMins ? Math.min(100, Math.round((completedMins / plannedMins) * 100)) : 0;
 
+  $("metricHours").textContent = `${(completedMins / 60).toFixed(1)}h`;
+  if ($("metricPlannedHours")) {
+    $("metricPlannedHours").textContent = isKo
+      ? `/ 계획 ${(plannedMins / 60).toFixed(1)}h`
+      : `/ ${(plannedMins / 60).toFixed(1)}h planned`;
+  }
+  if ($("metricFocusBar")) $("metricFocusBar").style.width = `${focusPct}%`;
+  if ($("metricFocusSub")) {
+    $("metricFocusSub").textContent = completedMins > 0
+      ? (isKo
+          ? `💼 업무 ${(workDoneMins / 60).toFixed(1)}h · 🏠 개인 ${(personalDoneMins / 60).toFixed(1)}h`
+          : `💼 Work ${(workDoneMins / 60).toFixed(1)}h · 🏠 Personal ${(personalDoneMins / 60).toFixed(1)}h`)
+      : (isKo ? "완료 체크한 블록 시간이 집계됩니다" : "Tracks completed time-blocks");
+  }
+
+  // 3. Streak & 7-Day Momentum Bars
   const hasDoneOn = key =>
     (state.recordsByDate[key] || []).some(i => i.done) ||
     state.habits.some(h => h.logs && h.logs[key]);
 
   const todayKey = toDateKey();
+  const doneTodayAny = hasDoneOn(todayKey);
   let streak = 0;
-  let cur = hasDoneOn(todayKey) ? todayKey : addDays(todayKey, -1);
+  let cur = doneTodayAny ? todayKey : addDays(todayKey, -1);
   while (hasDoneOn(cur)) {
     streak++;
     cur = addDays(cur, -1);
   }
-  $("metricStreakVal").textContent = state.lang === "ko" ? `${streak}일` : `${streak} Days`;
+  $("metricStreakVal").textContent = isKo ? `${streak}일` : `${streak}d`;
+  const pill = $("metricStreakPill");
+  if (pill) {
+    if (streak > 0 && doneTodayAny) {
+      pill.textContent = isKo ? "🔥 오늘 달성" : "🔥 Active";
+      pill.className = "kpi-streak-pill active";
+    } else if (streak > 0) {
+      pill.textContent = isKo ? "오늘 이어가기" : "Keep it going";
+      pill.className = "kpi-streak-pill";
+    } else {
+      pill.textContent = isKo ? "오늘 시작" : "Start today";
+      pill.className = "kpi-streak-pill";
+    }
+  }
 
-  const spark = $("streakSparkSvg");
-  if (spark) {
-    const pts = [];
+  const barsWrap = $("streakBars");
+  if (barsWrap) {
+    const dowLabels = isKo ? ["일", "월", "화", "수", "목", "금", "토"] : ["S", "M", "T", "W", "T", "F", "S"];
+    barsWrap.innerHTML = "";
     for (let i = 6; i >= 0; i--) {
       const k = addDays(todayKey, -i);
-      const dayItems = state.recordsByDate[k] || [];
-      const dayDone = dayItems.filter(it => it.done).length + state.habits.filter(h => h.logs && h.logs[k]).length;
-      const dayTot = dayItems.length + state.habits.length;
-      const ratio = dayTot ? dayDone / dayTot : 0;
-      const x = Math.round(2 + ((6 - i) / 6) * 80);
-      const y = Math.round(28 - ratio * 22);
-      pts.push([x, y]);
+      const [yy, mm, dd] = k.split("-").map(Number);
+      const dow = new Date(yy, mm - 1, dd).getDay();
+      const dItems = state.recordsByDate[k] || [];
+      const dDone = dItems.filter(it => it.done).length + state.habits.filter(h => h.logs && h.logs[k]).length;
+      const dTot = dItems.length + state.habits.length;
+      const ratio = dTot ? Math.round((dDone / dTot) * 100) : 0;
+      const col = document.createElement("div");
+      col.className = "m-col";
+      col.title = `${k} · ${ratio}% (${dDone}/${dTot})`;
+      const wrap = document.createElement("div");
+      wrap.className = "m-bar-wrap";
+      const bar = document.createElement("div");
+      bar.className = "m-bar" + (k === todayKey && dDone > 0 ? " today" : (dDone > 0 ? " has-done" : ""));
+      bar.style.height = dDone > 0 ? `${Math.max(14, ratio)}%` : "0%";
+      wrap.appendChild(bar);
+      const lbl = document.createElement("span");
+      lbl.className = "m-dow" + (k === todayKey ? " today" : "");
+      lbl.textContent = dowLabels[dow];
+      col.append(wrap, lbl);
+      barsWrap.appendChild(col);
     }
-    const lineD = pts.map((p, idx) => `${idx === 0 ? "M" : "L"}${p[0]} ${p[1]}`).join(" ");
-    const areaD = `${lineD} L82 32 L2 32 Z`;
-    spark.innerHTML = `
-      <defs>
-        <linearGradient id="sparkGrad" x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0%" stop-color="#78716C" stop-opacity="0.28"/>
-          <stop offset="100%" stop-color="#78716C" stop-opacity="0"/>
-        </linearGradient>
-      </defs>
-      <path d="${areaD}" fill="url(#sparkGrad)"/>
-      <path d="${lineD}" fill="none" stroke="#78716C" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
-    `;
+  }
+
+  // 4. Next Up / Active Now + Free Time
+  const now = new Date();
+  const curMin = now.getHours() * 60 + now.getMinutes();
+  const isToday = selectedDate === todayKey;
+  const activeNow = isToday ? items.find(i => !i.done && timeToMinutes(i.start) <= curMin && timeToMinutes(i.end) > curMin) : null;
+  const upcoming = items
+    .filter(i => !i.done && (!isToday || timeToMinutes(i.start) >= curMin))
+    .sort((a, b) => timeToMinutes(a.start) - timeToMinutes(b.start))[0];
+
+  if ($("metricNextLabel") && $("metricNextTitle") && $("metricNextSub")) {
+    if (activeNow) {
+      const rem = Math.max(1, timeToMinutes(activeNow.end) - curMin);
+      $("metricNextLabel").textContent = isKo ? "● 지금 진행 중" : "● In Progress";
+      $("metricNextTitle").textContent = activeNow.title;
+      $("metricNextSub").textContent = isKo
+        ? `${activeNow.start}–${activeNow.end} · 종료까지 ${rem >= 60 ? `${Math.floor(rem / 60)}시간 ${rem % 60}분` : `${rem}분`}`
+        : `${activeNow.start}–${activeNow.end} · ${rem}m left`;
+    } else if (upcoming) {
+      $("metricNextLabel").textContent = isKo ? "다음 일정" : "Next Up";
+      $("metricNextTitle").textContent = upcoming.title;
+      if (isToday) {
+        const wait = Math.max(0, timeToMinutes(upcoming.start) - curMin);
+        const waitTxt = wait >= 60
+          ? `${Math.floor(wait / 60)}시간 ${wait % 60 ? `${wait % 60}분 ` : ""}뒤`
+          : `${wait}분 뒤`;
+        $("metricNextSub").textContent = isKo
+          ? `${upcoming.start}–${upcoming.end} · ${waitTxt}`
+          : `${upcoming.start}–${upcoming.end} · in ${wait}m`;
+      } else {
+        $("metricNextSub").textContent = `${upcoming.start}–${upcoming.end}`;
+      }
+    } else {
+      $("metricNextLabel").textContent = isKo ? "다음 일정" : "Next Up";
+      $("metricNextTitle").textContent = isKo ? "남은 일정 없음" : "All clear";
+      $("metricNextSub").textContent = isKo ? "오늘 하루를 차분히 마무리해 보세요" : "Enjoy your free time";
+    }
   }
 }
 
@@ -1676,9 +2099,41 @@ function renderAnalytics() {
     const pct = g.length ? Math.round(d / g.length * 100) : 0;
     const box = document.createElement("div");
     box.className = "period-box";
-    box.innerHTML = `<div class="muted">${label} (${d}/${g.length})</div><div style="font-weight:700;font-size:1.1rem">${pct}%</div><div class="bar"><i style="width:${pct}%"></i></div>`;
+    box.innerHTML = `<div class="muted">${label} (${d}/${g.length})</div><div style="font-weight:700;font-size:1.15rem;font-family:var(--font-mono);margin-top:2px">${pct}%</div><div class="bar"><i style="width:${pct}%"></i></div>`;
     pWrap.appendChild(box);
   });
+
+  const dList = $("recentDiariesList");
+  const dCnt = $("recentDiariesCount");
+  if (dList) {
+    const keys = Object.keys(state.diariesByDate || {})
+      .filter(k => {
+        const r = getDiaryRecord(k);
+        return r && (r.summary || r.entries.length);
+      })
+      .sort((a, b) => b.localeCompare(a));
+    if (dCnt) dCnt.textContent = state.lang === "ko" ? `총 ${keys.length}일` : `${keys.length} days`;
+    dList.innerHTML = "";
+    if (!keys.length) {
+      dList.innerHTML = `<p class="muted" style="text-align:center;padding:18px">${state.lang === "ko" ? "아직 저장된 AI 일기가 없습니다." : "No AI diaries recorded yet."}</p>`;
+    } else {
+      keys.slice(0, 12).forEach(k => {
+        const rec = getDiaryRecord(k);
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "diary-archive-item";
+        btn.innerHTML = `
+          <div class="diary-archive-meta">
+            <span>${escapeHtml(k)}</span>
+            <span class="muted">${rec.entries.length ? (state.lang === "ko" ? `기록 ${rec.entries.length}건` : `${rec.entries.length} logs`) : ""}</span>
+          </div>
+          <div class="diary-archive-text">${escapeHtml(rec.summary || rec.rawText)}</div>
+        `;
+        btn.addEventListener("click", () => { selectedDate = k; switchView("day"); renderAll(); });
+        dList.appendChild(btn);
+      });
+    }
+  }
 }
 
 function buildObsidianMarkdown() {
@@ -1719,14 +2174,26 @@ function switchView(viewName) {
   if (viewName === "analytics") renderAnalytics();
 }
 
+function formatDateDisplay(key) {
+  const [y, m, d] = key.split("-").map(Number);
+  const dt = new Date(y, m - 1, d);
+  const isToday = key === toDateKey();
+  if (state.lang === "ko") {
+    const dow = DN[dt.getDay()];
+    return isToday ? `${m}월 ${d}일 (${dow}) · 오늘` : `${y}.${String(m).padStart(2, "0")}.${String(d).padStart(2, "0")} (${dow})`;
+  }
+  const enDow = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"][dt.getDay()];
+  const enMon = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"][m - 1];
+  return isToday ? `${enMon} ${d} (${enDow}) · Today` : `${enMon} ${d}, ${y} (${enDow})`;
+}
+
 function renderAll() {
   const todayKey = toDateKey();
   getItemsForDate(todayKey);
-  applyI18n();
   document.body.classList.toggle("dark", Boolean(state.dark));
-  $("selectedDateLabel").textContent = selectedDate === todayKey
-    ? `${selectedDate} (${state.lang === "ko" ? "오늘" : "Today"})`
-    : selectedDate;
+  applyI18n();
+  $("selectedDateLabel").textContent = formatDateDisplay(selectedDate);
+  if ($("todayBtn")) $("todayBtn").hidden = selectedDate === todayKey;
   $("readonlyBanner").classList.toggle("show", isReadOnly());
   $("workStart").value = state.work.start;
   $("workEnd").value = state.work.end;
@@ -1849,7 +2316,11 @@ function openObsidian() {
   $("obsidianModal").classList.add("open");
 }
 $("obsidianBtn").addEventListener("click", openObsidian);
-$("sideObsidianBtn").addEventListener("click", openObsidian);
+$("headerThemeBtn")?.addEventListener("click", () => { state.dark = !state.dark; saveState(); renderAll(); });
+$("toggleDetailedFormBtn")?.addEventListener("click", () => {
+  const panel = $("detailedFormPanel");
+  if (panel) setDetailedFormOpen(panel.hidden);
+});
 $("closeObsidianModal").addEventListener("click", () => $("obsidianModal").classList.remove("open"));
 $("copyObsidianBtn").addEventListener("click", () => {
   if (!state.isPro) {
