@@ -1,13 +1,13 @@
 {
-  "name": "MeGo — 24H Time-Blocker & Habit Tracker",
+  "name": "MeGo — Your AI Daily Companion",
   "short_name": "MeGo",
-  "description": "24-hour visual time-blocking, habit tracker & 1-click Obsidian export.",
+  "description": "24-hour circadian time dial, daily habits & conversational AI journal.",
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",
-  "orientation": "portrait-primary",
-  "background_color": "#FAF9F6",
-  "theme_color": "#FAF9F6",
+  "orientation": "any",
+  "background_color": "#F4F6FC",
+  "theme_color": "#1E1B4B",
   "icons": [
     {
       "src": "./icon.svg",

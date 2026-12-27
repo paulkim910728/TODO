@@ -1,7 +1,57 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
-  <rect width="512" height="512" rx="112" fill="#FAF9F6" />
-  <circle cx="256" cy="256" r="168" fill="none" stroke="#E5E2DC" stroke-width="32" />
-  <path d="M 256 88 A 168 168 0 0 1 424 256" fill="none" stroke="#4C6FFF" stroke-width="32" stroke-linecap="round" />
-  <path d="M 424 256 A 168 168 0 0 1 256 424" fill="none" stroke="#10B981" stroke-width="32" stroke-linecap="round" />
-  <circle cx="256" cy="256" r="22" fill="#18181B" />
+  <defs>
+    <linearGradient id="bgGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#17143A"/>
+      <stop offset="52%" stop-color="#282266"/>
+      <stop offset="100%" stop-color="#132248"/>
+    </linearGradient>
+    <radialGradient id="auroraTop" cx="25%" cy="18%" r="62%">
+      <stop offset="0%" stop-color="#7C3AED" stop-opacity="0.55"/>
+      <stop offset="100%" stop-color="#7C3AED" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="auroraWarm" cx="84%" cy="22%" r="54%">
+      <stop offset="0%" stop-color="#FF7A59" stop-opacity="0.45"/>
+      <stop offset="100%" stop-color="#FF7A59" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="auroraMint" cx="76%" cy="86%" r="50%">
+      <stop offset="0%" stop-color="#10B981" stop-opacity="0.34"/>
+      <stop offset="100%" stop-color="#10B981" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="orbitGrad" x1="0%" y1="100%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#60A5FA" stop-opacity="0.25"/>
+      <stop offset="48%" stop-color="#34D399" stop-opacity="0.72"/>
+      <stop offset="100%" stop-color="#FBBF24" stop-opacity="0.95"/>
+    </linearGradient>
+    <linearGradient id="mRibbon" x1="12%" y1="88%" x2="88%" y2="14%">
+      <stop offset="0%" stop-color="#60A5FA"/>
+      <stop offset="38%" stop-color="#818CF8"/>
+      <stop offset="72%" stop-color="#FF7A59"/>
+      <stop offset="100%" stop-color="#FDE047"/>
+    </linearGradient>
+    <linearGradient id="sparkGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#FFFBEB"/>
+      <stop offset="100%" stop-color="#FBBF24"/>
+    </linearGradient>
+  </defs>
+
+  <!-- Squircle Background -->
+  <rect width="512" height="512" rx="116" fill="url(#bgGrad)"/>
+  <rect width="512" height="512" rx="116" fill="url(#auroraTop)"/>
+  <rect width="512" height="512" rx="116" fill="url(#auroraWarm)"/>
+  <rect width="512" height="512" rx="116" fill="url(#auroraMint)"/>
+
+  <!-- 24H Subtle Orbit Ring -->
+  <circle cx="256" cy="256" r="188" fill="none" stroke="rgba(255,255,255,0.10)" stroke-width="10"/>
+  <path d="M 118 384 A 188 188 0 0 0 436 200" fill="none" stroke="url(#orbitGrad)" stroke-width="12" stroke-linecap="round"/>
+
+  <!-- Sculptural Rising Orbit 'M' (Me + Go Momentum) -->
+  <path d="M 134 344 L 134 196 C 134 176 158 168 172 182 L 248 258 C 254 264 264 264 270 258 L 352 174"
+        fill="none" stroke="url(#mRibbon)" stroke-width="44" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M 352 174 L 352 344"
+        fill="none" stroke="url(#mRibbon)" stroke-width="44" stroke-linecap="round"/>
+
+  <!-- Forward Momentum Arrowhead / Companion Spark -->
+  <path d="M 382 104 Q 387 137 420 142 Q 387 147 382 180 Q 377 147 344 142 Q 377 137 382 104 Z"
+        fill="url(#sparkGrad)"/>
+  <circle cx="134" cy="344" r="12" fill="#93C5FD" opacity="0.9"/>
 </svg>
