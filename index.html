@@ -904,8 +904,8 @@ body.dark .btn-danger-ghost { color: #F87171; border-color: rgba(248, 113, 113, 
     <button type="button" id="rolloverBtn" data-i18n="bringRollover">오늘로 가져오기</button>
   </div>
   <div id="sampleBanner" class="banner banner-info">
-    <span id="sampleBannerText">✨ 체험용 샘플 일정이 표시되고 있습니다. 내 하루로 바로 시작해 보세요!</span>
-    <button type="button" id="clearSampleBannerBtn">샘플 비우고 시작하기</button>
+    <span id="sampleBannerText" data-i18n="sampleBannerMsg">✨ 체험용 샘플 일정이 표시되고 있습니다. 내 하루로 바로 시작해 보세요!</span>
+    <button type="button" id="clearSampleBannerBtn" data-i18n="clearSampleBtn">샘플 비우고 시작하기</button>
   </div>
 
   <main id="view-day" class="view-panel active">
@@ -1022,10 +1022,10 @@ body.dark .btn-danger-ghost { color: #F87171; border-color: rgba(248, 113, 113, 
         <div class="clock-stage">
           <svg id="clockSvg" viewBox="-200 -200 400 400"></svg>
           <div class="circadian-pills" aria-hidden="true">
-            <span class="c-pill"><i class="c-dot" style="background:#6366F1"></i>새벽</span>
-            <span class="c-pill"><i class="c-dot" style="background:#F59E0B"></i>아침</span>
-            <span class="c-pill"><i class="c-dot" style="background:#0EA5E9"></i>오후</span>
-            <span class="c-pill"><i class="c-dot" style="background:#EC4899"></i>저녁</span>
+            <span class="c-pill"><i class="c-dot" style="background:#6366F1"></i><span data-i18n="periodDawn">새벽</span></span>
+            <span class="c-pill"><i class="c-dot" style="background:#F59E0B"></i><span data-i18n="periodMorning">아침</span></span>
+            <span class="c-pill"><i class="c-dot" style="background:#0EA5E9"></i><span data-i18n="periodAfternoon">오후</span></span>
+            <span class="c-pill"><i class="c-dot" style="background:#EC4899"></i><span data-i18n="periodEvening">저녁</span></span>
           </div>
 
           <div class="dial-composer">
@@ -1042,7 +1042,7 @@ body.dark .btn-danger-ghost { color: #F87171; border-color: rgba(248, 113, 113, 
             </div>
 
             <button type="button" id="toggleDetailedFormBtn" class="detail-toggle-btn">
-              <span id="detailToggleLabel">+ 상세 시간·색상 직접 입력</span>
+              <span id="detailToggleLabel" data-i18n="detailToggle">+ 상세 시간·색상 직접 입력</span>
               <span id="detailToggleChevron">▾</span>
             </button>
 
@@ -1098,9 +1098,9 @@ body.dark .btn-danger-ghost { color: #F87171; border-color: rgba(248, 113, 113, 
               <span class="pill-count" id="taskCountBadge">0</span>
             </div>
             <div class="seg-filter" id="scopeFilterSeg">
-              <button type="button" data-s="all" class="active">전체</button>
-              <button type="button" data-s="personal">개인</button>
-              <button type="button" data-s="work">업무</button>
+              <button type="button" data-s="all" class="active" data-i18n="filterAll">전체</button>
+              <button type="button" data-s="personal" data-i18n="filterPersonal">개인</button>
+              <button type="button" data-s="work" data-i18n="filterWork">업무</button>
             </div>
           </div>
           <div id="workToggleBar" style="margin-bottom:10px"></div>
@@ -1137,7 +1137,7 @@ body.dark .btn-danger-ghost { color: #F87171; border-color: rgba(248, 113, 113, 
       <div class="card">
         <div class="card-head">
           <span class="card-title" data-i18n="periodTitle">시간대별 리듬 분석</span>
-          <span class="muted">새벽 · 아침 · 오후 · 저녁</span>
+          <span class="muted" data-i18n="periodRange">새벽 · 아침 · 오후 · 저녁</span>
         </div>
         <div class="periods" id="periodsGrid"></div>
       </div>
@@ -1164,20 +1164,20 @@ body.dark .btn-danger-ghost { color: #F87171; border-color: rgba(248, 113, 113, 
       <button type="button" id="sampleResetBtn" data-i18n="resetSample">샘플 데이터 보기</button>
     </div>
     <div style="margin-top:16px;display:flex;align-items:center;gap:8px;flex-wrap:wrap">
-      <span class="muted">💼 업무 시간 표시:</span>
+      <span class="muted" data-i18n="workHoursLabel">💼 업무 시간 표시:</span>
       <input type="time" id="workStart"> ~ <input type="time" id="workEnd">
       <label style="display:inline-flex;align-items:center;gap:4px;font-size:0.84rem">
-        <input type="checkbox" id="workOn"> 평일 업무 블록 표시
+        <input type="checkbox" id="workOn"> <span data-i18n="workHoursCheck">평일 업무 블록 표시</span>
       </label>
     </div>
     <div id="settingsRoutinesBox" style="margin-top:16px;padding-top:16px;border-top:1px solid var(--border)" hidden>
-      <div class="muted" style="font-weight:700">🔁 등록된 반복 일정</div>
+      <div class="muted" style="font-weight:700" data-i18n="routinesTitle">🔁 등록된 반복 일정</div>
       <div id="settingsRoutinesList" class="routine-list"></div>
     </div>
   </section>
 
   <footer>
-    <span>MeGo v3.1.0 Open Beta · Local-first PWA &amp; Cloud Sync</span>
+    <span>MeGo v3.2.0 Open Beta · Local-first PWA &amp; Cloud Sync</span>
     <span>Personal AI Companion</span>
   </footer>
 </div>
@@ -1223,8 +1223,8 @@ body.dark .btn-danger-ghost { color: #F87171; border-color: rgba(248, 113, 113, 
       </form>
 
       <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;font-size:0.74rem">
-        <button type="button" id="authResetPwBtn" style="border:0;background:transparent;color:var(--accent);padding:0;font-size:0.74rem">비밀번호 재설정 메일</button>
-        <span class="muted" style="font-size:0.74rem">로그인 전에도 로컬 저장 사용 가능</span>
+        <button type="button" id="authResetPwBtn" style="border:0;background:transparent;color:var(--accent);padding:0;font-size:0.74rem" data-i18n="authResetPw">비밀번호 재설정 메일</button>
+        <span class="muted" style="font-size:0.74rem" data-i18n="authGuestHint">로그인 전에도 로컬 저장 사용 가능</span>
       </div>
       <div id="authSignedOutMsg" class="auth-msg" role="status" hidden></div>
     </div>
@@ -1240,15 +1240,15 @@ body.dark .btn-danger-ghost { color: #F87171; border-color: rgba(248, 113, 113, 
 
       <div class="auth-stats">
         <div class="auth-stat-box">
-          <div class="auth-stat-label">기록 일수</div>
+          <div class="auth-stat-label" data-i18n="authStatDaysLbl">기록 일수</div>
           <div id="authStatDays" class="auth-stat-val">0일</div>
         </div>
         <div class="auth-stat-box">
-          <div class="auth-stat-label">습관</div>
+          <div class="auth-stat-label" data-i18n="authStatHabitsLbl">습관</div>
           <div id="authStatHabits" class="auth-stat-val">0개</div>
         </div>
         <div class="auth-stat-box">
-          <div class="auth-stat-label">일기</div>
+          <div class="auth-stat-label" data-i18n="authStatDiariesLbl">일기</div>
           <div id="authStatDiaries" class="auth-stat-val">0건</div>
         </div>
       </div>
@@ -1256,12 +1256,12 @@ body.dark .btn-danger-ghost { color: #F87171; border-color: rgba(248, 113, 113, 
       <div id="authLastSyncLabel" class="muted" style="font-size:0.75rem;text-align:center"></div>
 
       <div style="display:flex;flex-direction:column;gap:8px">
-        <button type="button" id="authSyncPullBtn" class="btn-dark" style="width:100%;justify-content:center;padding:9px">🔄 지금 클라우드에서 다시 동기화</button>
-        <button type="button" id="authSyncPushBtn" style="width:100%;padding:8px">☁️ 현재 기기 데이터를 클라우드에 올리기</button>
+        <button type="button" id="authSyncPullBtn" class="btn-dark" style="width:100%;justify-content:center;padding:9px" data-i18n="authSyncPull">🔄 지금 클라우드에서 다시 동기화</button>
+        <button type="button" id="authSyncPushBtn" style="width:100%;padding:8px" data-i18n="authSyncPush">☁️ 현재 기기 데이터를 클라우드에 올리기</button>
       </div>
 
       <div id="authSignedInMsg" class="auth-msg" role="status" hidden></div>
-      <button type="button" id="authSignOutBtn" class="btn-danger-ghost" style="padding:8px">로그아웃</button>
+      <button type="button" id="authSignOutBtn" class="btn-danger-ghost" style="padding:8px" data-i18n="authSignOut">로그아웃</button>
     </div>
   </div>
 </div>
@@ -1293,6 +1293,8 @@ body.dark .btn-danger-ghost { color: #F87171; border-color: rgba(248, 113, 113, 
 
 <script>
 const STORAGE_KEY = "daily_flow_todo_v1_1";
+const SYNC_META_KEY = "mego_local_meta_v1";
+const TOMBSTONE_TTL_MS = 30 * 24 * 60 * 60 * 1000;
 const TONE_COLORS = {
   amber: "#F59E0B", blue: "#3B82F6", coral: "#F43F5E", sage: "#10B981", lavender: "#8B5CF6"
 };
@@ -1303,7 +1305,7 @@ const I18N = {
     readonlyMsg: "과거 날짜는 읽기 전용입니다. 수정하려면 오늘로 돌아가세요.", goToday: "오늘로 이동",
     bringRollover: "오늘로 가져오기", clockTitle: "24시간 타임 다이얼", clockHint: "블록을 클릭하면 바로 수정할 수 있습니다",
     parseBtn: "분석", quickAdd: "바로 추가", addBtn: "추가", habitsTitle: "오늘의 습관", addHabitBtn: "+ 추가",
-    upgradePro: "Pro 업그레이드 →", tasksTitle: "타임블록 일정", metricFlow: "오늘의 플로우",
+    tasksTitle: "타임블록 일정", metricFlow: "오늘의 플로우",
     metricFocus: "집중 시간", metricStreak: "연속 달성 · 7일 리듬", metricNext: "다음 일정",
     thisWeek: "이번 주", periodTitle: "시간대별 리듬 분석", recentDiariesTitle: "최근 AI 일기 아카이브",
     settingsTitle: "환경 설정 및 백업", darkToggle: "다크 모드 전환", chimeTest: "정각 알림 테스트",
@@ -1313,7 +1315,17 @@ const I18N = {
     aiAnalyzeBtn: "AI 분석", aiPreviewTitle: "AI 분석 미리보기", aiDiaryLabel: "오늘의 일기 요약 (수정 가능)",
     aiItemsLabel: "추출된 타임블록 일정", aiCancelBtn: "취소", aiSaveBtn: "저장 / 반영", diaryTag: "오늘의 일기",
     signIn: "로그인", continueGoogle: "Google로 계속하기", orEmail: "또는 이메일로 계속하기",
-    emailSignIn: "이메일 로그인", signUp: "회원가입", emailLabel: "이메일", passwordLabel: "비밀번호"
+    emailSignIn: "이메일 로그인", signUp: "회원가입", emailLabel: "이메일", passwordLabel: "비밀번호",
+    sampleBannerMsg: "✨ 체험용 샘플 일정이 표시되고 있습니다. 내 하루로 바로 시작해 보세요!",
+    clearSampleBtn: "샘플 비우고 시작하기", periodDawn: "새벽", periodMorning: "아침",
+    periodAfternoon: "오후", periodEvening: "저녁", detailToggle: "+ 상세 시간·색상 직접 입력",
+    filterAll: "전체", filterPersonal: "개인", filterWork: "업무",
+    periodRange: "새벽 · 아침 · 오후 · 저녁", workHoursLabel: "💼 업무 시간 표시:",
+    workHoursCheck: "평일 업무 블록 표시", routinesTitle: "🔁 등록된 반복 일정",
+    authResetPw: "비밀번호 재설정 메일", authGuestHint: "로그인 전에도 로컬 저장 사용 가능",
+    authStatDaysLbl: "기록 일수", authStatHabitsLbl: "습관", authStatDiariesLbl: "일기",
+    authSyncPull: "🔄 지금 클라우드에서 다시 동기화", authSyncPush: "☁️ 현재 기기 데이터를 클라우드에 올리기",
+    authSignOut: "로그아웃"
   },
   en: {
     today: "Today", installApp: "📲 Install App", exportObsidian: "Obsidian",
@@ -1321,7 +1333,7 @@ const I18N = {
     readonlyMsg: "Past dates are read-only. Return to Today to make edits.", goToday: "Go to Today",
     bringRollover: "Move to Today", clockTitle: "24H Time Dial", clockHint: "Click any block on the dial to edit",
     parseBtn: "Parse", quickAdd: "Quick Add", addBtn: "Add", habitsTitle: "Daily Habits", addHabitBtn: "+ Add",
-    upgradePro: "Upgrade to PRO →", tasksTitle: "Time-Block Schedule", metricFlow: "Today's Flow",
+    tasksTitle: "Time-Block Schedule", metricFlow: "Today's Flow",
     metricFocus: "Focus Time", metricStreak: "Streak · 7D Rhythm", metricNext: "Next Up",
     thisWeek: "This Week", periodTitle: "Rhythm Analytics", recentDiariesTitle: "Recent AI Diaries",
     settingsTitle: "Preferences & Backup", darkToggle: "Toggle Dark Mode", chimeTest: "Test Chime",
@@ -1331,12 +1343,43 @@ const I18N = {
     aiAnalyzeBtn: "Analyze", aiPreviewTitle: "AI Preview", aiDiaryLabel: "Daily Diary Summary (editable)",
     aiItemsLabel: "Extracted Time-Block Items", aiCancelBtn: "Cancel", aiSaveBtn: "Save & Apply", diaryTag: "Daily Diary",
     signIn: "Sign in", continueGoogle: "Continue with Google", orEmail: "or continue with email",
-    emailSignIn: "Sign in", signUp: "Sign up", emailLabel: "Email", passwordLabel: "Password"
+    emailSignIn: "Sign in", signUp: "Sign up", emailLabel: "Email", passwordLabel: "Password",
+    sampleBannerMsg: "✨ Viewing sample schedule. Clear it to start your own day!",
+    clearSampleBtn: "Clear & Start Fresh", periodDawn: "Dawn", periodMorning: "Morning",
+    periodAfternoon: "Afternoon", periodEvening: "Evening", detailToggle: "+ Custom time & color",
+    filterAll: "All", filterPersonal: "Personal", filterWork: "Work",
+    periodRange: "Dawn · Morning · Afternoon · Evening", workHoursLabel: "💼 Work hours:",
+    workHoursCheck: "Show weekday work block", routinesTitle: "🔁 Active recurring routines",
+    authResetPw: "Reset password via email", authGuestHint: "Local storage works before signing in",
+    authStatDaysLbl: "Days", authStatHabitsLbl: "Habits", authStatDiariesLbl: "Diaries",
+    authSyncPull: "🔄 Sync latest from cloud", authSyncPush: "☁️ Upload this device to cloud",
+    authSignOut: "Sign out"
   }
 };
 
 const $ = id => document.getElementById(id);
 const NS = "http://www.w3.org/2000/svg";
+function nowIso() { return new Date().toISOString(); }
+function routineItemId(routineId, dateKey) { return `rt_${routineId}_${dateKey}`; }
+function readLocalMeta() {
+  try {
+    const raw = localStorage.getItem(SYNC_META_KEY);
+    if (raw) {
+      const m = JSON.parse(raw);
+      return {
+        ownerUserId: typeof m.ownerUserId === "string" && m.ownerUserId ? m.ownerUserId : null,
+        dirty: Boolean(m.dirty),
+        lastSyncedAt: typeof m.lastSyncedAt === "string" ? m.lastSyncedAt : null
+      };
+    }
+  } catch (e) {}
+  return { ownerUserId: null, dirty: false, lastSyncedAt: null };
+}
+function writeLocalMeta(patch) {
+  const next = { ...readLocalMeta(), ...patch };
+  try { localStorage.setItem(SYNC_META_KEY, JSON.stringify(next)); } catch (e) {}
+  return next;
+}
 function escapeHtml(str) {
   return String(str ?? "")
     .replace(/&/g, "&amp;")
@@ -1364,29 +1407,50 @@ function fmtMin(m) {
 function createSampleData(today) {
   const d0 = today;
   const prev1 = addDays(today, -1), prev2 = addDays(today, -2);
+  const ts = nowIso();
   return {
     dark: false,
     lang: navigator.language && navigator.language.toLowerCase().startsWith("ko") ? "ko" : "en",
-    isPro: false,
     work: { on: true, start: "08:00", end: "17:00" },
     offDays: {},
+    offDaysUpdatedAt: {},
     routines: [],
     habits: [
-      { id: "h1", title: "아침 회고 (Morning Review)", logs: { [prev2]: true, [prev1]: true, [d0]: false } },
-      { id: "h2", title: "독서 30분 (30-min Reading)", logs: { [prev1]: true, [d0]: false } },
-      { id: "h3", title: "코딩 세션 (Code Session)", logs: { [prev2]: true, [d0]: false } }
+      { id: "h1", title: "아침 회고 (Morning Review)", logs: { [prev2]: true, [prev1]: true, [d0]: false }, logUpdatedAt: {}, updatedAt: ts },
+      { id: "h2", title: "독서 30분 (30-min Reading)", logs: { [prev1]: true, [d0]: false }, logUpdatedAt: {}, updatedAt: ts },
+      { id: "h3", title: "코딩 세션 (Code Session)", logs: { [prev2]: true, [d0]: false }, logUpdatedAt: {}, updatedAt: ts }
     ],
     recordsByDate: {
       [d0]: [
-        { id: "t1", scope: "work", category: "Deep Work: Core Dev", tone: "amber", title: "핵심 기능 개발 (Core Development)", start: "08:00", end: "09:30", done: true, notified: true, subItems: [] },
-        { id: "t2", scope: "work", category: "Team Sync", tone: "blue", title: "팀 일정 싱크 (Team Alignment)", start: "10:00", end: "11:30", done: true, notified: true, subItems: [] },
-        { id: "t3", scope: "personal", category: "Design Review", tone: "coral", title: "프로덕트 디자인 리뷰", start: "13:00", end: "14:30", done: false, notified: false, subItems: [] },
-        { id: "t4", scope: "personal", category: "Focus Time", tone: "sage", title: "집중 세션 (Focus Session)", start: "16:00", end: "17:30", done: false, notified: false, subItems: [] },
-        { id: "t5", scope: "personal", category: "Evening Review", tone: "lavender", title: "하루 회고 및 내일 계획", start: "20:30", end: "21:30", done: false, notified: false, subItems: [] }
+        { id: "t1", scope: "work", category: "Deep Work: Core Dev", tone: "amber", title: "핵심 기능 개발 (Core Development)", start: "08:00", end: "09:30", done: true, notified: true, subItems: [], updatedAt: ts },
+        { id: "t2", scope: "work", category: "Team Sync", tone: "blue", title: "팀 일정 싱크 (Team Alignment)", start: "10:00", end: "11:30", done: true, notified: true, subItems: [], updatedAt: ts },
+        { id: "t3", scope: "personal", category: "Design Review", tone: "coral", title: "프로덕트 디자인 리뷰", start: "13:00", end: "14:30", done: false, notified: false, subItems: [], updatedAt: ts },
+        { id: "t4", scope: "personal", category: "Focus Time", tone: "sage", title: "집중 세션 (Focus Session)", start: "16:00", end: "17:30", done: false, notified: false, subItems: [], updatedAt: ts },
+        { id: "t5", scope: "personal", category: "Evening Review", tone: "lavender", title: "하루 회고 및 내일 계획", start: "20:30", end: "21:30", done: false, notified: false, subItems: [], updatedAt: ts }
       ]
     },
     diariesByDate: {}
   };
+}
+
+function normalizeStateShape(p) {
+  p.habits = Array.isArray(p.habits) ? p.habits : [
+    { id: "h1", title: "아침 회고", logs: {}, logUpdatedAt: {} },
+    { id: "h2", title: "독서 30분", logs: {}, logUpdatedAt: {} },
+    { id: "h3", title: "운동 40분", logs: {}, logUpdatedAt: {} }
+  ];
+  p.habits.forEach(h => {
+    h.logs = h.logs || {};
+    h.logUpdatedAt = h.logUpdatedAt || {};
+  });
+  p.routines = Array.isArray(p.routines) ? p.routines : [];
+  p.work = p.work || { on: true, start: "08:00", end: "17:00" };
+  p.offDays = p.offDays || {};
+  p.offDaysUpdatedAt = p.offDaysUpdatedAt || {};
+  p.recordsByDate = p.recordsByDate || {};
+  p.diariesByDate = p.diariesByDate || {};
+  p.lang = p.lang || (navigator.language && navigator.language.toLowerCase().startsWith("ko") ? "ko" : "en");
+  return p;
 }
 
 function loadState() {
@@ -1394,23 +1458,12 @@ function loadState() {
     const raw = localStorage.getItem(STORAGE_KEY);
     if (raw) {
       const p = JSON.parse(raw);
-      if (p && p.recordsByDate) {
-        p.habits = p.habits || [
-          { id: "h1", title: "아침 회고", logs: {} },
-          { id: "h2", title: "독서 30분", logs: {} },
-          { id: "h3", title: "운동 40분", logs: {} }
-        ];
-        p.routines = p.routines || [];
-        p.work = p.work || { on: true, start: "08:00", end: "17:00" };
-        p.offDays = p.offDays || {};
-        p.diariesByDate = p.diariesByDate || {};
-        p.lang = p.lang || (navigator.language && navigator.language.toLowerCase().startsWith("ko") ? "ko" : "en");
-        return p;
-      }
+      if (p && p.recordsByDate) return normalizeStateShape(p);
     }
   } catch (e) {}
   const s = createSampleData(toDateKey());
   try { localStorage.setItem(STORAGE_KEY, JSON.stringify(s)); } catch (e) {}
+  writeLocalMeta({ ownerUserId: null, dirty: false, lastSyncedAt: null });
   return s;
 }
 
@@ -1423,9 +1476,16 @@ let pendingQuick = null;
 let calYear = new Date().getFullYear(), calMonth = new Date().getMonth();
 let weekStart = addDays(selectedDate, -new Date().getDay());
 
+function saveStateLocalOnly(markDirty = true) {
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    if (markDirty) writeLocalMeta({ dirty: true });
+  } catch (e) {
+    showToast(state.lang === "ko" ? "저장에 실패했습니다. JSON 백업을 권장합니다." : "Save failed. Consider exporting JSON backup.");
+  }
+}
 function saveState() {
-  try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); }
-  catch (e) { showToast("저장에 실패했습니다. JSON 백업을 권장합니다."); }
+  saveStateLocalOnly(true);
 }
 function showToast(msg) {
   const el = $("toast");
@@ -1454,7 +1514,14 @@ function isWorkDay(key) {
   const g = new Date(y, m - 1, d).getDay();
   return g >= 1 && g <= 5;
 }
+function getActiveHabits(st = state) {
+  return (st.habits || []).filter(h => !h.deletedAt);
+}
+function getActiveRoutines(st = state) {
+  return (st.routines || []).filter(r => !r.deletedAt);
+}
 function routineApplies(r, key) {
+  if (r.deletedAt) return false;
   if (r.from && key < r.from) return false;
   if (r.repeat === "daily") return true;
   const [y, m, d] = key.split("-").map(Number);
@@ -1463,16 +1530,36 @@ function routineApplies(r, key) {
 }
 function getItemsForDate(key) {
   if (!state.recordsByDate[key]) {
-    state.recordsByDate[key] = key >= toDateKey()
-      ? (state.routines || []).filter(r => routineApplies(r, key)).map(r => ({
-          id: "t_" + Math.random().toString(36).slice(2, 8),
-          scope: r.scope || "personal", category: r.category || "Routine", tone: r.tone || "sage",
-          title: r.title, start: r.start, end: r.end, done: false, notified: false,
-          subItems: [], routineId: r.id, repeat: r.repeat
-        }))
-      : [];
+    state.recordsByDate[key] = [];
+  }
+  if (key >= toDateKey()) {
+    const existingIds = new Set(state.recordsByDate[key].map(it => it.id));
+    getActiveRoutines().forEach(r => {
+      if (!routineApplies(r, key)) return;
+      const detId = routineItemId(r.id, key);
+      if (existingIds.has(detId)) return;
+      state.recordsByDate[key].push({
+        id: detId,
+        scope: r.scope || "personal",
+        category: r.category || "Routine",
+        tone: r.tone || "sage",
+        title: r.title,
+        start: r.start,
+        end: r.end,
+        done: false,
+        notified: false,
+        subItems: [],
+        routineId: r.id,
+        repeat: r.repeat,
+        updatedAt: r.updatedAt || nowIso()
+      });
+      existingIds.add(detId);
+    });
   }
   return state.recordsByDate[key];
+}
+function getActiveItemsForDate(key) {
+  return getItemsForDate(key).filter(i => !i.deletedAt);
 }
 
 const DN = "일월화수목금토";
@@ -1522,37 +1609,65 @@ function parseQuick(raw) {
 }
 
 function createEmptyState() {
+  const ts = nowIso();
   return {
     dark: Boolean(state?.dark),
     lang: state?.lang || (navigator.language && navigator.language.toLowerCase().startsWith("ko") ? "ko" : "en"),
     work: state?.work || { on: true, start: "08:00", end: "17:00" },
     offDays: {},
+    offDaysUpdatedAt: {},
     routines: [],
     habits: [
-      { id: "h1", title: "아침 회고", logs: {} },
-      { id: "h2", title: "독서 30분", logs: {} },
-      { id: "h3", title: "운동 40분", logs: {} }
+      { id: "h1", title: "아침 회고", logs: {}, logUpdatedAt: {}, updatedAt: ts },
+      { id: "h2", title: "독서 30분", logs: {}, logUpdatedAt: {}, updatedAt: ts },
+      { id: "h3", title: "운동 40분", logs: {}, logUpdatedAt: {}, updatedAt: ts }
     ],
     recordsByDate: { [toDateKey()]: [] },
     diariesByDate: {}
   };
 }
 
-function isSampleStateActive() {
+function isSampleStateActive(st = state) {
   const sampleIds = new Set(["t1", "t2", "t3", "t4", "t5"]);
-  const todayItems = state.recordsByDate?.[selectedDate] || [];
+  const todayItems = (st.recordsByDate?.[selectedDate] || []).filter(it => !it.deletedAt);
   return todayItems.length > 0 && todayItems.every(it => sampleIds.has(it.id));
+}
+
+function isUntouchedSampleState(st = state) {
+  const sampleDoneMap = { t1: true, t2: true, t3: false, t4: false, t5: false };
+  const sampleHabitIds = new Set(["h1", "h2", "h3"]);
+  const dateKeys = Object.keys(st.recordsByDate || {});
+  const allRawItems = dateKeys.flatMap(k => st.recordsByDate[k] || []);
+  const hasDeleted = allRawItems.some(it => Boolean(it.deletedAt));
+  const hasRealDiary = Object.keys(st.diariesByDate || {}).some(k => {
+    const d = st.diariesByDate[k];
+    return d && ((d.summary && d.summary.trim()) || (Array.isArray(d.entries) && d.entries.length > 0));
+  });
+  const hasRoutines = (st.routines || []).length > 0;
+  const habitsAreSample = (st.habits || []).every(h => !h.deletedAt && sampleHabitIds.has(h.id) && Object.keys(h.logUpdatedAt || {}).length === 0);
+  const tasksAreSample = allRawItems.length === 5 && allRawItems.every(it =>
+    it.id in sampleDoneMap &&
+    Boolean(it.done) === sampleDoneMap[it.id] &&
+    !(it.subItems && it.subItems.length)
+  );
+  return !hasDeleted && !hasRealDiary && !hasRoutines && habitsAreSample && tasksAreSample;
 }
 
 function applyI18n() {
   const dict = I18N[state.lang] || I18N.ko;
+  const isKo = state.lang === "ko";
   document.documentElement.lang = state.lang;
   document.querySelectorAll("[data-i18n]").forEach(el => {
     const k = el.getAttribute("data-i18n");
     if (dict[k]) el.textContent = dict[k];
   });
-  if ($("langBtn")) $("langBtn").textContent = state.lang === "ko" ? "KO" : "EN";
+  if ($("langBtn")) $("langBtn").textContent = isKo ? "KO" : "EN";
   if ($("headerThemeBtn")) $("headerThemeBtn").textContent = state.dark ? "☀️" : "🌙";
+  if ($("quickInput")) $("quickInput").placeholder = isKo ? "빠른 입력: 내일 오후 3시 팀 회의 1시간" : "Quick add: Tomorrow 3pm Team Sync 1h";
+  if ($("titleInput")) $("titleInput").placeholder = isKo ? "새 타임블록 일정 입력..." : "New time-block title...";
+  if ($("habitInput")) $("habitInput").placeholder = isKo ? "새 데일리 습관 입력 (예: 아침 회고)" : "Add a daily habit (e.g. Morning Review)";
+  if ($("authPasswordInput")) $("authPasswordInput").placeholder = isKo ? "6자 이상 입력" : "At least 6 characters";
+  if ($("copyObsidianBtn")) $("copyObsidianBtn").textContent = isKo ? "마크다운 복사" : "Copy Markdown";
 }
 
 function polar(r, deg) {
@@ -1576,7 +1691,7 @@ function svgEl(tag, attrs) {
 function renderClock() {
   const svg = $("clockSvg");
   svg.innerHTML = "";
-  const items = getItemsForDate(selectedDate);
+  const items = getActiveItemsForDate(selectedDate);
   const now = new Date();
   const isToday = selectedDate === toDateKey();
   const isDark = Boolean(state.dark);
@@ -1783,7 +1898,8 @@ function renderHabits() {
   wrap.appendChild(head);
 
   const ro = isReadOnly();
-  state.habits.forEach(h => {
+  const activeHabits = getActiveHabits();
+  activeHabits.forEach(h => {
     const row = document.createElement("div");
     row.className = "habit-row";
     const name = document.createElement("div");
@@ -1795,8 +1911,12 @@ function renderHabits() {
     todayChk.disabled = ro;
     todayChk.addEventListener("change", () => {
       if (isReadOnly()) return;
+      const ts = nowIso();
       h.logs = h.logs || {};
+      h.logUpdatedAt = h.logUpdatedAt || {};
       h.logs[selectedDate] = todayChk.checked;
+      h.logUpdatedAt[selectedDate] = ts;
+      h.updatedAt = ts;
       saveState(); renderAll();
     });
     const lbl = document.createElement("span");
@@ -1817,8 +1937,12 @@ function renderHabits() {
       btn.disabled = ro;
       btn.addEventListener("click", () => {
         if (isReadOnly()) return;
+        const ts = nowIso();
         h.logs = h.logs || {};
+        h.logUpdatedAt = h.logUpdatedAt || {};
         h.logs[wk] = !h.logs[wk];
+        h.logUpdatedAt[wk] = ts;
+        h.updatedAt = ts;
         saveState(); renderAll();
       });
       cell.appendChild(btn);
@@ -1832,15 +1956,17 @@ function renderHabits() {
     del.disabled = ro;
     del.addEventListener("click", () => {
       if (isReadOnly()) return;
-      state.habits = state.habits.filter(x => x.id !== h.id);
+      const ts = nowIso();
+      h.deletedAt = ts;
+      h.updatedAt = ts;
       saveState(); renderAll();
     });
     row.appendChild(del);
     wrap.appendChild(row);
   });
 
-  const count = state.habits.length;
-  const doneToday = state.habits.filter(h => h.logs && h.logs[selectedDate]).length;
+  const count = activeHabits.length;
+  const doneToday = activeHabits.filter(h => h.logs && h.logs[selectedDate]).length;
   $("habitCountBadge").textContent = `${doneToday} / ${count}`;
 }
 
@@ -1871,7 +1997,8 @@ function renderTasks() {
   const list = $("taskList");
   list.innerHTML = "";
   const ro = isReadOnly();
-  const items = getItemsForDate(selectedDate)
+  const isKo = state.lang === "ko";
+  const items = getActiveItemsForDate(selectedDate)
     .filter(i => scopeFilter === "all" || (i.scope || "personal") === scopeFilter)
     .sort((a, b) => timeToMinutes(a.start) - timeToMinutes(b.start));
 
@@ -1885,11 +2012,17 @@ function renderTasks() {
     const b = document.createElement("button");
     b.type = "button";
     b.style.cssText = "font-size:0.74rem;padding:4px 10px;border-radius:999px;background:var(--surface-sub);border-color:var(--border);color:var(--text-sec)";
-    b.textContent = off ? "💤 휴무일 해제" : `💼 업무 시간 (${state.work.start}~${state.work.end}) 휴무 지정`;
+    b.textContent = off
+      ? (isKo ? "💤 휴무일 해제" : "💤 Clear Day Off")
+      : (isKo ? `💼 업무 시간 (${state.work.start}~${state.work.end}) 휴무 지정` : `💼 Mark Day Off (${state.work.start}~${state.work.end})`);
     b.disabled = ro;
     b.addEventListener("click", () => {
-      if (off) delete state.offDays[selectedDate];
+      const ts = nowIso();
+      state.offDays = state.offDays || {};
+      state.offDaysUpdatedAt = state.offDaysUpdatedAt || {};
+      if (off) state.offDays[selectedDate] = false;
       else state.offDays[selectedDate] = true;
+      state.offDaysUpdatedAt[selectedDate] = ts;
       saveState(); renderAll();
     });
     wBar.appendChild(b);
@@ -1934,10 +2067,11 @@ function renderTasks() {
     const chk = document.createElement("button");
     chk.type = "button";
     chk.className = "check-circle" + (item.done ? " done" : "");
-    chk.title = item.done ? "완료 취소" : "완료 표시";
+    chk.title = item.done ? (isKo ? "완료 취소" : "Mark incomplete") : (isKo ? "완료 표시" : "Mark complete");
     chk.disabled = ro;
     chk.addEventListener("click", () => {
       item.done = !item.done;
+      item.updatedAt = nowIso();
       saveState(); renderAll();
     });
 
@@ -1953,7 +2087,11 @@ function renderTasks() {
         const c = document.createElement("input");
         c.type = "checkbox"; c.checked = Boolean(sub.done); c.disabled = ro;
         c.style.accentColor = "var(--emerald)";
-        c.addEventListener("change", () => { sub.done = c.checked; saveState(); renderAll(); });
+        c.addEventListener("change", () => {
+          sub.done = c.checked;
+          item.updatedAt = nowIso();
+          saveState(); renderAll();
+        });
         const sp = document.createElement("span");
         sp.textContent = sub.text;
         if (sub.done) sp.style.textDecoration = "line-through";
@@ -1969,12 +2107,12 @@ function renderTasks() {
       subForm.hidden = true;
       const subInput = document.createElement("input");
       subInput.type = "text";
-      subInput.placeholder = state.lang === "ko" ? "세부 항목 입력 후 Enter..." : "Add subtask and press Enter...";
+      subInput.placeholder = isKo ? "세부 항목 입력 후 Enter..." : "Add subtask and press Enter...";
       const subAddBtn = document.createElement("button");
       subAddBtn.type = "submit";
       subAddBtn.className = "btn-dark";
       subAddBtn.style.borderRadius = "8px";
-      subAddBtn.textContent = state.lang === "ko" ? "추가" : "Add";
+      subAddBtn.textContent = isKo ? "추가" : "Add";
       const subCloseBtn = document.createElement("button");
       subCloseBtn.type = "button";
       subCloseBtn.textContent = "✕";
@@ -1986,6 +2124,7 @@ function renderTasks() {
         if (!t) return;
         item.subItems = item.subItems || [];
         item.subItems.push({ id: "sub_" + Date.now(), text: t, done: false });
+        item.updatedAt = nowIso();
         saveState(); renderAll();
       });
       card.appendChild(subForm);
@@ -1994,40 +2133,48 @@ function renderTasks() {
       acts.className = "tb-actions";
       const subBtn = document.createElement("button");
       subBtn.type = "button";
-      subBtn.textContent = state.lang === "ko" ? "+ 세부항목" : "+ Subtask";
+      subBtn.textContent = isKo ? "+ 세부항목" : "+ Subtask";
       subBtn.addEventListener("click", () => {
         subForm.hidden = !subForm.hidden;
         if (!subForm.hidden) subInput.focus();
       });
       const editBtn = document.createElement("button");
       editBtn.type = "button";
-      editBtn.textContent = state.lang === "ko" ? "수정" : "Edit";
+      editBtn.textContent = isKo ? "수정" : "Edit";
       editBtn.addEventListener("click", () => startEdit(item));
       acts.append(subBtn, editBtn);
 
       if ((item.repeat && item.repeat !== "none") || item.routineId) {
         const stopRepBtn = document.createElement("button");
         stopRepBtn.type = "button";
-        stopRepBtn.textContent = state.lang === "ko" ? "🔁 반복 해제" : "Stop Repeat";
+        stopRepBtn.textContent = isKo ? "🔁 반복 해제" : "Stop Repeat";
         stopRepBtn.addEventListener("click", () => {
-          state.routines = (state.routines || []).filter(r =>
-            item.routineId
-              ? r.id !== item.routineId
-              : !(r.title === item.title && r.start === item.start && r.end === item.end)
-          );
+          const ts = nowIso();
+          (state.routines || []).forEach(r => {
+            const match = item.routineId
+              ? r.id === item.routineId
+              : (r.title === item.title && r.start === item.start && r.end === item.end);
+            if (match && !r.deletedAt) {
+              r.deletedAt = ts;
+              r.updatedAt = ts;
+            }
+          });
           item.repeat = "none";
           delete item.routineId;
+          item.updatedAt = ts;
           saveState(); renderAll();
-          showToast(state.lang === "ko" ? "반복 일정을 해제했습니다." : "Recurring schedule stopped.");
+          showToast(isKo ? "반복 일정을 해제했습니다." : "Recurring schedule stopped.");
         });
         acts.appendChild(stopRepBtn);
       }
 
       const delBtn = document.createElement("button");
       delBtn.type = "button";
-      delBtn.textContent = state.lang === "ko" ? "삭제" : "Delete";
+      delBtn.textContent = isKo ? "삭제" : "Delete";
       delBtn.addEventListener("click", () => {
-        state.recordsByDate[selectedDate] = state.recordsByDate[selectedDate].filter(x => x.id !== item.id);
+        const ts = nowIso();
+        item.deletedAt = ts;
+        item.updatedAt = ts;
         saveState(); renderAll();
       });
       acts.appendChild(delBtn);
@@ -2040,10 +2187,11 @@ function renderTasks() {
 
 function renderMetrics() {
   const isKo = state.lang === "ko";
-  const items = getItemsForDate(selectedDate);
+  const items = getActiveItemsForDate(selectedDate);
   const doneItems = items.filter(i => i.done);
-  const hTotal = state.habits.length;
-  const hDone = state.habits.filter(h => h.logs && h.logs[selectedDate]).length;
+  const activeHabits = getActiveHabits();
+  const hTotal = activeHabits.length;
+  const hDone = activeHabits.filter(h => h.logs && h.logs[selectedDate]).length;
 
   const totalCount = items.length + hTotal;
   const doneCount = doneItems.length + hDone;
@@ -2102,8 +2250,8 @@ function renderMetrics() {
 
   // 3. Streak & 7-Day Momentum Bars
   const hasDoneOn = key =>
-    (state.recordsByDate[key] || []).some(i => i.done) ||
-    state.habits.some(h => h.logs && h.logs[key]);
+    (state.recordsByDate[key] || []).some(i => !i.deletedAt && i.done) ||
+    activeHabits.some(h => h.logs && h.logs[key]);
 
   const todayKey = toDateKey();
   const doneTodayAny = hasDoneOn(todayKey);
@@ -2136,9 +2284,9 @@ function renderMetrics() {
       const k = addDays(todayKey, -i);
       const [yy, mm, dd] = k.split("-").map(Number);
       const dow = new Date(yy, mm - 1, dd).getDay();
-      const dItems = state.recordsByDate[k] || [];
-      const dDone = dItems.filter(it => it.done).length + state.habits.filter(h => h.logs && h.logs[k]).length;
-      const dTot = dItems.length + state.habits.length;
+      const dItems = (state.recordsByDate[k] || []).filter(it => !it.deletedAt);
+      const dDone = dItems.filter(it => it.done).length + activeHabits.filter(h => h.logs && h.logs[k]).length;
+      const dTot = dItems.length + activeHabits.length;
       const ratio = dTot ? Math.round((dDone / dTot) * 100) : 0;
       const col = document.createElement("div");
       col.className = "m-col";
@@ -2325,7 +2473,7 @@ function renderWeek() {
       renderAll();
       $("titleInput").focus();
     });
-    getItemsForDate(k).forEach(item => {
+    getActiveItemsForDate(k).forEach(item => {
       const s = timeToMinutes(item.start);
       let e = timeToMinutes(item.end);
       if (e <= s) e = s + 30;
@@ -2348,10 +2496,12 @@ function renderWeek() {
 }
 
 function renderAnalytics() {
+  const isKo = state.lang === "ko";
   const grid = $("calGrid");
-  $("calMonthTitle").textContent = `${calYear}년 ${calMonth + 1}월`;
+  const enMonths = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+  $("calMonthTitle").textContent = isKo ? `${calYear}년 ${calMonth + 1}월` : `${enMonths[calMonth]} ${calYear}`;
   grid.innerHTML = "";
-  ["일", "월", "화", "수", "목", "금", "토"].forEach(d => {
+  (isKo ? ["일", "월", "화", "수", "목", "금", "토"] : ["S", "M", "T", "W", "T", "F", "S"]).forEach(d => {
     const e = document.createElement("div"); e.className = "cal-dow"; e.textContent = d; grid.appendChild(e);
   });
   const first = new Date(calYear, calMonth, 1).getDay();
@@ -2360,7 +2510,7 @@ function renderAnalytics() {
   for (let i = 0; i < first; i++) grid.appendChild(document.createElement("div"));
   for (let day = 1; day <= last; day++) {
     const key = `${calYear}-${String(calMonth + 1).padStart(2, "0")}-${String(day).padStart(2, "0")}`;
-    const items = state.recordsByDate[key] || [];
+    const items = (state.recordsByDate[key] || []).filter(i => !i.deletedAt);
     const done = items.filter(i => i.done).length;
     const btn = document.createElement("button");
     btn.type = "button";
@@ -2376,8 +2526,11 @@ function renderAnalytics() {
 
   const pWrap = $("periodsGrid");
   pWrap.innerHTML = "";
-  const items = getItemsForDate(selectedDate);
-  [["새벽", 0, 6], ["아침", 6, 12], ["오후", 12, 18], ["저녁", 18, 24]].forEach(([label, h1, h2]) => {
+  const items = getActiveItemsForDate(selectedDate);
+  const periods = isKo
+    ? [["새벽", 0, 6], ["아침", 6, 12], ["오후", 12, 18], ["저녁", 18, 24]]
+    : [["Dawn", 0, 6], ["Morning", 6, 12], ["Afternoon", 12, 18], ["Evening", 18, 24]];
+  periods.forEach(([label, h1, h2]) => {
     const g = items.filter(i => { const h = Number(i.start.split(":")[0]); return h >= h1 && h < h2; });
     const d = g.filter(i => i.done).length;
     const pct = g.length ? Math.round(d / g.length * 100) : 0;
@@ -2421,14 +2574,14 @@ function renderAnalytics() {
 }
 
 function buildObsidianMarkdown() {
-  const items = getItemsForDate(selectedDate).sort((a, b) => timeToMinutes(a.start) - timeToMinutes(b.start));
+  const items = getActiveItemsForDate(selectedDate).sort((a, b) => timeToMinutes(a.start) - timeToMinutes(b.start));
   const diary = getDiaryRecord(selectedDate);
   const lines = [
     `# MeGo — ${selectedDate}`,
     ...(diary && diary.summary ? [``, `## Daily Diary`, diary.summary] : []),
     ``,
     `## Daily Habits`,
-    ...state.habits.map(h => `- [${h.logs && h.logs[selectedDate] ? "x" : " "}] ${h.title}`),
+    ...getActiveHabits().map(h => `- [${h.logs && h.logs[selectedDate] ? "x" : " "}] ${h.title}`),
     ``,
     `## Time-Block Schedule`,
     ...items.map(i => `- [${i.done ? "x" : " "}] **${i.start} - ${i.end}** ${i.title} (${i.scope === "work" ? "Work" : "Personal"})`)
@@ -2440,7 +2593,7 @@ function checkRollover() {
   const todayKey = toDateKey();
   if (selectedDate !== todayKey) { $("rolloverBanner").classList.remove("show"); return; }
   const yKey = addDays(todayKey, -1);
-  const yUnfinished = (state.recordsByDate[yKey] || []).filter(i => !i.done && !i.rolledOver);
+  const yUnfinished = (state.recordsByDate[yKey] || []).filter(i => !i.deletedAt && !i.done && !i.rolledOver);
   if (yUnfinished.length) {
     $("rolloverText").textContent = state.lang === "ko"
       ? `어제 완료하지 못한 일정 ${yUnfinished.length}개가 있습니다.`
@@ -2475,22 +2628,25 @@ function renderRoutinesSettings() {
   const box = $("settingsRoutinesBox");
   const list = $("settingsRoutinesList");
   if (!box || !list) return;
-  const routines = state.routines || [];
+  const isKo = state.lang === "ko";
+  const routines = getActiveRoutines();
   box.hidden = routines.length === 0;
   list.innerHTML = "";
   routines.forEach(r => {
     const chip = document.createElement("span");
     chip.className = "routine-chip";
-    const repLabel = r.repeat === "daily" ? "매일" : (r.repeat === "weekdays" ? "평일" : r.repeat);
+    const repLabel = r.repeat === "daily" ? (isKo ? "매일" : "Daily") : (r.repeat === "weekdays" ? (isKo ? "평일" : "Weekdays") : r.repeat);
     chip.innerHTML = `<span>🔁 ${escapeHtml(repLabel)} · ${escapeHtml(r.start)}-${escapeHtml(r.end)} <strong>${escapeHtml(r.title)}</strong></span>`;
     const btn = document.createElement("button");
     btn.type = "button";
-    btn.title = "반복 해제";
+    btn.title = isKo ? "반복 해제" : "Stop repeat";
     btn.textContent = "×";
     btn.addEventListener("click", () => {
-      state.routines = (state.routines || []).filter(x => x.id !== r.id);
+      const ts = nowIso();
+      r.deletedAt = ts;
+      r.updatedAt = ts;
       saveState(); renderAll();
-      showToast("반복 일정을 해제했습니다.");
+      showToast(isKo ? "반복 일정을 해제했습니다." : "Recurring schedule stopped.");
     });
     chip.appendChild(btn);
     list.appendChild(chip);
@@ -2528,14 +2684,22 @@ $("bannerTodayBtn").addEventListener("click", () => { selectedDate = toDateKey()
 
 $("rolloverBtn").addEventListener("click", () => {
   const todayKey = toDateKey(), yKey = addDays(todayKey, -1);
+  const ts = nowIso();
   const list = state.recordsByDate[yKey] || [];
   list.forEach(item => {
-    if (!item.done && !item.rolledOver) {
+    if (!item.deletedAt && !item.done && !item.rolledOver) {
       item.rolledOver = true;
-      getItemsForDate(todayKey).push({ ...item, id: "t_" + Math.random().toString(36).slice(2, 8), done: false });
+      item.updatedAt = ts;
+      getItemsForDate(todayKey).push({
+        ...item,
+        id: "t_" + Date.now() + "_" + Math.random().toString(36).slice(2, 6),
+        done: false,
+        rolledOver: false,
+        updatedAt: ts
+      });
     }
   });
-  saveState(); renderAll(); showToast("어제 미완료 일정을 오늘로 가져왔습니다.");
+  saveState(); renderAll(); showToast(state.lang === "ko" ? "어제 미완료 일정을 오늘로 가져왔습니다." : "Moved unfinished tasks to today.");
 });
 
 $("langBtn").addEventListener("click", () => {
@@ -2560,16 +2724,31 @@ $("quickForm").addEventListener("submit", e => {
 });
 $("quickAddBtn").addEventListener("click", () => {
   if (!pendingQuick) return;
-  getItemsForDate(pendingQuick.date).push({
-    id: "t_" + Date.now(), scope: pendingQuick.scope, tone: pendingQuick.tone,
-    title: pendingQuick.title, start: pendingQuick.start, end: pendingQuick.end,
-    done: false, notified: false, subItems: [], repeat: pendingQuick.repeat
-  });
+  const ts = nowIso();
+  const routineId = pendingQuick.repeat && pendingQuick.repeat !== "none" ? "r_" + Date.now() : undefined;
+  const itemId = routineId ? routineItemId(routineId, pendingQuick.date) : "t_" + Date.now();
+  if (routineId) {
+    state.routines.push({
+      id: routineId, scope: pendingQuick.scope, tone: pendingQuick.tone,
+      title: pendingQuick.title, start: pendingQuick.start, end: pendingQuick.end,
+      repeat: pendingQuick.repeat, from: pendingQuick.date, updatedAt: ts
+    });
+  }
+  const dayArr = getItemsForDate(pendingQuick.date);
+  if (!dayArr.some(x => x.id === itemId)) {
+    dayArr.push({
+      id: itemId, scope: pendingQuick.scope, tone: pendingQuick.tone,
+      title: pendingQuick.title, start: pendingQuick.start, end: pendingQuick.end,
+      done: false, notified: false, subItems: [], repeat: pendingQuick.repeat,
+      ...(routineId ? { routineId } : {}),
+      updatedAt: ts
+    });
+  }
   selectedDate = pendingQuick.date;
   $("quickInput").value = "";
   $("quickPreview").classList.remove("show");
   pendingQuick = null;
-  saveState(); renderAll(); showToast("빠른 일정이 추가되었습니다.");
+  saveState(); renderAll(); showToast(state.lang === "ko" ? "빠른 일정이 추가되었습니다." : "Quick task added.");
 });
 $("quickCancelBtn").addEventListener("click", () => { $("quickPreview").classList.remove("show"); pendingQuick = null; });
 
@@ -2582,22 +2761,30 @@ $("addForm").addEventListener("submit", e => {
   const end = $("endInput").value || "10:00";
   const scope = $("scopeInput").value;
   const repeat = $("repeatInput").value;
+  const ts = nowIso();
 
   if (editingId) {
-    const item = getItemsForDate(selectedDate).find(x => x.id === editingId);
-    if (item) Object.assign(item, { title, start, end, scope, tone: selectedTone, repeat });
+    const item = getItemsForDate(selectedDate).find(x => x.id === editingId && !x.deletedAt);
+    if (item) Object.assign(item, { title, start, end, scope, tone: selectedTone, repeat, updatedAt: ts });
     editingId = null;
     $("addSubmitBtn").textContent = I18N[state.lang].addBtn;
   } else {
     const routineId = repeat !== "none" ? "r_" + Date.now() : undefined;
-    const newItem = {
-      id: "t_" + Date.now(), scope, tone: selectedTone, title, start, end,
-      done: false, notified: false, subItems: [], repeat,
-      ...(routineId ? { routineId } : {})
-    };
-    getItemsForDate(selectedDate).push(newItem);
-    if (repeat !== "none") {
-      state.routines.push({ id: routineId, scope, tone: selectedTone, title, start, end, repeat, from: selectedDate });
+    const itemId = routineId ? routineItemId(routineId, selectedDate) : "t_" + Date.now();
+    if (routineId) {
+      state.routines.push({
+        id: routineId, scope, tone: selectedTone, title, start, end,
+        repeat, from: selectedDate, updatedAt: ts
+      });
+    }
+    const dayArr = getItemsForDate(selectedDate);
+    if (!dayArr.some(x => x.id === itemId)) {
+      dayArr.push({
+        id: itemId, scope, tone: selectedTone, title, start, end,
+        done: false, notified: false, subItems: [], repeat,
+        ...(routineId ? { routineId } : {}),
+        updatedAt: ts
+      });
     }
   }
   $("titleInput").value = "";
@@ -2609,7 +2796,8 @@ $("habitForm").addEventListener("submit", e => {
   if (isReadOnly()) return;
   const title = $("habitInput").value.trim();
   if (!title) return;
-  state.habits.push({ id: "h_" + Date.now(), title, logs: {} });
+  const ts = nowIso();
+  state.habits.push({ id: "h_" + Date.now(), title, logs: {}, logUpdatedAt: {}, updatedAt: ts });
   $("habitInput").value = "";
   saveState(); renderAll();
 });
@@ -2655,7 +2843,7 @@ $("prevMonthBtn").addEventListener("click", () => { calMonth--; if (calMonth < 0
 $("nextMonthBtn").addEventListener("click", () => { calMonth++; if (calMonth > 11) { calMonth = 0; calYear++; } renderAnalytics(); });
 
 $("darkBtn").addEventListener("click", () => { state.dark = !state.dark; saveState(); renderAll(); });
-$("chimeBtn").addEventListener("click", () => { playChime(); showToast("알림 차임 테스트 완료"); });
+$("chimeBtn").addEventListener("click", () => { playChime(); showToast(state.lang === "ko" ? "알림 차임 테스트 완료" : "Chime test complete"); });
 $("exportJsonBtn").addEventListener("click", () => {
   const blob = new Blob([JSON.stringify(state, null, 2)], { type: "application/json" });
   const a = document.createElement("a");
@@ -2671,22 +2859,24 @@ $("importFile").addEventListener("change", e => {
     try {
       const p = JSON.parse(r.result);
       if (p && p.recordsByDate) {
-        p.diariesByDate = p.diariesByDate || {};
-        localStorage.setItem("daily_flow_prev", JSON.stringify(state));
-        state = p; saveState(); renderAll(); showToast("JSON 백업을 불러왔습니다.");
+        try { localStorage.setItem("daily_flow_prev", JSON.stringify(state)); } catch (err) {}
+        state = normalizeStateShape(p); saveState(); renderAll();
+        showToast(state.lang === "ko" ? "JSON 백업을 불러왔습니다." : "Imported JSON backup.");
       }
-    } catch (err) { showToast("잘못된 JSON 파일입니다."); }
+    } catch (err) { showToast(state.lang === "ko" ? "잘못된 JSON 파일입니다." : "Invalid JSON file."); }
   };
   r.readAsText(f);
 });
 $("undoBtn").addEventListener("click", () => {
   const prev = localStorage.getItem("daily_flow_prev");
-  if (!prev) { showToast("복구할 직전 데이터가 없습니다."); return; }
-  state = JSON.parse(prev); saveState(); renderAll(); showToast("직전 데이터로 복구했습니다.");
+  if (!prev) { showToast(state.lang === "ko" ? "복구할 직전 데이터가 없습니다." : "No previous backup to restore."); return; }
+  state = normalizeStateShape(JSON.parse(prev)); saveState(); renderAll();
+  showToast(state.lang === "ko" ? "직전 데이터로 복구했습니다." : "Restored previous state.");
 });
 $("sampleResetBtn").addEventListener("click", () => {
-  localStorage.setItem("daily_flow_prev", JSON.stringify(state));
-  state = createSampleData(toDateKey()); saveState(); renderAll(); showToast("샘플 데이터로 초기화했습니다.");
+  try { localStorage.setItem("daily_flow_prev", JSON.stringify(state)); } catch (e) {}
+  state = createSampleData(toDateKey()); saveState(); renderAll();
+  showToast(state.lang === "ko" ? "샘플 데이터로 초기화했습니다." : "Loaded sample schedule.");
 });
 $("workStart").addEventListener("change", () => { state.work.start = $("workStart").value; saveState(); });
 $("workEnd").addEventListener("change", () => { state.work.end = $("workEnd").value; saveState(); });
@@ -2724,11 +2914,11 @@ setInterval(() => {
   const now = new Date();
   const curMin = now.getHours() * 60 + now.getMinutes();
   let changed = false;
-  getItemsForDate(toDateKey()).forEach(item => {
+  getActiveItemsForDate(toDateKey()).forEach(item => {
     const diff = curMin - timeToMinutes(item.start);
     if (!item.done && !item.notified && diff >= 0 && diff <= 5) {
-      item.notified = true; changed = true; playChime();
-      showToast(`⏰ ${item.title} 시작 시각입니다!`);
+      item.notified = true; item.updatedAt = nowIso(); changed = true; playChime();
+      showToast(`⏰ ${item.title} ${state.lang === "ko" ? "시작 시각입니다!" : "starts now!"}`);
     }
   });
   if (changed) saveState();
@@ -2753,17 +2943,13 @@ const sb = (window.supabase && SUPABASE_URL.startsWith("http"))
 let currentUser = null;
 let authTabMode = "signin";
 let syncStatus = "guest"; // guest | connecting | connected | error
-let lastSyncedAt = null;
+let lastSyncedAt = readLocalMeta().lastSyncedAt;
 let lastPullCheckMs = 0;
-let hasPendingLocalChanges = false;
 let pushDebounceTimer = null;
 let isSyncingNow = false;
 
 function getAuthRedirectUrl() {
   return window.location.origin + window.location.pathname;
-}
-function getLastSyncStorageKey(uid) {
-  return `mego_last_synced_at_${uid}`;
 }
 
 function setAuthModalMsg(elId, msg, isError = false) {
@@ -2854,8 +3040,8 @@ function updateAuthUI() {
       $("authUserEmail").textContent = email;
       $("authUserMeta").textContent = `${provider === "google" ? "Google" : (isKo ? "이메일" : "Email")} · UID ${currentUser.id.slice(0, 8)}…`;
 
-      const daysCount = Object.keys(state.recordsByDate || {}).filter(k => (state.recordsByDate[k] || []).length > 0).length;
-      const habitsCount = (state.habits || []).length;
+      const daysCount = Object.keys(state.recordsByDate || {}).filter(k => (state.recordsByDate[k] || []).some(it => !it.deletedAt)).length;
+      const habitsCount = getActiveHabits(state).length;
       const diariesCount = Object.keys(state.diariesByDate || {}).length;
       $("authStatDays").textContent = isKo ? `${daysCount}일` : `${daysCount}d`;
       $("authStatHabits").textContent = isKo ? `${habitsCount}개` : `${habitsCount}`;
@@ -2881,63 +3067,159 @@ function updateAuthUI() {
   renderSettingsSyncBox();
 }
 
+function isExpiredTombstone(obj, nowMs = Date.now()) {
+  if (!obj || !obj.deletedAt) return false;
+  const deletedMs = Date.parse(obj.deletedAt);
+  return !isNaN(deletedMs) && (nowMs - deletedMs > TOMBSTONE_TTL_MS);
+}
+
+function pruneOldTombstones(st, nowMs = Date.now()) {
+  if (!st || typeof st !== "object") return st;
+  if (Array.isArray(st.routines)) {
+    st.routines = st.routines.filter(r => !isExpiredTombstone(r, nowMs));
+  }
+  if (Array.isArray(st.habits)) {
+    st.habits = st.habits.filter(h => !isExpiredTombstone(h, nowMs));
+  }
+  if (st.recordsByDate && typeof st.recordsByDate === "object") {
+    Object.keys(st.recordsByDate).forEach(dateKey => {
+      if (Array.isArray(st.recordsByDate[dateKey])) {
+        st.recordsByDate[dateKey] = st.recordsByDate[dateKey].filter(it => !isExpiredTombstone(it, nowMs));
+      }
+    });
+  }
+  return st;
+}
+
+function clonePlain(obj) {
+  return JSON.parse(JSON.stringify(obj));
+}
+
+function itemTimestamp(obj) {
+  return String((obj && (obj.updatedAt || obj.deletedAt)) || "");
+}
+
+function pickNewerEntity(localObj, cloudObj, legacyFallback) {
+  const lTs = itemTimestamp(localObj);
+  const cTs = itemTimestamp(cloudObj);
+  if (lTs && cTs) return lTs >= cTs ? clonePlain(localObj) : clonePlain(cloudObj);
+  if (lTs) return clonePlain(localObj);
+  if (cTs) return clonePlain(cloudObj);
+  return legacyFallback ? legacyFallback(localObj, cloudObj) : clonePlain(localObj);
+}
+
 function mergeStates(localSt, cloudSt) {
-  if (!cloudSt || !cloudSt.recordsByDate) return localSt;
-  if (!localSt || !localSt.recordsByDate) return cloudSt;
+  if (!cloudSt || !cloudSt.recordsByDate) return pruneOldTombstones(normalizeStateShape(clonePlain(localSt)));
+  if (!localSt || !localSt.recordsByDate) return pruneOldTombstones(normalizeStateShape(clonePlain(cloudSt)));
+
+  const lSt = normalizeStateShape(clonePlain(localSt));
+  const cSt = normalizeStateShape(clonePlain(cloudSt));
 
   const merged = {
-    ...cloudSt,
-    dark: Boolean(localSt.dark),
-    lang: localSt.lang || cloudSt.lang || "ko",
-    isPro: Boolean(localSt.isPro || cloudSt.isPro),
-    work: localSt.work || cloudSt.work || { on: true, start: "08:00", end: "17:00" },
-    offDays: { ...(cloudSt.offDays || {}), ...(localSt.offDays || {}) },
-    routines: [...(cloudSt.routines || [])],
+    ...cSt,
+    dark: Boolean(lSt.dark),
+    lang: lSt.lang || cSt.lang || "ko",
+    work: lSt.work || cSt.work || { on: true, start: "08:00", end: "17:00" },
+    offDays: {},
+    offDaysUpdatedAt: {},
+    routines: [],
     habits: [],
     recordsByDate: {},
     diariesByDate: {}
   };
 
-  // Merge routines by id
-  const routineIds = new Set(merged.routines.map(r => r.id));
-  (localSt.routines || []).forEach(r => {
-    if (!routineIds.has(r.id)) merged.routines.push(r);
+  // Merge offDays per date using LWW offDaysUpdatedAt
+  const allOffDates = new Set([
+    ...Object.keys(cSt.offDays || {}),
+    ...Object.keys(lSt.offDays || {}),
+    ...Object.keys(cSt.offDaysUpdatedAt || {}),
+    ...Object.keys(lSt.offDaysUpdatedAt || {})
+  ]);
+  allOffDates.forEach(d => {
+    const lTs = String(lSt.offDaysUpdatedAt?.[d] || "");
+    const cTs = String(cSt.offDaysUpdatedAt?.[d] || "");
+    if (lTs || cTs) {
+      if (lTs >= cTs) {
+        merged.offDays[d] = Boolean(lSt.offDays?.[d]);
+        merged.offDaysUpdatedAt[d] = lTs;
+      } else {
+        merged.offDays[d] = Boolean(cSt.offDays?.[d]);
+        merged.offDaysUpdatedAt[d] = cTs;
+      }
+    } else if (lSt.offDays?.[d] || cSt.offDays?.[d]) {
+      merged.offDays[d] = true;
+    }
   });
 
-  // Merge habits by id (union logs)
-  const habitMap = new Map();
-  (cloudSt.habits || []).forEach(h => {
-    habitMap.set(h.id, { ...h, logs: { ...(h.logs || {}) } });
-  });
-  (localSt.habits || []).forEach(h => {
-    if (habitMap.has(h.id)) {
-      const existing = habitMap.get(h.id);
-      const nextLogs = { ...existing.logs };
-      Object.entries(h.logs || {}).forEach(([d, v]) => {
-        if (v) nextLogs[d] = true;
-        else if (!(d in nextLogs)) nextLogs[d] = false;
-      });
-      habitMap.set(h.id, { ...existing, title: h.title || existing.title, logs: nextLogs });
+  // Merge routines by id (LWW updatedAt + deletedAt tombstones)
+  const routineMap = new Map();
+  (cSt.routines || []).forEach(r => routineMap.set(r.id, clonePlain(r)));
+  (lSt.routines || []).forEach(r => {
+    if (routineMap.has(r.id)) {
+      routineMap.set(r.id, pickNewerEntity(r, routineMap.get(r.id)));
     } else {
-      habitMap.set(h.id, { ...h, logs: { ...(h.logs || {}) } });
+      routineMap.set(r.id, clonePlain(r));
+    }
+  });
+  merged.routines = [...routineMap.values()];
+
+  // Merge habits by id (LWW metadata/deletedAt + per-date LWW logUpdatedAt)
+  const habitMap = new Map();
+  (cSt.habits || []).forEach(h => habitMap.set(h.id, clonePlain(h)));
+  (lSt.habits || []).forEach(lh => {
+    if (habitMap.has(lh.id)) {
+      const ch = habitMap.get(lh.id);
+      const winner = pickNewerEntity(lh, ch);
+      const nextLogs = {};
+      const nextLogUpdatedAt = {};
+      const logDates = new Set([
+        ...Object.keys(ch.logs || {}),
+        ...Object.keys(lh.logs || {}),
+        ...Object.keys(ch.logUpdatedAt || {}),
+        ...Object.keys(lh.logUpdatedAt || {})
+      ]);
+      logDates.forEach(d => {
+        const lTs = String(lh.logUpdatedAt?.[d] || "");
+        const cTs = String(ch.logUpdatedAt?.[d] || "");
+        if (lTs || cTs) {
+          if (lTs >= cTs) {
+            nextLogs[d] = Boolean(lh.logs?.[d]);
+            nextLogUpdatedAt[d] = lTs;
+          } else {
+            nextLogs[d] = Boolean(ch.logs?.[d]);
+            nextLogUpdatedAt[d] = cTs;
+          }
+        } else {
+          if (lh.logs?.[d] || ch.logs?.[d]) nextLogs[d] = true;
+          else if (d in (lh.logs || {}) || d in (ch.logs || {})) nextLogs[d] = false;
+        }
+      });
+      winner.logs = nextLogs;
+      winner.logUpdatedAt = nextLogUpdatedAt;
+      habitMap.set(lh.id, winner);
+    } else {
+      habitMap.set(lh.id, clonePlain(lh));
     }
   });
   merged.habits = [...habitMap.values()];
 
-  // Merge recordsByDate by date + item id
+  // Merge recordsByDate by date + item id (LWW updatedAt + deletedAt tombstones)
   const allDates = new Set([
-    ...Object.keys(cloudSt.recordsByDate || {}),
-    ...Object.keys(localSt.recordsByDate || {})
+    ...Object.keys(cSt.recordsByDate || {}),
+    ...Object.keys(lSt.recordsByDate || {})
   ]);
   allDates.forEach(dateKey => {
     const itemMap = new Map();
-    (cloudSt.recordsByDate?.[dateKey] || []).forEach(it => itemMap.set(it.id, { ...it }));
-    (localSt.recordsByDate?.[dateKey] || []).forEach(it => {
+    (cSt.recordsByDate?.[dateKey] || []).forEach(it => itemMap.set(it.id, clonePlain(it)));
+    (lSt.recordsByDate?.[dateKey] || []).forEach(it => {
       if (itemMap.has(it.id)) {
         const prev = itemMap.get(it.id);
-        itemMap.set(it.id, { ...prev, ...it, done: Boolean(prev.done || it.done) });
+        itemMap.set(
+          it.id,
+          pickNewerEntity(it, prev, (l, c) => ({ ...c, ...l, done: Boolean(c.done || l.done) }))
+        );
       } else {
-        itemMap.set(it.id, { ...it });
+        itemMap.set(it.id, clonePlain(it));
       }
     });
     merged.recordsByDate[dateKey] = [...itemMap.values()];
@@ -2945,12 +3227,12 @@ function mergeStates(localSt, cloudSt) {
 
   // Merge diariesByDate by date + entry id
   const allDiaryDates = new Set([
-    ...Object.keys(cloudSt.diariesByDate || {}),
-    ...Object.keys(localSt.diariesByDate || {})
+    ...Object.keys(cSt.diariesByDate || {}),
+    ...Object.keys(lSt.diariesByDate || {})
   ]);
   allDiaryDates.forEach(dateKey => {
-    const cRec = cloudSt.diariesByDate?.[dateKey];
-    const lRec = localSt.diariesByDate?.[dateKey];
+    const cRec = cSt.diariesByDate?.[dateKey];
+    const lRec = lSt.diariesByDate?.[dateKey];
     if (!cRec) { merged.diariesByDate[dateKey] = lRec; return; }
     if (!lRec) { merged.diariesByDate[dateKey] = cRec; return; }
     const entryMap = new Map();
@@ -2969,7 +3251,25 @@ function mergeStates(localSt, cloudSt) {
     };
   });
 
-  return merged;
+  return pruneOldTombstones(merged);
+}
+
+function applyCloudState(payload, updatedAtIso, uid) {
+  state = pruneOldTombstones(normalizeStateShape(clonePlain(payload)));
+  saveStateLocalOnly(false);
+  const syncedIso = updatedAtIso || nowIso();
+  lastSyncedAt = syncedIso;
+  writeLocalMeta({ ownerUserId: uid, dirty: false, lastSyncedAt: syncedIso });
+  renderAll();
+}
+
+function resetLocalAfterSignOut() {
+  try { localStorage.removeItem("daily_flow_prev"); } catch (e) {}
+  state = createEmptyState();
+  saveStateLocalOnly(false);
+  writeLocalMeta({ ownerUserId: null, dirty: false, lastSyncedAt: null });
+  lastSyncedAt = null;
+  renderAll();
 }
 
 async function fetchUserCloudRecord() {
@@ -2983,37 +3283,47 @@ async function fetchUserCloudRecord() {
 
 async function pushCloudSyncNow(force = false, showSuccessToast = false) {
   if (!sb || !currentUser) return false;
+  const meta = readLocalMeta();
+  // Cross-account isolation guard: only push when local storage is owned by the signed-in user
+  if (meta.ownerUserId !== currentUser.id) {
+    console.warn("Blocked cloud push: local data is not owned by the active user.");
+    return false;
+  }
   if (isSyncingNow && !force) return false;
   isSyncingNow = true;
   try {
     // Conflict guard: if not forced and we haven't checked recently, merge newer cloud changes first
-    if (!force && lastSyncedAt && (Date.now() - lastPullCheckMs > 30000)) {
+    if (!force && meta.lastSyncedAt && (Date.now() - lastPullCheckMs > 30000)) {
       const { data: remote, error: checkErr } = await fetchUserCloudRecord();
       lastPullCheckMs = Date.now();
-      if (!checkErr && remote && remote.updated_at && remote.updated_at > lastSyncedAt && remote.payload?.recordsByDate) {
+      if (!checkErr && remote && remote.updated_at && remote.updated_at > meta.lastSyncedAt && remote.payload?.recordsByDate) {
         state = mergeStates(state, remote.payload);
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        saveStateLocalOnly(false);
         renderAll();
       }
     }
-    const nowIso = new Date().toISOString();
+    state = pruneOldTombstones(state);
+    const syncedIso = nowIso();
     const { error } = await sb.from("mego_user_state").upsert({
       user_id: currentUser.id,
       payload: state,
-      updated_at: nowIso
+      updated_at: syncedIso
     }, { onConflict: "user_id" });
     if (error) {
       setSyncStatus("error");
-      if (showSuccessToast) showToast(`클라우드 저장 실패: ${error.message}`);
+      if (showSuccessToast) {
+        showToast(state.lang === "ko" ? `클라우드 저장 실패: ${error.message}` : `Cloud save failed: ${error.message}`);
+      }
       console.error("Supabase upsert error:", error);
       return false;
     }
-    lastSyncedAt = nowIso;
+    lastSyncedAt = syncedIso;
     lastPullCheckMs = Date.now();
-    hasPendingLocalChanges = false;
-    try { localStorage.setItem(getLastSyncStorageKey(currentUser.id), nowIso); } catch (e) {}
+    writeLocalMeta({ ownerUserId: currentUser.id, dirty: false, lastSyncedAt: syncedIso });
     setSyncStatus("connected");
-    if (showSuccessToast) showToast("현재 기기 데이터를 클라우드에 저장했습니다.");
+    if (showSuccessToast) {
+      showToast(state.lang === "ko" ? "현재 기기 데이터를 클라우드에 저장했습니다." : "Uploaded local data to cloud.");
+    }
     return true;
   } finally {
     isSyncingNow = false;
@@ -3022,7 +3332,8 @@ async function pushCloudSyncNow(force = false, showSuccessToast = false) {
 
 function pushCloudSync(showSuccessToast = false) {
   if (!sb || !currentUser) return;
-  hasPendingLocalChanges = true;
+  if (readLocalMeta().ownerUserId !== currentUser.id) return;
+  writeLocalMeta({ dirty: true });
   if (showSuccessToast) {
     clearTimeout(pushDebounceTimer);
     pushCloudSyncNow(true, true);
@@ -3041,38 +3352,85 @@ async function pullCloudSync(silent = false) {
   lastPullCheckMs = Date.now();
   if (error) {
     setSyncStatus("error");
-    if (!silent) showToast(`클라우드 불러오기 실패: ${error.message}`);
+    if (!silent) {
+      showToast(state.lang === "ko" ? `클라우드 불러오기 실패: ${error.message}` : `Cloud sync failed: ${error.message}`);
+    }
     return false;
   }
 
-  if (data && data.payload && data.payload.recordsByDate) {
-    const cloudIsNewer = !lastSyncedAt || !data.updated_at || data.updated_at > lastSyncedAt;
+  const meta = readLocalMeta();
+  const hasCloud = Boolean(data && data.payload && data.payload.recordsByDate);
+
+  // Case 1: Local data belongs to a DIFFERENT account — never merge or upload it!
+  if (meta.ownerUserId && meta.ownerUserId !== currentUser.id) {
+    try { localStorage.removeItem("daily_flow_prev"); } catch (e) {}
+    if (hasCloud) {
+      applyCloudState(data.payload, data.updated_at, currentUser.id);
+      setSyncStatus("connected");
+      if (!silent) showToast(state.lang === "ko" ? "로그인한 계정의 클라우드 데이터를 불러왔습니다." : "Loaded cloud data for this account.");
+      return true;
+    }
+    state = createSampleData(toDateKey());
+    saveStateLocalOnly(false);
+    writeLocalMeta({ ownerUserId: currentUser.id, dirty: true, lastSyncedAt: null });
+    lastSyncedAt = null;
+    renderAll();
+    const ok = await pushCloudSyncNow(true, false);
+    if (ok && !silent) showToast(state.lang === "ko" ? "새 계정을 초기화했습니다." : "Initialized new cloud account.");
+    return ok;
+  }
+
+  // Case 2: Guest local data (ownerUserId === null) on first login
+  if (!meta.ownerUserId) {
+    if (hasCloud) {
+      const hasGuestEdits = meta.dirty || !isUntouchedSampleState(state);
+      if (hasGuestEdits) {
+        try { localStorage.setItem("daily_flow_prev", JSON.stringify(state)); } catch (e) {}
+        state = mergeStates(state, data.payload);
+        saveStateLocalOnly(false);
+        writeLocalMeta({ ownerUserId: currentUser.id, dirty: true, lastSyncedAt: data.updated_at || null });
+        lastSyncedAt = data.updated_at || null;
+        renderAll();
+        const ok = await pushCloudSyncNow(true, false);
+        if (ok && !silent) showToast(state.lang === "ko" ? "게스트 데이터를 계정에 병합하고 동기화했습니다." : "Merged guest data and synced.");
+        return ok;
+      }
+      applyCloudState(data.payload, data.updated_at, currentUser.id);
+      setSyncStatus("connected");
+      if (!silent) showToast(state.lang === "ko" ? "클라우드에서 최신 데이터를 동기화했습니다." : "Synced latest data from cloud.");
+      return true;
+    }
+    // Brand new cloud account: adopt current guest data
+    writeLocalMeta({ ownerUserId: currentUser.id, dirty: true, lastSyncedAt: null });
+    const uploaded = await pushCloudSyncNow(true, false);
+    if (uploaded && !silent) showToast(state.lang === "ko" ? "현재 기기 데이터를 새 클라우드 계정에 저장했습니다." : "Saved local data to your new cloud account.");
+    return uploaded;
+  }
+
+  // Case 3: Returning same account (meta.ownerUserId === currentUser.id)
+  if (hasCloud) {
+    const cloudIsNewer = !meta.lastSyncedAt || !data.updated_at || data.updated_at > meta.lastSyncedAt;
+    if (meta.dirty) {
+      try { localStorage.setItem("daily_flow_prev", JSON.stringify(state)); } catch (e) {}
+      state = mergeStates(state, data.payload);
+      saveStateLocalOnly(false);
+      renderAll();
+      const ok = await pushCloudSyncNow(true, false);
+      if (ok && !silent) showToast(state.lang === "ko" ? "로컬 변경사항과 클라우드를 병합했습니다." : "Merged local changes with cloud.");
+      return ok;
+    }
     if (!silent || cloudIsNewer) {
       try { localStorage.setItem("daily_flow_prev", JSON.stringify(state)); } catch (e) {}
-      if (hasPendingLocalChanges) {
-        state = mergeStates(state, data.payload);
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-        lastSyncedAt = data.updated_at || new Date().toISOString();
-        try { localStorage.setItem(getLastSyncStorageKey(currentUser.id), lastSyncedAt); } catch (e) {}
-        renderAll();
-        await pushCloudSyncNow(true, false);
-      } else {
-        state = data.payload;
-        state.diariesByDate = state.diariesByDate || {};
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-        lastSyncedAt = data.updated_at || new Date().toISOString();
-        try { localStorage.setItem(getLastSyncStorageKey(currentUser.id), lastSyncedAt); } catch (e) {}
-        renderAll();
-      }
+      applyCloudState(data.payload, data.updated_at, currentUser.id);
     }
     setSyncStatus("connected");
-    if (!silent) showToast("클라우드에서 최신 데이터를 동기화했습니다.");
+    if (!silent) showToast(state.lang === "ko" ? "클라우드에서 최신 데이터를 동기화했습니다." : "Synced latest data from cloud.");
     return true;
   }
 
-  // First login for this user: upload current local state to initialize cloud account
+  // Cloud row missing for same owner -> push current state
   const uploaded = await pushCloudSyncNow(true, false);
-  if (uploaded && !silent) showToast("현재 기기 데이터를 새 클라우드 계정에 저장했습니다.");
+  if (uploaded && !silent) showToast(state.lang === "ko" ? "현재 기기 데이터를 클라우드에 저장했습니다." : "Saved local data to cloud.");
   return uploaded;
 }
 
@@ -3082,13 +3440,20 @@ async function handleAuthSession(session, eventName) {
   currentUser = nextUser;
 
   if (!currentUser) {
-    lastSyncedAt = null;
-    setSyncStatus("guest");
-    if (eventName === "SIGNED_OUT") showToast("로그아웃되었습니다. (로컬 저장 모드)");
+    clearTimeout(pushDebounceTimer);
+    if (eventName === "SIGNED_OUT") {
+      if (readLocalMeta().ownerUserId !== null) resetLocalAfterSignOut();
+      setSyncStatus("guest");
+      showToast(state.lang === "ko" ? "로그아웃되었습니다. (로컬 저장 모드)" : "Signed out (local mode).");
+    } else {
+      lastSyncedAt = null;
+      setSyncStatus("guest");
+    }
     return;
   }
 
-  lastSyncedAt = localStorage.getItem(getLastSyncStorageKey(currentUser.id)) || null;
+  const meta = readLocalMeta();
+  lastSyncedAt = (meta.ownerUserId === currentUser.id) ? meta.lastSyncedAt : null;
   if (prevUid !== currentUser.id || eventName === "SIGNED_IN" || eventName === "INITIAL_SESSION") {
     setSyncStatus("connecting");
     await pullCloudSync(eventName !== "SIGNED_IN");
@@ -3154,7 +3519,8 @@ function normalizeAiItems(rawItems, targetDate) {
         done,
         notified,
         subItems: [],
-        repeat: "none"
+        repeat: "none",
+        updatedAt: nowIso()
       };
     });
 }
@@ -3451,7 +3817,9 @@ try {
 const _origSaveState = saveState;
 saveState = function() {
   _origSaveState();
-  pushCloudSync(false);
+  if (currentUser && readLocalMeta().ownerUserId === currentUser.id) {
+    pushCloudSync(false);
+  }
 };
 
 const _origRenderAll = renderAll;
@@ -3614,8 +3982,13 @@ $("authSyncPushBtn")?.addEventListener("click", async () => {
 
 $("authSignOutBtn")?.addEventListener("click", async () => {
   if (!sb) return;
-  if (hasPendingLocalChanges) await pushCloudSyncNow(false, false);
+  const meta = readLocalMeta();
+  if (currentUser && meta.dirty && meta.ownerUserId === currentUser.id) {
+    await pushCloudSyncNow(false, false);
+  }
+  clearTimeout(pushDebounceTimer);
   await sb.auth.signOut();
+  resetLocalAfterSignOut();
   $("authModal")?.classList.remove("open");
 });
 
@@ -3624,7 +3997,10 @@ document.addEventListener("visibilitychange", () => {
   if (document.visibilityState === "visible" && currentUser) pullCloudSync(true);
 });
 window.addEventListener("pagehide", () => {
-  if (currentUser && hasPendingLocalChanges) pushCloudSyncNow(false, false);
+  const meta = readLocalMeta();
+  if (currentUser && meta.dirty && meta.ownerUserId === currentUser.id) {
+    pushCloudSyncNow(false, false);
+  }
 });
 
 async function initAuthAndSync() {
