@@ -1291,6 +1291,7 @@ body.dark .btn-danger-ghost { color: #F87171; border-color: rgba(248, 113, 113, 
 
 <div id="toast" class="toast"></div>
 
+<script src="./mego-core.js"></script>
 <script>
 const STORAGE_KEY = "daily_flow_todo_v1_1";
 const SYNC_META_KEY = "mego_local_meta_v1";
@@ -1450,6 +1451,13 @@ function normalizeStateShape(p) {
   p.recordsByDate = p.recordsByDate || {};
   p.diariesByDate = p.diariesByDate || {};
   p.lang = p.lang || (navigator.language && navigator.language.toLowerCase().startsWith("ko") ? "ko" : "en");
+  // 0단계: 새 키 기본값 (값을 옮기거나 바꾸지 않고 없을 때만 채움)
+  p.todos = Array.isArray(p.todos) ? p.todos : [];
+  p.suggestLog = Array.isArray(p.suggestLog) ? p.suggestLog : [];
+  p.suggestPrefs = p.suggestPrefs || { minGapMin: 15, bufferMin: 5, toastOn: true, toastPerDay: 3 };
+  if (p.dayProfile === undefined) p.dayProfile = null;
+  if (typeof p.workUpdatedAt !== "string") p.workUpdatedAt = "";
+  p.schemaVersion = Math.max(Number(p.schemaVersion) || 0, 2);
   return p;
 }
 
@@ -1916,7 +1924,7 @@ function renderHabits() {
       h.logUpdatedAt = h.logUpdatedAt || {};
       h.logs[selectedDate] = todayChk.checked;
       h.logUpdatedAt[selectedDate] = ts;
-      h.updatedAt = ts;
+      // h.updatedAt은 이름·삭제 변경에만 씀 (기록 체크로 올리면 다른 기기의 이름 변경·삭제를 되돌림)
       saveState(); renderAll();
     });
     const lbl = document.createElement("span");
@@ -1942,7 +1950,6 @@ function renderHabits() {
         h.logUpdatedAt = h.logUpdatedAt || {};
         h.logs[wk] = !h.logs[wk];
         h.logUpdatedAt[wk] = ts;
-        h.updatedAt = ts;
         saveState(); renderAll();
       });
       cell.appendChild(btn);
@@ -2878,9 +2885,9 @@ $("sampleResetBtn").addEventListener("click", () => {
   state = createSampleData(toDateKey()); saveState(); renderAll();
   showToast(state.lang === "ko" ? "샘플 데이터로 초기화했습니다." : "Loaded sample schedule.");
 });
-$("workStart").addEventListener("change", () => { state.work.start = $("workStart").value; saveState(); });
-$("workEnd").addEventListener("change", () => { state.work.end = $("workEnd").value; saveState(); });
-$("workOn").addEventListener("change", () => { state.work.on = $("workOn").checked; saveState(); });
+$("workStart").addEventListener("change", () => { state.work.start = $("workStart").value; state.workUpdatedAt = nowIso(); saveState(); });
+$("workEnd").addEventListener("change", () => { state.work.end = $("workEnd").value; state.workUpdatedAt = nowIso(); saveState(); });
+$("workOn").addEventListener("change", () => { state.work.on = $("workOn").checked; state.workUpdatedAt = nowIso(); saveState(); });
 
 let deferredPrompt = null;
 const isIos = /iphone|ipad|ipod/i.test(navigator.userAgent);
@@ -3067,191 +3074,21 @@ function updateAuthUI() {
   renderSettingsSyncBox();
 }
 
-function isExpiredTombstone(obj, nowMs = Date.now()) {
-  if (!obj || !obj.deletedAt) return false;
-  const deletedMs = Date.parse(obj.deletedAt);
-  return !isNaN(deletedMs) && (nowMs - deletedMs > TOMBSTONE_TTL_MS);
-}
-
 function pruneOldTombstones(st, nowMs = Date.now()) {
-  if (!st || typeof st !== "object") return st;
-  if (Array.isArray(st.routines)) {
-    st.routines = st.routines.filter(r => !isExpiredTombstone(r, nowMs));
-  }
-  if (Array.isArray(st.habits)) {
-    st.habits = st.habits.filter(h => !isExpiredTombstone(h, nowMs));
-  }
-  if (st.recordsByDate && typeof st.recordsByDate === "object") {
-    Object.keys(st.recordsByDate).forEach(dateKey => {
-      if (Array.isArray(st.recordsByDate[dateKey])) {
-        st.recordsByDate[dateKey] = st.recordsByDate[dateKey].filter(it => !isExpiredTombstone(it, nowMs));
-      }
-    });
-  }
-  return st;
+  return MegoCore.pruneState(st, nowMs, TOMBSTONE_TTL_MS / (24 * 60 * 60 * 1000));
 }
 
 function clonePlain(obj) {
   return JSON.parse(JSON.stringify(obj));
 }
 
-function itemTimestamp(obj) {
-  return String((obj && (obj.updatedAt || obj.deletedAt)) || "");
-}
-
-function pickNewerEntity(localObj, cloudObj, legacyFallback) {
-  const lTs = itemTimestamp(localObj);
-  const cTs = itemTimestamp(cloudObj);
-  if (lTs && cTs) return lTs >= cTs ? clonePlain(localObj) : clonePlain(cloudObj);
-  if (lTs) return clonePlain(localObj);
-  if (cTs) return clonePlain(cloudObj);
-  return legacyFallback ? legacyFallback(localObj, cloudObj) : clonePlain(localObj);
-}
-
 function mergeStates(localSt, cloudSt) {
   if (!cloudSt || !cloudSt.recordsByDate) return pruneOldTombstones(normalizeStateShape(clonePlain(localSt)));
   if (!localSt || !localSt.recordsByDate) return pruneOldTombstones(normalizeStateShape(clonePlain(cloudSt)));
-
   const lSt = normalizeStateShape(clonePlain(localSt));
   const cSt = normalizeStateShape(clonePlain(cloudSt));
-
-  const merged = {
-    ...cSt,
-    dark: Boolean(lSt.dark),
-    lang: lSt.lang || cSt.lang || "ko",
-    work: lSt.work || cSt.work || { on: true, start: "08:00", end: "17:00" },
-    offDays: {},
-    offDaysUpdatedAt: {},
-    routines: [],
-    habits: [],
-    recordsByDate: {},
-    diariesByDate: {}
-  };
-
-  // Merge offDays per date using LWW offDaysUpdatedAt
-  const allOffDates = new Set([
-    ...Object.keys(cSt.offDays || {}),
-    ...Object.keys(lSt.offDays || {}),
-    ...Object.keys(cSt.offDaysUpdatedAt || {}),
-    ...Object.keys(lSt.offDaysUpdatedAt || {})
-  ]);
-  allOffDates.forEach(d => {
-    const lTs = String(lSt.offDaysUpdatedAt?.[d] || "");
-    const cTs = String(cSt.offDaysUpdatedAt?.[d] || "");
-    if (lTs || cTs) {
-      if (lTs >= cTs) {
-        merged.offDays[d] = Boolean(lSt.offDays?.[d]);
-        merged.offDaysUpdatedAt[d] = lTs;
-      } else {
-        merged.offDays[d] = Boolean(cSt.offDays?.[d]);
-        merged.offDaysUpdatedAt[d] = cTs;
-      }
-    } else if (lSt.offDays?.[d] || cSt.offDays?.[d]) {
-      merged.offDays[d] = true;
-    }
-  });
-
-  // Merge routines by id (LWW updatedAt + deletedAt tombstones)
-  const routineMap = new Map();
-  (cSt.routines || []).forEach(r => routineMap.set(r.id, clonePlain(r)));
-  (lSt.routines || []).forEach(r => {
-    if (routineMap.has(r.id)) {
-      routineMap.set(r.id, pickNewerEntity(r, routineMap.get(r.id)));
-    } else {
-      routineMap.set(r.id, clonePlain(r));
-    }
-  });
-  merged.routines = [...routineMap.values()];
-
-  // Merge habits by id (LWW metadata/deletedAt + per-date LWW logUpdatedAt)
-  const habitMap = new Map();
-  (cSt.habits || []).forEach(h => habitMap.set(h.id, clonePlain(h)));
-  (lSt.habits || []).forEach(lh => {
-    if (habitMap.has(lh.id)) {
-      const ch = habitMap.get(lh.id);
-      const winner = pickNewerEntity(lh, ch);
-      const nextLogs = {};
-      const nextLogUpdatedAt = {};
-      const logDates = new Set([
-        ...Object.keys(ch.logs || {}),
-        ...Object.keys(lh.logs || {}),
-        ...Object.keys(ch.logUpdatedAt || {}),
-        ...Object.keys(lh.logUpdatedAt || {})
-      ]);
-      logDates.forEach(d => {
-        const lTs = String(lh.logUpdatedAt?.[d] || "");
-        const cTs = String(ch.logUpdatedAt?.[d] || "");
-        if (lTs || cTs) {
-          if (lTs >= cTs) {
-            nextLogs[d] = Boolean(lh.logs?.[d]);
-            nextLogUpdatedAt[d] = lTs;
-          } else {
-            nextLogs[d] = Boolean(ch.logs?.[d]);
-            nextLogUpdatedAt[d] = cTs;
-          }
-        } else {
-          if (lh.logs?.[d] || ch.logs?.[d]) nextLogs[d] = true;
-          else if (d in (lh.logs || {}) || d in (ch.logs || {})) nextLogs[d] = false;
-        }
-      });
-      winner.logs = nextLogs;
-      winner.logUpdatedAt = nextLogUpdatedAt;
-      habitMap.set(lh.id, winner);
-    } else {
-      habitMap.set(lh.id, clonePlain(lh));
-    }
-  });
-  merged.habits = [...habitMap.values()];
-
-  // Merge recordsByDate by date + item id (LWW updatedAt + deletedAt tombstones)
-  const allDates = new Set([
-    ...Object.keys(cSt.recordsByDate || {}),
-    ...Object.keys(lSt.recordsByDate || {})
-  ]);
-  allDates.forEach(dateKey => {
-    const itemMap = new Map();
-    (cSt.recordsByDate?.[dateKey] || []).forEach(it => itemMap.set(it.id, clonePlain(it)));
-    (lSt.recordsByDate?.[dateKey] || []).forEach(it => {
-      if (itemMap.has(it.id)) {
-        const prev = itemMap.get(it.id);
-        itemMap.set(
-          it.id,
-          pickNewerEntity(it, prev, (l, c) => ({ ...c, ...l, done: Boolean(c.done || l.done) }))
-        );
-      } else {
-        itemMap.set(it.id, clonePlain(it));
-      }
-    });
-    merged.recordsByDate[dateKey] = [...itemMap.values()];
-  });
-
-  // Merge diariesByDate by date + entry id
-  const allDiaryDates = new Set([
-    ...Object.keys(cSt.diariesByDate || {}),
-    ...Object.keys(lSt.diariesByDate || {})
-  ]);
-  allDiaryDates.forEach(dateKey => {
-    const cRec = cSt.diariesByDate?.[dateKey];
-    const lRec = lSt.diariesByDate?.[dateKey];
-    if (!cRec) { merged.diariesByDate[dateKey] = lRec; return; }
-    if (!lRec) { merged.diariesByDate[dateKey] = cRec; return; }
-    const entryMap = new Map();
-    const cEntries = Array.isArray(cRec.entries) ? cRec.entries : [];
-    const lEntries = Array.isArray(lRec.entries) ? lRec.entries : [];
-    [...cEntries, ...lEntries].forEach(en => {
-      if (en && en.id) entryMap.set(en.id, en);
-    });
-    const entries = [...entryMap.values()].sort((a, b) => String(a.createdAt || "").localeCompare(String(b.createdAt || "")));
-    const useLocalSummary = String(lRec.updatedAt || "") >= String(cRec.updatedAt || "");
-    merged.diariesByDate[dateKey] = {
-      summary: (useLocalSummary ? lRec.summary : cRec.summary) || lRec.summary || cRec.summary || "",
-      rawText: entries.map(e => e.rawText).join("\n\n") || lRec.rawText || cRec.rawText || "",
-      entries,
-      updatedAt: useLocalSummary ? (lRec.updatedAt || cRec.updatedAt || "") : (cRec.updatedAt || lRec.updatedAt || "")
-    };
-  });
-
-  return pruneOldTombstones(merged);
+  // 병합 규칙은 mego-core.js의 mergeAppStates 한 곳에 둔다 (tests/core.test.js로 확인)
+  return pruneOldTombstones(normalizeStateShape(MegoCore.mergeAppStates(lSt, cSt)));
 }
 
 function applyCloudState(payload, updatedAtIso, uid) {
