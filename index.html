@@ -856,7 +856,67 @@ body.dark .btn-danger-ghost { color: #F87171; border-color: rgba(248, 113, 113, 
   .kpi-card { padding: 14px 15px; min-height: 108px; }
   .kpi-value { font-size: 1.36rem; }
 }
+
+/* === 빈 시간 추천 (구현 계획 1~4단계) === */
+.ft-input { padding: 7px 10px; border-radius: 10px; border: 1px solid var(--border); background: var(--surface-solid); color: var(--text); font: inherit; font-size: 0.84rem; }
+.ft-input[type="number"] { width: 72px; }
+.ft-muted { color: var(--text-muted); font-size: 0.75rem; }
+.ft-chiprow { display: flex; flex-wrap: wrap; gap: 6px; }
+.ft-chip { padding: 5px 11px; border-radius: 999px; font-size: 0.78rem; background: var(--surface-sub); border: 1px solid var(--border); color: var(--text-sec); }
+.ft-chip.active { background: var(--accent-soft); border-color: var(--accent); color: var(--accent); }
+.ft-tag { display: inline-flex; align-items: center; gap: 3px; padding: 2px 8px; border-radius: 999px; font-size: 0.7rem; font-weight: 600; background: var(--surface-sub); color: var(--text-sec); }
+.ft-tag.warn { background: rgba(244, 63, 94, 0.12); color: #E11D48; }
+.ft-todo-form { display: flex; gap: 6px; }
+.ft-todo-form input { flex: 1; min-width: 0; }
+.ft-todo-list { display: flex; flex-direction: column; gap: 6px; margin-top: 8px; }
+.ft-todo-row { display: flex; align-items: flex-start; gap: 9px; padding: 9px 10px; border-radius: 12px; border: 1px solid var(--border); background: var(--surface-solid); }
+.ft-todo-row .check-circle { flex: none; margin-top: 1px; }
+.ft-todo-main { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 4px; }
+.ft-todo-title { font-size: 0.88rem; font-weight: 600; overflow-wrap: anywhere; }
+.ft-todo-title.done { text-decoration: line-through; color: var(--text-muted); }
+.ft-todo-more { border: 0; background: transparent; padding: 0 4px; color: var(--text-muted); font-size: 1rem; }
+.ft-todo-edit { display: flex; flex-direction: column; gap: 7px; padding: 8px 0 2px; }
+.ft-todo-edit .ft-line { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+.ft-done-toggle { margin-top: 8px; border: 0; background: transparent; padding: 2px 0; color: var(--text-muted); font-size: 0.78rem; }
+.ft-gap-row {
+  display: flex; align-items: center; gap: 8px; width: 100%; text-align: left; white-space: normal;
+  padding: 8px 12px; border-radius: 12px; border: 1.5px dashed rgba(79, 70, 229, 0.35);
+  background: transparent; color: var(--text-sec); font-size: 0.8rem; font-weight: 500;
+}
+.ft-gap-row strong { color: var(--accent); font-weight: 700; }
+.ft-gap-row:hover:not(:disabled) { background: var(--accent-soft); }
+.ft-now-row { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; margin-top: 6px; }
+.ft-now-row button { font-size: 0.76rem; padding: 4px 10px; border-radius: 999px; }
+.ft-next-actions { display: flex; gap: 5px; flex-wrap: wrap; margin-top: 7px; }
+.ft-next-actions[hidden] { display: none; }
+.ft-next-actions button { font-size: 0.7rem; padding: 3px 9px; border-radius: 999px; }
+.ft-sug { display: flex; flex-direction: column; gap: 10px; }
+.ft-sug-title { font-size: 1.05rem; font-weight: 800; letter-spacing: -0.02em; }
+.ft-sug-reason { font-size: 0.82rem; color: var(--accent); font-weight: 600; }
+.ft-sug-actions { display: flex; gap: 6px; flex-wrap: wrap; }
+.ft-strip { display: flex; height: 22px; border-radius: 8px; overflow: hidden; border: 1px solid var(--border); }
+.ft-strip > span { display: block; height: 100%; }
+.ft-zone-list { display: flex; flex-direction: column; gap: 3px; font-size: 0.8rem; font-family: var(--font-mono); }
+.ft-a-free { background: rgba(16, 185, 129, 0.45); }
+.ft-a-light { background: rgba(245, 158, 11, 0.45); }
+.ft-a-phone { background: rgba(14, 165, 233, 0.45); }
+.ft-a-work { background: rgba(100, 116, 139, 0.35); }
+.ft-a-none { background: rgba(244, 63, 94, 0.30); }
+.ft-setup-q { font-size: 1rem; font-weight: 700; }
+.ft-setup-grid { display: grid; grid-template-columns: auto 1fr; gap: 8px 10px; align-items: center; font-size: 0.84rem; }
+.ft-setup-nav { display: flex; justify-content: space-between; gap: 8px; }
+.ft-setup-step { font-family: var(--font-mono); font-size: 0.72rem; color: var(--text-muted); }
+.ft-habit-row { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; font-size: 0.84rem; padding: 6px 0; border-bottom: 1px solid var(--border); }
+.ft-habit-row > span:first-child { min-width: 120px; font-weight: 600; }
+.ft-undo {
+  position: fixed; left: 50%; bottom: 20px; transform: translate(-50%, 10px); opacity: 0; pointer-events: none;
+  display: flex; align-items: center; gap: 12px; padding: 9px 10px 9px 18px; border-radius: 999px; z-index: 121;
+  background: linear-gradient(135deg, #17143A, #312E81); color: #FFFFFF; font-size: 0.84rem; font-weight: 600; transition: 0.2s;
+}
+.ft-undo.show { opacity: 1; transform: translate(-50%, 0); pointer-events: auto; }
+.ft-undo button { background: rgba(255,255,255,0.16); color: #FFFFFF; border-color: transparent; border-radius: 999px; padding: 4px 12px; font-size: 0.78rem; }
 </style>
+<script src="./mego-freetime.js"></script>
 </head>
 <body>
 <div class="app">
@@ -1007,6 +1067,7 @@ body.dark .btn-danger-ghost { color: #F87171; border-color: rgba(248, 113, 113, 
         </div>
         <div class="kpi-next-title" id="metricNextTitle">남은 일정 없음</div>
         <div class="kpi-sub" id="metricNextSub">여유로운 하루를 보내세요</div>
+        <div class="ft-next-actions" id="ftNextActions" hidden></div>
       </div>
     </section>
 
@@ -1039,6 +1100,14 @@ body.dark .btn-danger-ghost { color: #F87171; border-color: rgba(248, 113, 113, 
                 <button type="button" id="quickAddBtn" class="btn-dark" style="padding:4px 10px;font-size:0.75rem" data-i18n="quickAdd">바로 추가</button>
                 <button type="button" id="quickCancelBtn" style="padding:4px 8px">✕</button>
               </div>
+            </div>
+            <div class="ft-now-row" id="ftNowRow">
+              <button type="button" id="ftNowBtn">⏳ 지금 빈 시간</button>
+              <span id="ftNowChoices" class="ft-chiprow" hidden>
+                <button type="button" class="ft-chip" data-ft-now="15">15분</button>
+                <button type="button" class="ft-chip" data-ft-now="30">30분</button>
+                <button type="button" class="ft-chip" data-ft-now="60">1시간</button>
+              </span>
             </div>
 
             <button type="button" id="toggleDetailedFormBtn" class="detail-toggle-btn">
@@ -1089,6 +1158,21 @@ body.dark .btn-danger-ghost { color: #F87171; border-color: rgba(248, 113, 113, 
             <input type="text" id="habitInput" placeholder="새 데일리 습관 입력 (예: 아침 회고)">
             <button type="submit" data-i18n="addHabitBtn">+ 추가</button>
           </form>
+        </section>
+
+        <section class="card" id="todoCard">
+          <div class="card-head">
+            <span class="card-title" id="todoCardTitle">할 일 (시간 미정)</span>
+            <span class="pill-count" id="todoCountBadge">0</span>
+          </div>
+          <form id="todoForm" class="ft-todo-form">
+            <input type="text" id="todoInput" class="ft-input" autocomplete="off">
+            <button type="submit" id="todoAddBtn">+ 추가</button>
+          </form>
+          <div class="ft-muted" id="todoHint" style="margin-top:6px"></div>
+          <div class="ft-todo-list" id="todoList"></div>
+          <button type="button" class="ft-done-toggle" id="todoDoneToggle" hidden></button>
+          <div class="ft-todo-list" id="todoDoneList" hidden></div>
         </section>
 
         <section class="card">
@@ -1169,6 +1253,21 @@ body.dark .btn-danger-ghost { color: #F87171; border-color: rgba(248, 113, 113, 
       <label style="display:inline-flex;align-items:center;gap:4px;font-size:0.84rem">
         <input type="checkbox" id="workOn"> <span data-i18n="workHoursCheck">평일 업무 블록 표시</span>
       </label>
+    </div>
+    <div id="dayProfileBox" style="margin-top:16px;padding-top:16px;border-top:1px solid var(--border);display:flex;flex-direction:column;gap:10px">
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap">
+        <span class="muted" style="font-weight:700" id="dayProfileTitle">🗓 내 하루</span>
+        <button type="button" id="dayProfileEditBtn">다시 설정</button>
+      </div>
+      <div id="dayProfileSummary"></div>
+      <div style="display:flex;gap:12px;align-items:center;flex-wrap:wrap;font-size:0.84rem">
+        <label><span id="ftMinGapLbl">최소 빈 시간</span> <input type="number" id="ftMinGapInput" class="ft-input" min="5" max="120" step="5"> <span id="ftMinUnit1">분</span></label>
+        <label><span id="ftBufferLbl">일정 앞뒤 여유</span> <input type="number" id="ftBufferInput" class="ft-input" min="0" max="30" step="5"> <span id="ftMinUnit2">분</span></label>
+      </div>
+      <div>
+        <div class="muted" style="font-weight:700;margin-bottom:4px" id="ftHabitInfoTitle">추천에 쓰는 습관 정보</div>
+        <div id="ftHabitInfoList"></div>
+      </div>
     </div>
     <div id="settingsRoutinesBox" style="margin-top:16px;padding-top:16px;border-top:1px solid var(--border)" hidden>
       <div class="muted" style="font-weight:700" data-i18n="routinesTitle">🔁 등록된 반복 일정</div>
@@ -1290,6 +1389,34 @@ body.dark .btn-danger-ghost { color: #F87171; border-color: rgba(248, 113, 113, 
 </div>
 
 <div id="toast" class="toast"></div>
+<div id="ftUndoBar" class="ft-undo" role="status"><span id="ftUndoText"></span><button type="button" id="ftUndoBtn">되돌리기</button></div>
+
+<div id="daySetupModal" class="modal-backdrop">
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="daySetupTitle">
+    <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px">
+      <div>
+        <div class="card-title" id="daySetupTitle">내 하루 알려 주기</div>
+        <div class="ft-setup-step" id="daySetupStep"></div>
+      </div>
+      <button type="button" id="daySetupCloseBtn" aria-label="닫기">✕</button>
+    </div>
+    <div id="daySetupBody" style="display:flex;flex-direction:column;gap:12px"></div>
+    <div class="ft-setup-nav" id="daySetupNav"></div>
+  </div>
+</div>
+
+<div id="ftSheet" class="modal-backdrop">
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="ftSheetTitle">
+    <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px">
+      <div>
+        <div class="card-title" id="ftSheetTitle"></div>
+        <div class="ft-muted" id="ftSheetSub"></div>
+      </div>
+      <button type="button" id="ftSheetCloseBtn" aria-label="닫기">✕</button>
+    </div>
+    <div id="ftSheetBody"></div>
+  </div>
+</div>
 
 <script src="./mego-core.js"></script>
 <script>
@@ -1828,6 +1955,24 @@ function renderClock() {
     svg.appendChild(txt);
   }
 
+  // 빈 시간 연한 호 (오늘만). 누르면 추천 시트
+  const ftSlots = selectedDate >= toDateKey() ? ftSlotsFor(selectedDate) : [];
+  if (isToday) {
+    ftSlots.forEach(slot => {
+      const fp = svgEl("path", {
+        d: arcPath(107, 161, slot.start, slot.end),
+        fill: "var(--accent)", opacity: 0.1,
+        stroke: "var(--accent)", "stroke-width": 1, "stroke-dasharray": "3 3",
+        class: "clock-arc ft-free-arc"
+      });
+      const ftTip = svgEl("title", {});
+      ftTip.textContent = `${fmtMin(slot.start)}-${fmtMin(slot.end)} ${state.lang === "ko" ? "빈 시간" : "Free"}`;
+      fp.appendChild(ftTip);
+      fp.addEventListener("click", () => ftOpenSheet(slot));
+      svg.appendChild(fp);
+    });
+  }
+
   // Scheduled time-block arcs
   items.forEach(item => {
     const s = timeToMinutes(item.start);
@@ -1906,8 +2051,9 @@ function renderClock() {
       : (state.lang === "ko" ? "✦ 오늘을 설계해 보세요" : "✦ Design your day");
   svg.append(ampmT, bigT, subT);
 
-  const usedMin = items.reduce((acc, i) => acc + Math.max(0, timeToMinutes(i.end) - timeToMinutes(i.start)), 0);
-  const freeH = Math.max(0, (1440 - usedMin) / 60).toFixed(1);
+  // '여유 Xh': 깨어 있는 시간에서 업무·불가 시간대·일정(앞뒤 여유 포함)을 뺀 빈 틈 합계. 오늘은 지금 이후만.
+  const ftFreeSlots = selectedDate >= toDateKey() ? ftSlots : ftSlotsFor(selectedDate);
+  const freeH = (FT.freeMinutesTotal(ftFreeSlots) / 60).toFixed(1);
   if ($("freeTimeLabel")) {
     $("freeTimeLabel").textContent = state.lang === "ko" ? `여유 ${freeH}h` : `${freeH}h free`;
   }
@@ -2064,6 +2210,28 @@ function renderTasks() {
     wBar.appendChild(b);
   }
 
+  // 오늘을 볼 때 블록 사이에 빈 시간 줄 (누르면 추천 시트)
+  const ftGaps = (!ro && selectedDate === toDateKey()) ? ftSlotsFor(selectedDate) : [];
+  const ftGapRow = slot => {
+    const b = document.createElement("button");
+    b.type = "button";
+    b.className = "ft-gap-row";
+    const top = ftSuggestions(slot)[0];
+    const head = `${fmtMin(slot.start)}–${fmtMin(slot.end)} · ${isKo ? "빈 시간" : "Free"} ${ftDur(slot.min)}`;
+    const zone = slot.allows !== "free" ? ` (${slot.label || ftAllowsLabel(slot.allows)})` : "";
+    b.innerHTML = `<span>⏳</span><span>${escapeHtml(head + zone)}${top ? ` · ${isKo ? "추천" : "Try"}: <strong>${escapeHtml(ftCandLabel(top.cand))}</strong>` : ""}</span>`;
+    b.addEventListener("click", () => ftOpenSheet(slot));
+    return b;
+  };
+  let ftGapIdx = 0;
+  const ftFlushGaps = untilMin => {
+    while (ftGapIdx < ftGaps.length && ftGaps[ftGapIdx].start < untilMin) list.appendChild(ftGapRow(ftGaps[ftGapIdx++]));
+  };
+
+  if (!items.length && ftGaps.length) {
+    ftFlushGaps(1441);
+    return;
+  }
   if (!items.length) {
     list.innerHTML = `
       <div class="empty-state">
@@ -2075,6 +2243,7 @@ function renderTasks() {
   }
 
   items.forEach(item => {
+    ftFlushGaps(timeToMinutes(item.start));
     const card = document.createElement("div");
     card.className = `tb-card ${item.tone || "amber"}${item.done ? " is-done" : ""}`;
 
@@ -2219,6 +2388,7 @@ function renderTasks() {
 
     list.appendChild(card);
   });
+  ftFlushGaps(1441);
 }
 
 function renderMetrics() {
@@ -2351,7 +2521,9 @@ function renderMetrics() {
     .sort((a, b) => timeToMinutes(a.start) - timeToMinutes(b.start))[0];
 
   if ($("metricNextLabel") && $("metricNextTitle") && $("metricNextSub")) {
-    if (activeNow) {
+    if (ftRenderNextCard(isToday, activeNow)) {
+      // 지금이 빈 시간: 추천 카드로 바뀜
+    } else if (activeNow) {
       const rem = Math.max(1, timeToMinutes(activeNow.end) - curMin);
       $("metricNextLabel").textContent = isKo ? "● 지금 진행 중" : "● In Progress";
       $("metricNextTitle").textContent = activeNow.title;
@@ -2689,6 +2861,757 @@ function renderRoutinesSettings() {
   });
 }
 
+// === 빈 시간 추천 (구현 계획 1~4단계) ===
+// 계산은 mego-freetime.js (window.MegoFreetime), 여기는 화면과 상태 변경만.
+// 데이터 키(todos, dayProfile, suggestPrefs, suggestLog, workUpdatedAt)의 기본값·병합은 0단계에서 처리.
+const FT = window.MegoFreetime;
+const FT_DAY_SETUP_DISMISS_KEY = "mego_day_setup_seen_v1"; // 이 기기에서 세팅 창을 띄웠는지 (동기화 안 함)
+const FT_NEEDS = ["phone", "light", "home", "work", "any"];
+let ftPassed = {};          // 틈별로 '다른 것'을 누른 후보 key (이번 화면에서만)
+let ftSheetSlot = null;
+let ftUndoTimer = null;
+let ftLastAccept = null;
+let ftOpenTodoEditId = null;
+let ftShowDoneTodos = false;
+let ftSetupShownThisLoad = false;
+
+function ftT(ko, en) { return state.lang === "ko" ? ko : en; }
+function ftTodos() { if (!Array.isArray(state.todos)) state.todos = []; return state.todos; }
+function ftLog() { if (!Array.isArray(state.suggestLog)) state.suggestLog = []; return state.suggestLog; }
+function ftPrefs() { return Object.assign({}, FT.DEFAULT_PREFS, state.suggestPrefs || {}); }
+function ftProfile() { return state.dayProfile || FT.defaultDayProfile(state.work); }
+function ftNowMin() { const n = new Date(); return n.getHours() * 60 + n.getMinutes(); }
+function ftRandId(prefix) { return prefix + Date.now().toString(36) + Math.random().toString(36).slice(2, 6); }
+function ftDur(min) {
+  if (state.lang !== "ko") return min >= 60 ? `${Math.floor(min / 60)}h${min % 60 ? ` ${min % 60}m` : ""}` : `${min}m`;
+  return min >= 60 ? `${Math.floor(min / 60)}시간${min % 60 ? ` ${min % 60}분` : ""}` : `${min}분`;
+}
+/** "독서 30분"처럼 이름에 시간이 있으면 그대로, 아니면 "보고서 정리 30분" */
+function ftCandLabel(c) {
+  return /\d+\s*(분|시간)/.test(c.title || "") ? c.title : `${c.title} ${ftDur(c.min)}`;
+}
+function ftAllowsLabel(a) {
+  return {
+    free: ftT("자유", "Free"), light: ftT("가벼운 것", "Light"), phone: ftT("폰으로 가능", "Phone only"),
+    work: ftT("업무", "Work"), none: ftT("불가", "Busy")
+  }[a] || a;
+}
+function ftNeedsLabel(n) {
+  return {
+    phone: ftT("📱 폰", "📱 Phone"), light: ftT("📖 가벼운 것", "📖 Light"), home: ftT("🏠 집에서", "🏠 At home"),
+    work: ftT("💼 업무", "💼 Work"), any: ftT("✨ 무엇이든", "✨ Anything")
+  }[n || "any"];
+}
+function ftReasonText(r) {
+  if (!r) return "";
+  switch (r.code) {
+    case "overdue": return ftT("마감 지났어요", "Overdue");
+    case "dueToday": return ftT("오늘까지", "Due today");
+    case "dueTomorrow": return ftT("내일까지", "Due tomorrow");
+    case "dueThisWeek": return ftT(`${DN[r.dow]}요일까지`, `Due ${["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"][r.dow]}`);
+    case "important": return ftT("중요", "Important");
+    case "carry": return r.days > 1 ? ftT(`${r.days}일 전 못 한 일`, `Left over ${r.days} days ago`) : ftT("어제 못 한 일", "Left over yesterday");
+    case "habitToday": return ftT("오늘 아직", "Not done today");
+    case "usualTime": return ftT("보통 이 시간에 하셨어요", "You usually do this now");
+    case "fit": return ftT(`${r.slotMin}분 중 ${r.min}분`, `${r.min} of ${r.slotMin} min`);
+    default: return "";
+  }
+}
+
+// ---------- 1단계: 빈 시간 ----------
+function ftSlotsFor(dateKey) {
+  const todayKey = toDateKey();
+  const zones = FT.zonesForDate(state.dayProfile, state.work, dateKey, isWorkDay(dateKey));
+  const nowMin = dateKey === todayKey ? ftNowMin() : null; // 지난 날·다음 날은 하루 전체
+  return FT.findFreeSlots(getActiveItemsForDate(dateKey), zones, ftPrefs(), nowMin);
+}
+// 지금 시각에 걸친 틈은 시작이 1분마다 바뀌므로 끝 시각과 allows 로 구분
+function ftSlotKey(slot) { return `${toDateKey()}|${slot.end}|${slot.allows}`; }
+function ftKeyDow(k) { const [y, m, d] = k.split("-").map(Number); return new Date(y, m - 1, d).getDay(); }
+
+// ---------- 3·4단계: 추천 ----------
+function ftSuggestions(slot) {
+  const todayKey = toDateKey();
+  const passed = ftPassed[ftSlotKey(slot)] || [];
+  return FT.suggestForSlot(slot, FT.collectCandidates(state, todayKey), {
+    todayKey,
+    otherCounts: FT.otherCounts(ftLog(), todayKey),
+    excludeKeys: passed
+  });
+}
+function ftPushLog(cand, action, slot) {
+  const ts = nowIso();
+  ftLog().push({
+    id: ftRandId("sl_"), at: ts, date: toDateKey(), kind: cand.kind, refId: cand.refId,
+    action, slotStart: fmtMin(slot.start)
+  });
+}
+function ftAccept(slot, cand) {
+  if (!cand) return;
+  const ts = nowIso();
+  const todayKey = toDateKey();
+  const rounded = Math.ceil(slot.start / 5) * 5; // 14:07 -> 14:10, 넘치면 틈 시작 그대로
+  const start = rounded + cand.min <= slot.end ? rounded : slot.start;
+  const end = Math.min(slot.end, start + cand.min);
+  const block = {
+    id: "t_" + Date.now() + "_" + Math.random().toString(36).slice(2, 6),
+    scope: "personal",
+    category: cand.kind === "habit" ? "Habit" : "MeGo",
+    tone: cand.kind === "habit" ? "sage" : (cand.tone || "amber"),
+    title: cand.title,
+    start: fmtMin(start), end: fmtMin(end),
+    done: false, notified: false, subItems: [],
+    fromSuggestion: { kind: cand.kind, refId: cand.refId },
+    updatedAt: ts
+  };
+  getItemsForDate(todayKey).push(block);
+  let original = null;
+  if (cand.kind === "block") {
+    const src = (state.recordsByDate[cand.sourceDate] || []).find(i => i.id === cand.refId);
+    if (src) { src.rolledOver = true; src.updatedAt = ts; original = src; }
+  }
+  ftPushLog(cand, "accept", slot);
+  delete ftPassed[ftSlotKey(slot)];
+  saveState(); renderAll();
+  ftLastAccept = { blockId: block.id, original };
+  ftShowUndo(ftT(`'${cand.title}'을(를) ${block.start}에 넣었어요`, `Added '${cand.title}' at ${block.start}`));
+}
+function ftUndoAccept() {
+  if (!ftLastAccept) return;
+  const ts = nowIso();
+  const blk = getItemsForDate(toDateKey()).find(i => i.id === ftLastAccept.blockId);
+  if (blk) { blk.deletedAt = ts; blk.updatedAt = ts; }
+  if (ftLastAccept.original) { ftLastAccept.original.rolledOver = false; ftLastAccept.original.updatedAt = ts; }
+  ftLastAccept = null;
+  $("ftUndoBar").classList.remove("show");
+  saveState(); renderAll();
+}
+function ftShowUndo(msg) {
+  $("ftUndoText").textContent = msg;
+  $("ftUndoBtn").textContent = ftT("되돌리기", "Undo");
+  $("ftUndoBar").classList.add("show");
+  clearTimeout(ftUndoTimer);
+  ftUndoTimer = setTimeout(() => { $("ftUndoBar").classList.remove("show"); ftLastAccept = null; }, 5000);
+}
+function ftOther(slot, cand) {
+  const k = ftSlotKey(slot);
+  ftPassed[k] = [...(ftPassed[k] || []), cand.key];
+  ftPushLog(cand, "other", slot);
+  saveState(); renderAll();
+}
+function ftNotToday(slot, cand) {
+  const todayKey = toDateKey();
+  if (cand.kind === "todo") {
+    const t = ftTodos().find(x => x.id === cand.refId);
+    if (t) { t.skipToday = todayKey; t.updatedAt = nowIso(); }
+  }
+  ftPushLog(cand, "notToday", slot);
+  saveState(); renderAll();
+}
+
+/** 추천 하나와 버튼 셋을 container 에 그림. 시트와 '다음 일정' 카드가 같이 씀. */
+function ftRenderSuggestion(container, slot, opts = {}) {
+  container.innerHTML = "";
+  const list = ftSuggestions(slot);
+  const passedCount = (ftPassed[ftSlotKey(slot)] || []).length;
+  const top = passedCount >= 3 ? null : list[0];
+  if (!top) {
+    const p = document.createElement("div");
+    p.className = opts.compact ? "" : "ft-sug-title";
+    p.textContent = passedCount ? ftT("이 시간은 그냥 쉬어도 좋아요", "Just rest this time") : ftT("이 시간에 맞는 추천이 없어요", "Nothing fits this time");
+    container.appendChild(p);
+    if (!opts.compact && !passedCount) {
+      const hint = document.createElement("div");
+      hint.className = "ft-muted";
+      hint.textContent = ftT("할 일 카드에 적거나, 설정 '내 하루'에서 습관의 '필요한 것'을 고르면 추천이 늘어요.", "Add to-dos, or set what habits need in Settings > My day.");
+      container.appendChild(hint);
+    }
+    return null;
+  }
+  const c = top.cand;
+  const wrap = document.createElement("div");
+  wrap.className = "ft-sug";
+  if (!opts.compact) {
+    const title = document.createElement("div");
+    title.className = "ft-sug-title";
+    title.textContent = ftCandLabel(c);
+    const reason = document.createElement("div");
+    reason.className = "ft-sug-reason";
+    reason.textContent = ftReasonText(top.reason);
+    wrap.append(title, reason);
+  }
+  const acts = document.createElement("div");
+  acts.className = opts.compact ? "ft-next-actions" : "ft-sug-actions";
+  const mk = (label, cls, fn) => {
+    const b = document.createElement("button");
+    b.type = "button"; b.textContent = label; if (cls) b.className = cls;
+    b.addEventListener("click", ev => { ev.stopPropagation(); fn(); });
+    return b;
+  };
+  acts.append(
+    mk(ftT("넣기", "Add"), "btn-dark", () => { ftCloseSheet(); ftAccept(slot, c); }),
+    mk(ftT("다른 것", "Another"), "", () => { ftOther(slot, c); if (ftSheetSlot) ftRenderSheet(); }),
+    mk(ftT("오늘은 안 함", "Not today"), "", () => { ftNotToday(slot, c); if (ftSheetSlot) ftRenderSheet(); })
+  );
+  wrap.appendChild(acts);
+  container.appendChild(wrap);
+  return top;
+}
+
+function ftOpenSheet(slot) {
+  ftSheetSlot = slot;
+  ftRenderSheet();
+  $("ftSheet").classList.add("open");
+}
+function ftCloseSheet() {
+  ftSheetSlot = null;
+  $("ftSheet").classList.remove("open");
+}
+function ftRenderSheet() {
+  const slot = ftSheetSlot;
+  if (!slot) return;
+  $("ftSheetTitle").textContent = ftT(`빈 시간 ${fmtMin(slot.start)}–${fmtMin(slot.end)} (${ftDur(slot.min)})`, `Free ${fmtMin(slot.start)}–${fmtMin(slot.end)} (${ftDur(slot.min)})`);
+  $("ftSheetSub").textContent = [slot.label, ftAllowsLabel(slot.allows)].filter(Boolean).join(" · ");
+  ftRenderSuggestion($("ftSheetBody"), slot);
+}
+function ftZoneAt(min) {
+  const zones = FT.zonesForDate(state.dayProfile, state.work, toDateKey(), isWorkDay(toDateKey()));
+  return zones.find(z => z.start <= min && z.end > min) || null;
+}
+function ftOpenNow(len) {
+  const now = ftNowMin();
+  const z = ftZoneAt(now);
+  // 지금 비었다고 직접 알려 준 경우: 폰·가벼운 것 시간대면 그대로, 그 밖(업무·불가 포함)은 자유로 봄
+  const allows = z && (z.allows === "phone" || z.allows === "light") ? z.allows : "free";
+  const end = Math.min(1440, now + len);
+  ftOpenSheet({ start: now, end, min: end - now, allows, label: z && z.label && z.allows === allows ? z.label : "" });
+}
+
+// ---------- 4단계: '다음 일정' 카드 ----------
+/** 진행 중 블록이 없고 지금이 빈 틈 안이면 카드를 추천으로 바꿈. 바꿨으면 true. */
+function ftRenderNextCard(isToday, activeNow) {
+  const box = $("ftNextActions");
+  if (!box) return false;
+  box.hidden = true; box.innerHTML = "";
+  if (!isToday || activeNow) return false;
+  const now = ftNowMin();
+  const slot = ftSlotsFor(toDateKey()).find(s => s.start <= now + 1 && s.end > now);
+  if (!slot) return false;
+  const top = ftSuggestions(slot)[0];
+  $("metricNextLabel").textContent = ftT("빈 시간", "Free time");
+  $("metricNextTitle").textContent = `${fmtMin(slot.start)}–${fmtMin(slot.end)} (${ftDur(slot.min)})`;
+  const passed = (ftPassed[ftSlotKey(slot)] || []).length;
+  $("metricNextSub").textContent = top && passed < 3
+    ? ftT(`추천: ${ftCandLabel(top.cand)} · ${ftReasonText(top.reason)}`, `Try: ${ftCandLabel(top.cand)} · ${ftReasonText(top.reason)}`)
+    : (passed ? ftT("이 시간은 그냥 쉬어도 좋아요", "Just rest this time") : ftT("맞는 추천이 없어요", "Nothing fits right now"));
+  if (top && passed < 3) {
+    ftRenderSuggestion(box, slot, { compact: true });
+    box.hidden = false;
+  }
+  return true;
+}
+
+// ---------- 2단계: 할 일 카드 ----------
+function ftDueTag(due) {
+  if (!due) return null;
+  const today = toDateKey();
+  const dd = FT._util.dayDiff(today, due);
+  const [, m, d] = due.split("-").map(Number);
+  if (dd < 0) return { text: ftT("마감 지남", "Overdue"), warn: true };
+  if (dd === 0) return { text: ftT("오늘까지", "Today"), warn: true };
+  if (dd === 1) return { text: ftT("내일까지", "Tomorrow") };
+  if (dd <= 6) return { text: ftT(`${DN[ftKeyDow(due)]}요일까지`, `By ${m}/${d}`) };
+  return { text: ftT(`${m}/${d}까지`, `By ${m}/${d}`) };
+}
+function ftTodoSort(a, b) {
+  const ad = a.due || "9999-12-31", bd = b.due || "9999-12-31";
+  if (ad !== bd) return ad < bd ? -1 : 1;
+  if (Boolean(b.important) !== Boolean(a.important)) return b.important ? 1 : -1;
+  return String(a.createdAt || "").localeCompare(String(b.createdAt || ""));
+}
+function ftTouchTodo(t) { t.updatedAt = nowIso(); saveState(); renderAll(); }
+
+function ftTodoRow(t) {
+  const row = document.createElement("div");
+  row.className = "ft-todo-row";
+  const chk = document.createElement("button");
+  chk.type = "button";
+  chk.className = "check-circle" + (t.doneAt ? " done" : "");
+  chk.title = t.doneAt ? ftT("완료 취소", "Mark incomplete") : ftT("완료 표시", "Mark complete");
+  chk.addEventListener("click", () => { t.doneAt = t.doneAt ? null : nowIso(); ftTouchTodo(t); });
+
+  const main = document.createElement("div");
+  main.className = "ft-todo-main";
+  const title = document.createElement("div");
+  title.className = "ft-todo-title" + (t.doneAt ? " done" : "");
+  title.textContent = t.title;
+  const tags = document.createElement("div");
+  tags.className = "ft-chiprow";
+  const addTag = (text, warn) => {
+    const s = document.createElement("span");
+    s.className = "ft-tag" + (warn ? " warn" : "");
+    s.textContent = text;
+    tags.appendChild(s);
+  };
+  if (t.important) addTag(ftT("⭐ 중요", "⭐ Important"));
+  addTag(`⏱ ${ftDur(Number(t.estimateMin) > 0 ? Number(t.estimateMin) : 30)}${t.estimateMin ? "" : ftT(" (기본)", " (default)")}`);
+  const due = ftDueTag(t.due);
+  if (due) addTag(`📅 ${due.text}`, due.warn && !t.doneAt);
+  if (t.needs && t.needs !== "any") addTag(ftNeedsLabel(t.needs));
+  if (t.skipToday === toDateKey() && !t.doneAt) addTag(ftT("오늘은 안 함", "Not today"));
+  main.append(title, tags);
+
+  const more = document.createElement("button");
+  more.type = "button";
+  more.className = "ft-todo-more";
+  more.textContent = "⋯";
+  more.title = ftT("고치기", "Edit");
+  more.addEventListener("click", () => { ftOpenTodoEditId = ftOpenTodoEditId === t.id ? null : t.id; renderTodos(); });
+
+  if (ftOpenTodoEditId === t.id) main.appendChild(ftTodoEditor(t));
+  row.append(chk, main, more);
+  return row;
+}
+
+function ftTodoEditor(t) {
+  const ed = document.createElement("form");
+  ed.className = "ft-todo-edit";
+  const draft = { needs: t.needs || "any" };
+  const titleIn = Object.assign(document.createElement("input"), { type: "text", className: "ft-input", value: t.title });
+  const estIn = Object.assign(document.createElement("input"), { type: "number", className: "ft-input", min: 5, max: 600, step: 5, value: t.estimateMin || "" });
+  estIn.placeholder = "30";
+  const dueIn = Object.assign(document.createElement("input"), { type: "date", className: "ft-input", value: t.due || "" });
+  const impIn = Object.assign(document.createElement("input"), { type: "checkbox", checked: Boolean(t.important) });
+  const line1 = document.createElement("div"); line1.className = "ft-line";
+  line1.append(titleIn);
+  titleIn.style.flex = "1";
+  const line2 = document.createElement("div"); line2.className = "ft-line";
+  const l1 = document.createElement("span"); l1.textContent = ftT("예상", "Est.");
+  const l2 = document.createElement("span"); l2.textContent = ftT("분 · 마감", "min · Due");
+  const impLbl = document.createElement("label");
+  impLbl.append(impIn, document.createTextNode(ftT(" 중요", " Important")));
+  line2.append(l1, estIn, l2, dueIn, impLbl);
+  const chips = document.createElement("div"); chips.className = "ft-chiprow";
+  const renderChips = () => {
+    chips.innerHTML = "";
+    FT_NEEDS.forEach(n => {
+      const b = document.createElement("button");
+      b.type = "button";
+      b.className = "ft-chip" + (draft.needs === n ? " active" : "");
+      b.textContent = ftNeedsLabel(n);
+      b.addEventListener("click", () => { draft.needs = n; renderChips(); });
+      chips.appendChild(b);
+    });
+  };
+  renderChips();
+  const needsLbl = document.createElement("div"); needsLbl.className = "ft-muted";
+  needsLbl.textContent = ftT("필요한 것 (어느 빈 시간에 추천할지 정해요)", "What it needs (decides which free time it fits)");
+  const line3 = document.createElement("div"); line3.className = "ft-line";
+  const save = Object.assign(document.createElement("button"), { type: "submit", className: "btn-dark", textContent: ftT("저장", "Save") });
+  const del = Object.assign(document.createElement("button"), { type: "button", textContent: ftT("삭제", "Delete") });
+  del.addEventListener("click", () => { const ts = nowIso(); t.deletedAt = ts; ftOpenTodoEditId = null; t.updatedAt = ts; saveState(); renderAll(); });
+  line3.append(save, del);
+  ed.append(line1, line2, needsLbl, chips, line3);
+  ed.addEventListener("submit", ev => {
+    ev.preventDefault();
+    const nt = titleIn.value.trim();
+    if (nt) t.title = nt;
+    const est = Number(estIn.value);
+    t.estimateMin = est > 0 ? Math.round(est) : null;
+    t.due = dueIn.value || null;
+    t.important = impIn.checked;
+    t.needs = draft.needs;
+    ftOpenTodoEditId = null;
+    ftTouchTodo(t);
+  });
+  return ed;
+}
+
+function renderTodos() {
+  const card = $("todoCard");
+  if (!card) return;
+  const isToday = selectedDate === toDateKey();
+  card.hidden = !isToday;
+  if (!isToday) return;
+  $("todoCardTitle").textContent = ftT("할 일 (시간 미정)", "To-dos (no time yet)");
+  $("todoInput").placeholder = ftT("예: 보고서 정리 30분 금요일까지 !", "e.g. Tidy report 30분 금요일까지 !");
+  $("todoAddBtn").textContent = ftT("+ 추가", "+ Add");
+  $("todoHint").textContent = ftT("30분·1시간은 예상 시간, 오늘·내일·금요일까지는 마감, !는 중요로 읽어요.", "Korean shorthand: 30분/1시간 = estimate, 금요일까지 = due, ! = important.");
+  const all = ftTodos().filter(t => !t.deletedAt);
+  const open = all.filter(t => !t.doneAt).sort(ftTodoSort);
+  const done = all.filter(t => t.doneAt).sort((a, b) => String(b.doneAt).localeCompare(String(a.doneAt)));
+  $("todoCountBadge").textContent = String(open.length);
+  const list = $("todoList");
+  list.innerHTML = "";
+  if (!open.length) {
+    const e = document.createElement("div");
+    e.className = "ft-muted";
+    e.textContent = ftT("시간을 정하지 않은 할 일을 적어 두면 빈 시간에 추천해 드려요.", "Jot down to-dos without a time; MeGo suggests them in free time.");
+    list.appendChild(e);
+  }
+  open.forEach(t => list.appendChild(ftTodoRow(t)));
+  const tog = $("todoDoneToggle"), dl = $("todoDoneList");
+  tog.hidden = done.length === 0;
+  tog.textContent = ftT(`완료 ${done.length}개 ${ftShowDoneTodos ? "▾" : "▸"}`, `Done ${done.length} ${ftShowDoneTodos ? "▾" : "▸"}`);
+  dl.hidden = !ftShowDoneTodos || done.length === 0;
+  dl.innerHTML = "";
+  if (ftShowDoneTodos) done.slice(0, 30).forEach(t => dl.appendChild(ftTodoRow(t)));
+}
+
+// ---------- 1단계: 첫 실행 '내 하루' 세팅 ----------
+let ftSetup = null;
+function ftZoneById(p, id) { return (p.zones || []).find(z => z.id === id) || null; }
+function ftDraftFromProfile() {
+  const p = state.dayProfile || null;
+  const real = Boolean(p && !p.skipped); // 건너뛴 기본값이면 처음 세팅처럼 다룸
+  const w = state.work || { on: true, start: "08:00", end: "17:00" };
+  const am = p && ftZoneById(p, "z_commute_am");
+  const pm = p && ftZoneById(p, "z_commute_pm");
+  const lunch = p && ftZoneById(p, "z_lunch");
+  const blocked = p ? (p.zones || []).filter(z => z.id && z.id.startsWith("z_block")).map(z => ({ label: z.label || "", start: z.start, end: z.end })) : [];
+  const ws = timeToMinutes(w.start), we = timeToMinutes(w.end);
+  return {
+    wake: (p && p.wake) || "07:00",
+    sleep: (p && p.sleep) || "23:00",
+    workOn: w.on !== false, workStart: w.start, workEnd: w.end,
+    commuteOn: real ? Boolean(am || pm) : true,
+    amStart: am ? am.start : fmtMin(Math.max(0, ws - 60)), amEnd: am ? am.end : w.start,
+    pmStart: pm ? pm.start : w.end, pmEnd: pm ? pm.end : fmtMin(Math.min(1439, we + 60)),
+    commuteAllows: (am || pm || {}).allows || "phone",
+    lunchOn: real ? Boolean(lunch) : true,
+    lunchStart: lunch ? lunch.start : "12:00", lunchEnd: lunch ? lunch.end : "13:00",
+    lunchAllows: lunch ? lunch.allows : "light",
+    blocked: blocked.length ? blocked : [{ label: "", start: "", end: "" }],
+    blockedOn: real ? blocked.length > 0 : false,
+    weekend: (p && p.weekend) || "same",
+    // 다시 설정할 때는 지금 값을 모두 답한 것으로 두고, 건너뛰기는 '그대로 두기'로 동작
+    answered: real ? new Set([0, 1, 2, 3, 4, 5]) : new Set()
+  };
+}
+function ftProfileFromDraft(d) {
+  const zones = [];
+  if (d.commuteOn && d.answered.has(2)) {
+    if (d.amStart && d.amEnd && d.amEnd > d.amStart) zones.push({ id: "z_commute_am", label: ftT("출근", "Commute"), start: d.amStart, end: d.amEnd, days: "weekdays", allows: d.commuteAllows });
+    if (d.pmStart && d.pmEnd && d.pmEnd > d.pmStart) zones.push({ id: "z_commute_pm", label: ftT("퇴근", "Commute home"), start: d.pmStart, end: d.pmEnd, days: "weekdays", allows: d.commuteAllows });
+  }
+  if (d.lunchOn && d.answered.has(3) && d.lunchEnd > d.lunchStart) {
+    zones.push({ id: "z_lunch", label: ftT("점심", "Lunch"), start: d.lunchStart, end: d.lunchEnd, days: "weekdays", allows: d.lunchAllows });
+  }
+  if (d.blockedOn && d.answered.has(4)) {
+    d.blocked.filter(b => b.start && b.end && b.end > b.start).slice(0, 3).forEach((b, i) => {
+      zones.push({ id: `z_block_${i + 1}`, label: b.label || ftT("못 하는 시간", "Unavailable"), start: b.start, end: b.end, days: "all", allows: "none" });
+    });
+  }
+  const skipped = d.answered.size === 0;
+  return {
+    wake: d.wake, sleep: d.sleep, weekend: d.weekend, zones,
+    setupDoneAt: skipped ? null : nowIso(),
+    skipped
+  };
+}
+const FT_SETUP_STEPS = 6;
+function ftOpenDaySetup() {
+  ftSetup = { step: 0, d: ftDraftFromProfile(), editing: Boolean(state.dayProfile && !state.dayProfile.skipped) };
+  ftRenderSetup();
+  $("daySetupModal").classList.add("open");
+}
+function ftSaveSetup() {
+  const d = ftSetup.d;
+  const ts = nowIso();
+  if (d.answered.has(1)) {
+    state.work = { ...(state.work || {}), on: d.workOn, start: d.workStart, end: d.workEnd };
+    state.workUpdatedAt = ts;
+  }
+  state.dayProfile = ftProfileFromDraft(d);
+  state.dayProfileUpdatedAt = ts;
+  try { localStorage.setItem(FT_DAY_SETUP_DISMISS_KEY, ts); } catch (e) {}
+  $("daySetupModal").classList.remove("open");
+  ftSetup = null;
+  saveState(); renderAll();
+  showToast(ftT("내 하루를 저장했어요. 설정에서 언제든 고칠 수 있어요.", "Saved. You can change it anytime in Settings."));
+}
+function ftCloseSetup() {
+  // 처음 세팅을 닫으면 '건너뛰기'로 저장해 다시 묻지 않음. 다시 설정 중에 닫으면 그대로 둠.
+  if (ftSetup && !ftSetup.editing && !state.dayProfile) {
+    ftSetup.d.answered = new Set();
+    ftSaveSetup();
+    return;
+  }
+  ftSetup = null;
+  $("daySetupModal").classList.remove("open");
+}
+function ftTimeInput(value, onChange) {
+  const i = document.createElement("input");
+  i.type = "time"; i.value = value || "";
+  i.addEventListener("change", () => onChange(i.value));
+  return i;
+}
+function ftChoiceChips(options, current, onPick) {
+  const row = document.createElement("div");
+  row.className = "ft-chiprow";
+  options.forEach(([val, label]) => {
+    const b = document.createElement("button");
+    b.type = "button";
+    b.className = "ft-chip" + (current === val ? " active" : "");
+    b.textContent = label;
+    b.addEventListener("click", () => { onPick(val); ftRenderSetup(); });
+    row.appendChild(b);
+  });
+  return row;
+}
+function ftNoneToggle(label, checked, onChange) {
+  const lbl = document.createElement("label");
+  lbl.style.fontSize = "0.82rem";
+  const c = Object.assign(document.createElement("input"), { type: "checkbox", checked });
+  c.addEventListener("change", () => { onChange(c.checked); ftRenderSetup(); });
+  lbl.append(c, document.createTextNode(" " + label));
+  return lbl;
+}
+function ftGridRow(grid, label, ...els) {
+  const l = document.createElement("span"); l.textContent = label;
+  const r = document.createElement("div"); r.style.cssText = "display:flex;gap:6px;align-items:center;flex-wrap:wrap";
+  els.forEach(e => r.append(typeof e === "string" ? document.createTextNode(e) : e));
+  grid.append(l, r);
+}
+function ftStripEl(zones, from, to) {
+  const strip = document.createElement("div");
+  strip.className = "ft-strip";
+  const total = Math.max(1, to - from);
+  let cur = from;
+  zones.forEach(z => {
+    if (z.start > cur) {
+      const gap = document.createElement("span");
+      gap.style.width = `${((z.start - cur) / total) * 100}%`;
+      strip.appendChild(gap);
+    }
+    const s = document.createElement("span");
+    s.className = `ft-a-${z.allows}`;
+    s.style.width = `${((z.end - z.start) / total) * 100}%`;
+    s.title = `${fmtMin(z.start)}–${fmtMin(z.end)} ${z.label === "work" ? ftAllowsLabel("work") : (z.label || "")} · ${ftAllowsLabel(z.allows)}`;
+    strip.appendChild(s);
+    cur = z.end;
+  });
+  return strip;
+}
+function ftZoneListEl(zones) {
+  const list = document.createElement("div");
+  list.className = "ft-zone-list";
+  zones.forEach(z => {
+    const line = document.createElement("div");
+    const name = z.label === "work" ? ftAllowsLabel("work") : (z.label || ftAllowsLabel(z.allows));
+    line.textContent = `${fmtMin(z.start)}–${fmtMin(z.end)}  ${name} · ${ftAllowsLabel(z.allows)}`;
+    list.appendChild(line);
+  });
+  return list;
+}
+function ftNextWeekdayKey() {
+  let k = toDateKey();
+  for (let i = 0; i < 7; i++) {
+    const dow = ftKeyDow(k);
+    if (dow >= 1 && dow <= 5) return k;
+    k = addDays(k, 1);
+  }
+  return k;
+}
+function ftRenderSetup() {
+  if (!ftSetup) return;
+  const { d } = ftSetup;
+  const step = ftSetup.step;
+  const body = $("daySetupBody");
+  body.innerHTML = "";
+  $("daySetupTitle").textContent = ftT("내 하루 알려 주기", "Tell MeGo about your day");
+  $("daySetupStep").textContent = step < FT_SETUP_STEPS
+    ? ftT(`${step + 1} / ${FT_SETUP_STEPS} · 처음 한 번만 물어요`, `${step + 1} / ${FT_SETUP_STEPS} · asked only once`)
+    : ftT("미리 보기", "Preview");
+  const q = document.createElement("div"); q.className = "ft-setup-q";
+  const grid = document.createElement("div"); grid.className = "ft-setup-grid";
+  const mark = () => d.answered.add(step);
+  const set = (k) => v => { d[k] = v; mark(); };
+
+  if (step === 0) {
+    q.textContent = ftT("보통 몇 시에 일어나고 몇 시에 자나요?", "When do you usually wake up and go to bed?");
+    ftGridRow(grid, ftT("기상", "Wake"), ftTimeInput(d.wake, set("wake")));
+    ftGridRow(grid, ftT("취침", "Sleep"), ftTimeInput(d.sleep === "24:00" ? "00:00" : d.sleep, v => { d.sleep = v === "00:00" ? "24:00" : v; mark(); }));
+    body.append(q, grid);
+    const n = document.createElement("div"); n.className = "ft-muted";
+    n.textContent = ftT("자정 넘어 자면 지금은 24:00까지로 계산해요.", "Past midnight counts as 24:00 for now.");
+    body.appendChild(n);
+  } else if (step === 1) {
+    q.textContent = ftT("업무 시간은요? (평일)", "Work hours on weekdays?");
+    const on = Object.assign(document.createElement("input"), { type: "checkbox", checked: d.workOn });
+    on.addEventListener("change", () => { d.workOn = on.checked; mark(); });
+    ftGridRow(grid, ftT("시간", "Hours"), ftTimeInput(d.workStart, set("workStart")), "~", ftTimeInput(d.workEnd, set("workEnd")));
+    const lbl = document.createElement("label"); lbl.append(on, document.createTextNode(ftT(" 평일에 일해요", " I work on weekdays")));
+    ftGridRow(grid, "", lbl);
+    body.append(q, grid);
+    const n = document.createElement("div"); n.className = "ft-muted";
+    n.textContent = ftT("업무 시간에는 습관·할 일을 추천하지 않아요. 휴무일은 타임블록 카드에서 지정해요.", "Nothing is suggested during work hours. Mark days off on the time-block card.");
+    body.appendChild(n);
+  } else if (step === 2) {
+    q.textContent = ftT("출퇴근은 언제이고, 그때 무엇을 할 수 있나요?", "When do you commute, and what can you do then?");
+    ftGridRow(grid, ftT("출근", "To work"), ftTimeInput(d.amStart, set("amStart")), "~", ftTimeInput(d.amEnd, set("amEnd")));
+    ftGridRow(grid, ftT("퇴근", "Home"), ftTimeInput(d.pmStart, set("pmStart")), "~", ftTimeInput(d.pmEnd, set("pmEnd")));
+    body.append(q, grid, ftChoiceChips([["phone", ftT("폰으로 가능", "Phone only")], ["light", ftT("책 정도", "Light things")], ["none", ftT("아무것도 못 함", "Nothing")]], d.commuteAllows, v => { d.commuteAllows = v; d.commuteOn = true; mark(); }));
+    body.appendChild(ftNoneToggle(ftT("출퇴근 시간이 따로 없어요", "I don't commute"), !d.commuteOn, v => { d.commuteOn = !v; mark(); }));
+  } else if (step === 3) {
+    q.textContent = ftT("점심시간은 언제이고, 그때 무엇을 할 수 있나요?", "When is lunch, and what can you do then?");
+    ftGridRow(grid, ftT("점심", "Lunch"), ftTimeInput(d.lunchStart, set("lunchStart")), "~", ftTimeInput(d.lunchEnd, set("lunchEnd")));
+    body.append(q, grid, ftChoiceChips([["light", ftT("가벼운 것 (독서 등)", "Light things")], ["phone", ftT("폰으로 가능", "Phone only")], ["none", ftT("아무것도 못 함", "Nothing")]], d.lunchAllows, v => { d.lunchAllows = v; d.lunchOn = true; mark(); }));
+    body.appendChild(ftNoneToggle(ftT("점심시간이 따로 없어요", "No set lunch break"), !d.lunchOn, v => { d.lunchOn = !v; mark(); }));
+  } else if (step === 4) {
+    q.textContent = ftT("매일 무엇도 할 수 없는 시간이 있나요? (예: 육아, 운전)", "Any daily time when you can't do anything? (e.g. childcare)");
+    body.appendChild(q);
+    d.blocked.forEach((b, i) => {
+      const row = document.createElement("div"); row.style.cssText = "display:flex;gap:6px;align-items:center;flex-wrap:wrap";
+      const name = Object.assign(document.createElement("input"), { type: "text", className: "ft-input", value: b.label, placeholder: ftT("이름 (예: 육아)", "Name") });
+      name.style.width = "120px";
+      name.addEventListener("input", () => { b.label = name.value; d.blockedOn = true; mark(); });
+      const rm = Object.assign(document.createElement("button"), { type: "button", textContent: "✕" });
+      rm.addEventListener("click", () => { d.blocked.splice(i, 1); if (!d.blocked.length) { d.blocked.push({ label: "", start: "", end: "" }); d.blockedOn = false; } mark(); ftRenderSetup(); });
+      row.append(name, ftTimeInput(b.start, v => { b.start = v; d.blockedOn = true; mark(); }), "~", ftTimeInput(b.end, v => { b.end = v; d.blockedOn = true; mark(); }), rm);
+      body.appendChild(row);
+    });
+    if (d.blocked.length < 3) {
+      const add = Object.assign(document.createElement("button"), { type: "button", textContent: ftT("+ 시간 더하기", "+ Add time") });
+      add.addEventListener("click", () => { d.blocked.push({ label: "", start: "", end: "" }); ftRenderSetup(); });
+      body.appendChild(add);
+    }
+  } else if (step === 5) {
+    q.textContent = ftT("주말은 이 하루와 어떻게 다른가요?", "How are weekends different?");
+    body.append(q, ftChoiceChips([["same", ftT("평일과 같음 (매일 있는 시간대만)", "Same (daily times only)")], ["free", ftT("하루 종일 자유", "Free all day")]], d.weekend, v => { d.weekend = v; mark(); }));
+  } else {
+    q.textContent = ftT("이렇게 나눴어요 (평일 기준)", "Here's your weekday");
+    const prof = ftProfileFromDraft(d);
+    const work = d.answered.has(1) ? { on: d.workOn, start: d.workStart, end: d.workEnd } : state.work;
+    const zones = FT.zonesForDate(prof, work, ftNextWeekdayKey(), work.on !== false);
+    body.append(q);
+    if (zones.length) body.append(ftStripEl(zones, zones[0].start, zones[zones.length - 1].end), ftZoneListEl(zones));
+    const n = document.createElement("div"); n.className = "ft-muted";
+    n.textContent = ftT("시간대는 설정의 '내 하루'에서 언제든 고칠 수 있어요. 매일 다시 묻지 않아요.", "Change this anytime in Settings > My day. MeGo won't ask daily.");
+    body.appendChild(n);
+  }
+
+  const nav = $("daySetupNav");
+  nav.innerHTML = "";
+  const left = document.createElement("div"); left.style.cssText = "display:flex;gap:6px";
+  const right = document.createElement("div"); right.style.cssText = "display:flex;gap:6px";
+  if (step > 0) {
+    const prev = Object.assign(document.createElement("button"), { type: "button", textContent: ftT("이전", "Back") });
+    prev.addEventListener("click", () => { ftSetup.step--; ftRenderSetup(); });
+    left.appendChild(prev);
+  }
+  if (step < FT_SETUP_STEPS) {
+    const skip = Object.assign(document.createElement("button"), { type: "button", textContent: ftT("건너뛰기", "Skip") });
+    // 처음 세팅: 이 질문에 답하지 않음. 다시 설정: 지금 값 그대로 둠.
+    skip.addEventListener("click", () => { if (!ftSetup.editing) d.answered.delete(step); ftSetup.step++; ftRenderSetup(); });
+    const next = Object.assign(document.createElement("button"), { type: "button", className: "btn-dark", textContent: ftT("다음", "Next") });
+    next.addEventListener("click", () => { d.answered.add(step); ftSetup.step++; ftRenderSetup(); });
+    right.append(skip, next);
+  } else {
+    const save = Object.assign(document.createElement("button"), { type: "button", className: "btn-dark", textContent: ftT("저장", "Save") });
+    save.addEventListener("click", ftSaveSetup);
+    right.append(save);
+  }
+  nav.append(left, right);
+}
+/** 업데이트 뒤 처음 열 때 한 번. 샘플 데이터가 보이는 동안·이미 세팅이 있으면 띄우지 않음. */
+function maybeOpenDaySetup() {
+  if (ftSetupShownThisLoad || state.dayProfile) return;
+  if (isSampleStateActive() && !isReadOnly()) return;
+  if (selectedDate !== toDateKey()) return;
+  ftSetupShownThisLoad = true;
+  ftOpenDaySetup();
+}
+
+// ---------- 설정 탭 '내 하루' ----------
+function renderDayProfileSettings() {
+  const box = $("dayProfileSummary");
+  if (!box) return;
+  $("dayProfileTitle").textContent = ftT("🗓 내 하루", "🗓 My day");
+  $("dayProfileEditBtn").textContent = state.dayProfile && !state.dayProfile.skipped ? ftT("다시 설정", "Set up again") : ftT("설정하기", "Set up");
+  $("ftMinGapLbl").textContent = ftT("최소 빈 시간", "Min free gap");
+  $("ftBufferLbl").textContent = ftT("일정 앞뒤 여유", "Buffer around blocks");
+  $("ftMinUnit1").textContent = $("ftMinUnit2").textContent = ftT("분", "min");
+  $("ftHabitInfoTitle").textContent = ftT("추천에 쓰는 습관 정보 (걸리는 시간 · 필요한 것)", "Habits for suggestions (duration · needs)");
+  const pr = ftPrefs();
+  if (document.activeElement !== $("ftMinGapInput")) $("ftMinGapInput").value = pr.minGapMin;
+  if (document.activeElement !== $("ftBufferInput")) $("ftBufferInput").value = pr.bufferMin;
+
+  box.innerHTML = "";
+  const k = ftNextWeekdayKey();
+  const zones = FT.zonesForDate(state.dayProfile, state.work, k, isWorkDay(k));
+  if (!state.dayProfile || state.dayProfile.skipped) {
+    const n = document.createElement("div"); n.className = "ft-muted";
+    n.textContent = ftT("아직 하루 시간대를 정하지 않아 07:00–23:00을 자유 시간으로 보고 있어요.", "No day set up yet, so 07:00–23:00 counts as free.");
+    box.appendChild(n);
+  }
+  if (zones.length) box.append(ftStripEl(zones, zones[0].start, zones[zones.length - 1].end), ftZoneListEl(zones));
+
+  const hl = $("ftHabitInfoList");
+  hl.innerHTML = "";
+  getActiveHabits().forEach(h => {
+    const row = document.createElement("div"); row.className = "ft-habit-row";
+    const name = document.createElement("span"); name.textContent = h.title;
+    const dur = Object.assign(document.createElement("input"), { type: "number", className: "ft-input", min: 5, max: 240, step: 5, value: h.durationMin || "" });
+    dur.placeholder = "15";
+    dur.addEventListener("change", () => {
+      const v = Number(dur.value);
+      h.durationMin = v > 0 ? Math.round(v) : undefined;
+      h.updatedAt = nowIso(); saveState(); renderAll();
+    });
+    const unit = document.createElement("span"); unit.textContent = ftT("분", "min");
+    const sel = document.createElement("select");
+    FT_NEEDS.filter(n => n !== "work").forEach(n => {
+      const o = document.createElement("option"); o.value = n; o.textContent = ftNeedsLabel(n);
+      if ((h.needs || "any") === n) o.selected = true;
+      sel.appendChild(o);
+    });
+    sel.addEventListener("change", () => { h.needs = sel.value; h.updatedAt = nowIso(); saveState(); renderAll(); });
+    row.append(name, dur, unit, sel);
+    hl.appendChild(row);
+  });
+}
+
+function initFreeTimeUi() {
+  $("todoForm").addEventListener("submit", e => {
+    e.preventDefault();
+    const raw = $("todoInput").value.trim();
+    if (!raw) return;
+    const r = FT.parseTodoQuick(raw, toDateKey());
+    const ts = nowIso();
+    ftTodos().push({
+      id: ftRandId("td_"), title: r.title, estimateMin: r.estimateMin, due: r.due,
+      important: r.important, needs: "any", scope: "personal",
+      doneAt: null, skipToday: null, createdAt: ts, updatedAt: ts, deletedAt: null
+    });
+    $("todoInput").value = "";
+    saveState(); renderAll();
+  });
+  $("todoDoneToggle").addEventListener("click", () => { ftShowDoneTodos = !ftShowDoneTodos; renderTodos(); });
+  $("ftNowBtn").addEventListener("click", () => { $("ftNowChoices").hidden = !$("ftNowChoices").hidden; });
+  document.querySelectorAll("[data-ft-now]").forEach(b => b.addEventListener("click", () => {
+    $("ftNowChoices").hidden = true;
+    ftOpenNow(Number(b.dataset.ftNow));
+  }));
+  $("ftSheetCloseBtn").addEventListener("click", ftCloseSheet);
+  $("ftSheet").addEventListener("click", e => { if (e.target === $("ftSheet")) ftCloseSheet(); });
+  $("ftUndoBtn").addEventListener("click", ftUndoAccept);
+  $("daySetupCloseBtn").addEventListener("click", ftCloseSetup);
+  $("dayProfileEditBtn").addEventListener("click", ftOpenDaySetup);
+  const prefChange = () => {
+    const g = Number($("ftMinGapInput").value), b = Number($("ftBufferInput").value);
+    state.suggestPrefs = {
+      ...ftPrefs(),
+      minGapMin: g >= 5 ? Math.round(g) : FT.DEFAULT_PREFS.minGapMin,
+      bufferMin: b >= 0 ? Math.round(b) : FT.DEFAULT_PREFS.bufferMin
+    };
+    state.suggestPrefsUpdatedAt = nowIso();
+    saveState(); renderAll();
+  };
+  $("ftMinGapInput").addEventListener("change", prefChange);
+  $("ftBufferInput").addEventListener("change", prefChange);
+}
+
 function renderAll() {
   const todayKey = toDateKey();
   getItemsForDate(todayKey);
@@ -2708,6 +3631,8 @@ function renderAll() {
   renderTasks();
   renderMetrics();
   renderRoutinesSettings();
+  renderTodos();
+  renderDayProfileSettings();
 }
 
 document.querySelectorAll("#topTabs button").forEach(btn => {
@@ -2946,6 +3871,8 @@ if ("serviceWorker" in navigator) {
   });
 }
 
+initFreeTimeUi();
+
 setInterval(() => {
   const now = new Date();
   const curMin = now.getHours() * 60 + now.getMinutes();
@@ -2959,6 +3886,7 @@ setInterval(() => {
   });
   if (changed) saveState();
   renderClock();
+  renderMetrics();
 }, 15000);
 </script>
 <script>
@@ -4027,7 +4955,8 @@ async function initAuthAndSync() {
 }
 
 renderAll();
-initAuthAndSync();
+// 동기화가 끝난 뒤 '내 하루' 세팅이 없으면 한 번 띄움 (다른 기기에서 세팅했으면 안 뜸)
+initAuthAndSync().finally(() => setTimeout(maybeOpenDaySetup, 400));
 </script>
 </body>
 </html>
