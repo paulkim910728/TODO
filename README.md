@@ -37,7 +37,7 @@
 
 - `index.html`: 앱 UI, 스타일, 로직 및 Supabase 동기화/AI 호출 통합 파일
 - `manifest.json`: PWA 앱 메타데이터 및 아이콘 설정
-- `sw.js`: 오프라인 캐싱용 Service Worker (`mego-v3.2.0`, HTML Network-first)
+- `sw.js`: 오프라인 캐싱용 Service Worker (`mego-v3.3.1`, HTML Network-first)
 - `icon.svg`: 앱 아이콘
 - `supabase/functions/parse-daily-flow/index.ts`: Gemini 연동 Supabase Edge Function
 - `supabase/migrations/20261226_mego_auth_rls.sql`: 인증 기반 클라우드 동기화 테이블 및 RLS 마이그레이션
