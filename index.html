@@ -1371,11 +1371,12 @@ function readLocalMeta() {
         ownerUserId: typeof m.ownerUserId === "string" && m.ownerUserId ? m.ownerUserId : null,
         dirty: Boolean(m.dirty),
         lastSyncedAt: typeof m.lastSyncedAt === "string" ? m.lastSyncedAt : null,
-        pristine: Boolean(m.pristine)
+        pristine: Boolean(m.pristine),
+        revision: Number.isFinite(m.revision) ? m.revision : null
       };
     }
   } catch (e) {}
-  return { ownerUserId: null, dirty: false, lastSyncedAt: null, pristine: false };
+  return { ownerUserId: null, dirty: false, lastSyncedAt: null, pristine: false, revision: null };
 }
 // 계정별 '아직 클라우드에 못 올린 기록' 보관함. 같은 계정으로 다시 로그인할 때만 되살린다.
 const UNSYNCED_BACKUP_PREFIX = "mego_unsynced_backup_";
@@ -3121,12 +3122,12 @@ function mergeStates(localSt, cloudSt) {
   return pruneOldTombstones(normalizeStateShape(MegoCore.mergeAppStates(lSt, cSt)));
 }
 
-function applyCloudState(payload, updatedAtIso, uid) {
+function applyCloudState(payload, updatedAtIso, uid, revision = null) {
   state = pruneOldTombstones(normalizeStateShape(clonePlain(payload)));
   saveStateLocalOnly(false);
   const syncedIso = updatedAtIso || nowIso();
   lastSyncedAt = syncedIso;
-  writeLocalMeta({ ownerUserId: uid, dirty: false, lastSyncedAt: syncedIso });
+  writeLocalMeta({ ownerUserId: uid, dirty: false, lastSyncedAt: syncedIso, revision: Number.isFinite(revision) ? revision : null });
   renderAll();
 }
 
@@ -3137,19 +3138,73 @@ function resetLocalAfterSignOut() {
   try { localStorage.removeItem("daily_flow_prev"); } catch (e) {}
   state = createEmptyState({ forSignOut: true });
   saveStateLocalOnly(false);
-  writeLocalMeta({ ownerUserId: null, dirty: false, lastSyncedAt: null, pristine: true });
+  writeLocalMeta({ ownerUserId: null, dirty: false, lastSyncedAt: null, pristine: true, revision: null });
   lastSyncedAt = null;
   renderAll();
   return keptBackup;
 }
 
+// null: 아직 모름, true: save_mego_state 사용, false: 서버에 아직 없음 → 예전 방식
+let casSupported = null;
+
 async function fetchUserCloudRecord() {
   if (!sb || !currentUser) return { data: null, error: null };
+  if (casSupported !== false) {
+    const res = await sb
+      .from("mego_user_state")
+      .select("payload, updated_at, revision")
+      .eq("user_id", currentUser.id)
+      .maybeSingle();
+    // revision 칸이 아직 없으면(SQL 미적용) 예전 방식으로
+    if (!(res.error && /revision/.test(res.error.message || ""))) return res;
+    casSupported = false;
+  }
   return await sb
     .from("mego_user_state")
     .select("payload, updated_at")
     .eq("user_id", currentUser.id)
     .maybeSingle();
+}
+
+function isNewerIso(a, b) {
+  const ta = Date.parse(a || ""), tb = Date.parse(b || "");
+  if (isNaN(ta)) return false;
+  if (isNaN(tb)) return true;
+  return ta > tb;
+}
+
+// 조건부 저장: 마지막으로 본 리비전이 그대로일 때만 저장. 아니면 클라우드 상태와 합쳐서 다시 시도.
+async function saveWithRevision() {
+  for (let attempt = 0; attempt < 3; attempt++) {
+    const meta = readLocalMeta();
+    state = pruneOldTombstones(state);
+    const { data, error } = await sb.rpc("save_mego_state", {
+      p_payload: state,
+      p_base_revision: Number.isFinite(meta.revision) ? meta.revision : 0
+    });
+    if (error) {
+      // 함수가 아직 없음(SQL 미적용) → 예전 방식으로
+      if (error.code === "PGRST202" || /save_mego_state/.test(error.message || "") && /not find|does not exist/i.test(error.message || "")) {
+        casSupported = false;
+        return { fallback: true };
+      }
+      return { error };
+    }
+    casSupported = true;
+    const row = Array.isArray(data) ? data[0] : data;
+    if (!row) return { error: { message: "Empty save response" } };
+    if (row.saved) {
+      return { ok: true, revision: row.new_revision, updatedAt: row.server_updated_at };
+    }
+    // 다른 기기가 먼저 저장함 → 그 내용과 합친 뒤 그 리비전 기준으로 다시 저장
+    if (row.current_payload && row.current_payload.recordsByDate) {
+      state = mergeStates(state, row.current_payload);
+      saveStateLocalOnly(false);
+      renderAll();
+    }
+    writeLocalMeta({ revision: row.new_revision });
+  }
+  return { error: { message: "Too many save conflicts, will retry" } };
 }
 
 async function pushCloudSyncNow(force = false, showSuccessToast = false) {
@@ -3168,24 +3223,35 @@ async function pushCloudSyncNow(force = false, showSuccessToast = false) {
   isSyncingNow = true;
   let seqAtSnapshot = localEditSeq;
   try {
-    // Conflict guard: if not forced and we haven't checked recently, merge newer cloud changes first
-    if (!force && meta.lastSyncedAt && (Date.now() - lastPullCheckMs > 30000)) {
-      const { data: remote, error: checkErr } = await fetchUserCloudRecord();
-      lastPullCheckMs = Date.now();
-      if (!checkErr && remote && remote.updated_at && remote.updated_at > meta.lastSyncedAt && remote.payload?.recordsByDate) {
-        state = mergeStates(state, remote.payload);
-        saveStateLocalOnly(false);
-        renderAll();
-      }
-    }
-    state = pruneOldTombstones(state);
     seqAtSnapshot = localEditSeq;
-    const syncedIso = nowIso();
-    const { error } = await sb.from("mego_user_state").upsert({
-      user_id: currentUser.id,
-      payload: state,
-      updated_at: syncedIso
-    }, { onConflict: "user_id" });
+    let syncedIso = nowIso();
+    let error = null;
+    let savedRevision = null;
+    let useLegacy = casSupported === false;
+    if (!useLegacy) {
+      const r = await saveWithRevision();
+      if (r.fallback) useLegacy = true;
+      else if (r.error) error = r.error;
+      else { savedRevision = r.revision; syncedIso = r.updatedAt || syncedIso; }
+    }
+    if (useLegacy) {
+      // 예전 방식 (SQL 적용 전): 최근 30초 안에 확인하지 않았으면 먼저 클라우드와 합침
+      if (!force && meta.lastSyncedAt && (Date.now() - lastPullCheckMs > 30000)) {
+        const { data: remote, error: checkErr } = await fetchUserCloudRecord();
+        lastPullCheckMs = Date.now();
+        if (!checkErr && remote && remote.updated_at && isNewerIso(remote.updated_at, meta.lastSyncedAt) && remote.payload?.recordsByDate) {
+          state = mergeStates(state, remote.payload);
+          saveStateLocalOnly(false);
+          renderAll();
+        }
+      }
+      state = pruneOldTombstones(state);
+      ({ error } = await sb.from("mego_user_state").upsert({
+        user_id: currentUser.id,
+        payload: state,
+        updated_at: syncedIso
+      }, { onConflict: "user_id" }));
+    }
     if (error) {
       setSyncStatus("error");
       if (showSuccessToast) {
@@ -3198,7 +3264,7 @@ async function pushCloudSyncNow(force = false, showSuccessToast = false) {
     lastPullCheckMs = Date.now();
     // 올리는 동안 새로 고친 것이 있으면 dirty를 지우지 않고 한 번 더 올린다
     const editedDuringPush = localEditSeq !== seqAtSnapshot;
-    writeLocalMeta({ ownerUserId: currentUser.id, dirty: editedDuringPush, lastSyncedAt: syncedIso });
+    writeLocalMeta({ ownerUserId: currentUser.id, dirty: editedDuringPush, lastSyncedAt: syncedIso, ...(savedRevision != null ? { revision: savedRevision } : {}) });
     if (editedDuringPush) pushAgainAfterCurrent = true;
     setSyncStatus("connected");
     if (showSuccessToast) {
@@ -3265,7 +3331,8 @@ async function pullCloudSyncCore(silent = false) {
     const cloudPayload = data && data.payload && data.payload.recordsByDate ? data.payload : null;
     data = {
       payload: cloudPayload ? mergeStates(backup.state, cloudPayload) : normalizeStateShape(clonePlain(backup.state)),
-      updated_at: (data && data.updated_at) || null
+      updated_at: (data && data.updated_at) || null,
+      revision: data && Number.isFinite(data.revision) ? data.revision : null
     };
     restoredBackupUid = currentUser.id;
   }
@@ -3277,14 +3344,14 @@ async function pullCloudSyncCore(silent = false) {
     if (meta.dirty) backupUnsyncedFor(meta.ownerUserId, state);
     try { localStorage.removeItem("daily_flow_prev"); } catch (e) {}
     if (hasCloud) {
-      applyCloudState(data.payload, data.updated_at, currentUser.id);
+      applyCloudState(data.payload, data.updated_at, currentUser.id, data.revision);
       setSyncStatus("connected");
       if (!silent) showToast(state.lang === "ko" ? "로그인한 계정의 클라우드 데이터를 불러왔습니다." : "Loaded cloud data for this account.");
       return true;
     }
     state = createSampleData(toDateKey());
     saveStateLocalOnly(false);
-    writeLocalMeta({ ownerUserId: currentUser.id, dirty: true, lastSyncedAt: null });
+    writeLocalMeta({ ownerUserId: currentUser.id, dirty: true, lastSyncedAt: null, revision: null });
     lastSyncedAt = null;
     renderAll();
     const ok = await pushCloudSyncNow(true, false);
@@ -3315,14 +3382,14 @@ async function pullCloudSyncCore(silent = false) {
         try { localStorage.setItem("daily_flow_prev", JSON.stringify(state)); } catch (e) {}
         state = mergeStates(state, data.payload);
         saveStateLocalOnly(false);
-        writeLocalMeta({ ownerUserId: currentUser.id, dirty: true, lastSyncedAt: data.updated_at || null });
+        writeLocalMeta({ ownerUserId: currentUser.id, dirty: true, lastSyncedAt: data.updated_at || null, revision: Number.isFinite(data.revision) ? data.revision : null });
         lastSyncedAt = data.updated_at || null;
         renderAll();
         const ok = await pushCloudSyncNow(true, false);
         if (ok && !silent) showToast(state.lang === "ko" ? "게스트 데이터를 계정에 병합하고 동기화했습니다." : "Merged guest data and synced.");
         return ok;
       }
-      applyCloudState(data.payload, data.updated_at, currentUser.id);
+      applyCloudState(data.payload, data.updated_at, currentUser.id, data.revision);
       setSyncStatus("connected");
       if (!silent) showToast(state.lang === "ko" ? "클라우드에서 최신 데이터를 동기화했습니다." : "Synced latest data from cloud.");
       return true;
@@ -3336,11 +3403,15 @@ async function pullCloudSyncCore(silent = false) {
 
   // Case 3: Returning same account (meta.ownerUserId === currentUser.id)
   if (hasCloud) {
-    const cloudIsNewer = !meta.lastSyncedAt || !data.updated_at || data.updated_at > meta.lastSyncedAt;
+    // 리비전이 있으면 리비전으로, 없으면 시각(숫자 비교)으로 판단
+    const cloudIsNewer = Number.isFinite(data.revision)
+      ? data.revision !== meta.revision
+      : (!meta.lastSyncedAt || !data.updated_at || isNewerIso(data.updated_at, meta.lastSyncedAt));
     if (meta.dirty) {
       try { localStorage.setItem("daily_flow_prev", JSON.stringify(state)); } catch (e) {}
       state = mergeStates(state, data.payload);
       saveStateLocalOnly(false);
+      if (Number.isFinite(data.revision)) writeLocalMeta({ revision: data.revision });
       renderAll();
       const ok = await pushCloudSyncNow(true, false);
       if (ok && !silent) showToast(state.lang === "ko" ? "로컬 변경사항과 클라우드를 병합했습니다." : "Merged local changes with cloud.");
@@ -3348,7 +3419,7 @@ async function pullCloudSyncCore(silent = false) {
     }
     if (!silent || cloudIsNewer) {
       try { localStorage.setItem("daily_flow_prev", JSON.stringify(state)); } catch (e) {}
-      applyCloudState(data.payload, data.updated_at, currentUser.id);
+      applyCloudState(data.payload, data.updated_at, currentUser.id, data.revision);
     }
     setSyncStatus("connected");
     if (!silent) showToast(state.lang === "ko" ? "클라우드에서 최신 데이터를 동기화했습니다." : "Synced latest data from cloud.");
