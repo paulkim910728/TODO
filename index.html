@@ -1370,12 +1370,35 @@ function readLocalMeta() {
       return {
         ownerUserId: typeof m.ownerUserId === "string" && m.ownerUserId ? m.ownerUserId : null,
         dirty: Boolean(m.dirty),
-        lastSyncedAt: typeof m.lastSyncedAt === "string" ? m.lastSyncedAt : null
+        lastSyncedAt: typeof m.lastSyncedAt === "string" ? m.lastSyncedAt : null,
+        pristine: Boolean(m.pristine)
       };
     }
   } catch (e) {}
-  return { ownerUserId: null, dirty: false, lastSyncedAt: null };
+  return { ownerUserId: null, dirty: false, lastSyncedAt: null, pristine: false };
 }
+// 계정별 '아직 클라우드에 못 올린 기록' 보관함. 같은 계정으로 다시 로그인할 때만 되살린다.
+const UNSYNCED_BACKUP_PREFIX = "mego_unsynced_backup_";
+function backupUnsyncedFor(uid, st) {
+  if (!uid || !st) return false;
+  try {
+    localStorage.setItem(UNSYNCED_BACKUP_PREFIX + uid, JSON.stringify({ savedAt: new Date().toISOString(), state: st }));
+    return true;
+  } catch (e) { return false; }
+}
+function readUnsyncedBackup(uid) {
+  if (!uid) return null;
+  try {
+    const raw = localStorage.getItem(UNSYNCED_BACKUP_PREFIX + uid);
+    const b = raw ? JSON.parse(raw) : null;
+    return b && b.state && b.state.recordsByDate ? b : null;
+  } catch (e) { return null; }
+}
+function clearUnsyncedBackup(uid) {
+  try { localStorage.removeItem(UNSYNCED_BACKUP_PREFIX + uid); } catch (e) {}
+}
+// 이 탭에서 저장(수정)할 때마다 1씩 늘어남. 올리는 도중에 수정이 생겼는지 알아내는 데 씀.
+let localEditSeq = 0;
 function writeLocalMeta(patch) {
   const next = { ...readLocalMeta(), ...patch };
   try { localStorage.setItem(SYNC_META_KEY, JSON.stringify(next)); } catch (e) {}
@@ -1487,7 +1510,10 @@ let weekStart = addDays(selectedDate, -new Date().getDay());
 function saveStateLocalOnly(markDirty = true) {
   try {
     localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-    if (markDirty) writeLocalMeta({ dirty: true });
+    if (markDirty) {
+      localEditSeq++;
+      writeLocalMeta({ dirty: true, pristine: false });
+    }
   } catch (e) {
     showToast(state.lang === "ko" ? "저장에 실패했습니다. JSON 백업을 권장합니다." : "Save failed. Consider exporting JSON backup.");
   }
@@ -1616,12 +1642,14 @@ function parseQuick(raw) {
   };
 }
 
-function createEmptyState() {
-  const ts = nowIso();
+function createEmptyState(opts = {}) {
+  // 로그아웃 뒤 빈 상태: 기본 습관에 시각을 넣지 않아 다시 로그인할 때 계정 쪽 이름·삭제를 덮지 않게 하고,
+  // 앞 계정의 업무 시간을 다음 계정으로 넘기지 않는다 (다크 모드·언어는 기기 설정이라 유지).
+  const ts = opts.forSignOut ? "" : nowIso();
   return {
     dark: Boolean(state?.dark),
     lang: state?.lang || (navigator.language && navigator.language.toLowerCase().startsWith("ko") ? "ko" : "en"),
-    work: state?.work || { on: true, start: "08:00", end: "17:00" },
+    work: opts.forSignOut ? { on: true, start: "08:00", end: "17:00" } : (state?.work || { on: true, start: "08:00", end: "17:00" }),
     offDays: {},
     offDaysUpdatedAt: {},
     routines: [],
@@ -2954,6 +2982,8 @@ let lastSyncedAt = readLocalMeta().lastSyncedAt;
 let lastPullCheckMs = 0;
 let pushDebounceTimer = null;
 let isSyncingNow = false;
+let pushAgainAfterCurrent = false;
+let restoredBackupUid = null;
 
 function getAuthRedirectUrl() {
   return window.location.origin + window.location.pathname;
@@ -3101,12 +3131,16 @@ function applyCloudState(payload, updatedAtIso, uid) {
 }
 
 function resetLocalAfterSignOut() {
+  const meta = readLocalMeta();
+  // 아직 클라우드에 못 올린 기록은 지우지 않고 그 계정 보관함에 둔다
+  const keptBackup = Boolean(meta.ownerUserId && meta.dirty && backupUnsyncedFor(meta.ownerUserId, state));
   try { localStorage.removeItem("daily_flow_prev"); } catch (e) {}
-  state = createEmptyState();
+  state = createEmptyState({ forSignOut: true });
   saveStateLocalOnly(false);
-  writeLocalMeta({ ownerUserId: null, dirty: false, lastSyncedAt: null });
+  writeLocalMeta({ ownerUserId: null, dirty: false, lastSyncedAt: null, pristine: true });
   lastSyncedAt = null;
   renderAll();
+  return keptBackup;
 }
 
 async function fetchUserCloudRecord() {
@@ -3126,8 +3160,13 @@ async function pushCloudSyncNow(force = false, showSuccessToast = false) {
     console.warn("Blocked cloud push: local data is not owned by the active user.");
     return false;
   }
-  if (isSyncingNow && !force) return false;
+  if (isSyncingNow) {
+    // 이미 올리는 중이면 버리지 말고, 끝난 뒤 한 번 더 올린다
+    pushAgainAfterCurrent = true;
+    return false;
+  }
   isSyncingNow = true;
+  let seqAtSnapshot = localEditSeq;
   try {
     // Conflict guard: if not forced and we haven't checked recently, merge newer cloud changes first
     if (!force && meta.lastSyncedAt && (Date.now() - lastPullCheckMs > 30000)) {
@@ -3140,6 +3179,7 @@ async function pushCloudSyncNow(force = false, showSuccessToast = false) {
       }
     }
     state = pruneOldTombstones(state);
+    seqAtSnapshot = localEditSeq;
     const syncedIso = nowIso();
     const { error } = await sb.from("mego_user_state").upsert({
       user_id: currentUser.id,
@@ -3156,7 +3196,10 @@ async function pushCloudSyncNow(force = false, showSuccessToast = false) {
     }
     lastSyncedAt = syncedIso;
     lastPullCheckMs = Date.now();
-    writeLocalMeta({ ownerUserId: currentUser.id, dirty: false, lastSyncedAt: syncedIso });
+    // 올리는 동안 새로 고친 것이 있으면 dirty를 지우지 않고 한 번 더 올린다
+    const editedDuringPush = localEditSeq !== seqAtSnapshot;
+    writeLocalMeta({ ownerUserId: currentUser.id, dirty: editedDuringPush, lastSyncedAt: syncedIso });
+    if (editedDuringPush) pushAgainAfterCurrent = true;
     setSyncStatus("connected");
     if (showSuccessToast) {
       showToast(state.lang === "ko" ? "현재 기기 데이터를 클라우드에 저장했습니다." : "Uploaded local data to cloud.");
@@ -3164,6 +3207,11 @@ async function pushCloudSyncNow(force = false, showSuccessToast = false) {
     return true;
   } finally {
     isSyncingNow = false;
+    if (pushAgainAfterCurrent) {
+      pushAgainAfterCurrent = false;
+      clearTimeout(pushDebounceTimer);
+      pushDebounceTimer = setTimeout(() => { pushCloudSyncNow(false, false); }, 600);
+    }
   }
 }
 
@@ -3183,9 +3231,24 @@ function pushCloudSync(showSuccessToast = false) {
 }
 
 async function pullCloudSync(silent = false) {
+  const ok = await pullCloudSyncCore(silent);
+  // 로그아웃 때 보관해 둔 이 계정의 기록을 합쳤으면 바로 올리고, 올라가면 보관함을 비운다
+  if (currentUser && restoredBackupUid === currentUser.id) {
+    restoredBackupUid = null;
+    const pushed = await pushCloudSyncNow(true, false);
+    if (pushed) {
+      clearUnsyncedBackup(currentUser.id);
+      showToast(state.lang === "ko" ? "로그아웃 전에 올리지 못한 기록을 계정에 합쳤어요." : "Restored changes that were not synced before sign-out.");
+    }
+    return pushed;
+  }
+  return ok;
+}
+
+async function pullCloudSyncCore(silent = false) {
   if (!sb || !currentUser) return false;
   if (!silent) setSyncStatus("connecting");
-  const { data, error } = await fetchUserCloudRecord();
+  let { data, error } = await fetchUserCloudRecord();
   lastPullCheckMs = Date.now();
   if (error) {
     setSyncStatus("error");
@@ -3196,10 +3259,22 @@ async function pullCloudSync(silent = false) {
   }
 
   const meta = readLocalMeta();
+  // 이 계정으로 로그아웃할 때 보관한 기록이 있으면 클라우드 데이터에 먼저 합친다 (다른 계정 보관함은 절대 안 봄)
+  const backup = readUnsyncedBackup(currentUser.id);
+  if (backup) {
+    const cloudPayload = data && data.payload && data.payload.recordsByDate ? data.payload : null;
+    data = {
+      payload: cloudPayload ? mergeStates(backup.state, cloudPayload) : normalizeStateShape(clonePlain(backup.state)),
+      updated_at: (data && data.updated_at) || null
+    };
+    restoredBackupUid = currentUser.id;
+  }
   const hasCloud = Boolean(data && data.payload && data.payload.recordsByDate);
 
   // Case 1: Local data belongs to a DIFFERENT account — never merge or upload it!
   if (meta.ownerUserId && meta.ownerUserId !== currentUser.id) {
+    // 앞 계정의 못 올린 기록은 앞 계정 보관함으로 (이 계정에는 섞지 않음)
+    if (meta.dirty) backupUnsyncedFor(meta.ownerUserId, state);
     try { localStorage.removeItem("daily_flow_prev"); } catch (e) {}
     if (hasCloud) {
       applyCloudState(data.payload, data.updated_at, currentUser.id);
@@ -3220,8 +3295,23 @@ async function pullCloudSync(silent = false) {
   // Case 2: Guest local data (ownerUserId === null) on first login
   if (!meta.ownerUserId) {
     if (hasCloud) {
-      const hasGuestEdits = meta.dirty || !isUntouchedSampleState(state);
-      if (hasGuestEdits) {
+      const hasGuestEdits = meta.dirty || (!meta.pristine && !isUntouchedSampleState(state));
+      // 이 기기에서 로그인 전에 쓴 기록을 계정에 합칠지 먼저 묻는다 (공용 기기에서 남의 기록이 섞이지 않게)
+      const mergeGuest = hasGuestEdits && window.confirm(state.lang === "ko"
+        ? `이 기기에 로그인 전에 적은 기록이 있어요.\n${currentUser.email || "이"} 계정에 합칠까요?\n\n취소를 누르면 합치지 않고, 이 기기 기록은 JSON 파일로 내려받은 뒤 계정 기록만 보여 드려요.`
+        : `This device has entries made before signing in.\nMerge them into ${currentUser.email || "this"} account?\n\nCancel downloads the device entries as a JSON file and shows only the account's data.`);
+      if (hasGuestEdits && !mergeGuest) {
+        // 합치지 않은 게스트 기록은 파일로 내려받아 둔다 (직전 데이터 복구로 되돌리면 계정 기록을 덮으므로 쓰지 않음)
+        try {
+          const blob = new Blob([JSON.stringify(state, null, 2)], { type: "application/json" });
+          const a = document.createElement("a");
+          a.href = URL.createObjectURL(blob);
+          a.download = `mego-guest-${toDateKey()}.json`;
+          a.click();
+        } catch (e) {}
+        try { localStorage.removeItem("daily_flow_prev"); } catch (e) {}
+      }
+      if (mergeGuest) {
         try { localStorage.setItem("daily_flow_prev", JSON.stringify(state)); } catch (e) {}
         state = mergeStates(state, data.payload);
         saveStateLocalOnly(false);
@@ -3825,8 +3915,13 @@ $("authSignOutBtn")?.addEventListener("click", async () => {
   }
   clearTimeout(pushDebounceTimer);
   await sb.auth.signOut();
-  resetLocalAfterSignOut();
+  const kept = resetLocalAfterSignOut();
   $("authModal")?.classList.remove("open");
+  if (kept) {
+    showToast(state.lang === "ko"
+      ? "아직 클라우드에 못 올린 기록은 이 기기에 보관했어요. 같은 계정으로 다시 로그인하면 합쳐져요."
+      : "Unsynced changes were kept on this device and will merge when you sign in to the same account.");
+  }
 });
 
 window.addEventListener("focus", () => { if (currentUser) pullCloudSync(true); });
