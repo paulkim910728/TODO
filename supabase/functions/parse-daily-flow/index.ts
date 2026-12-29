@@ -4,6 +4,9 @@
 // Optional Secrets:
 //   - GEMINI_MODEL (default: auto-fallback starting from gemini-3.5-flash-lite)
 //   - AI_DAILY_LIMIT (default: 30 calls/user/day)
+//   - AI_GLOBAL_DAILY_LIMIT (default: 1000 calls/day for the whole app)
+//   - AI_MIN_INTERVAL_SECONDS (default: 5 seconds between calls per user)
+// Requires migration 20261229_ai_quota_burst_global.sql (falls back to consume_ai_quota if missing)
 
 const corsHeaders: Record<string, string> = {
   "Access-Control-Allow-Origin": "*",
@@ -47,6 +50,39 @@ interface QuotaResult {
   allowed: boolean;
   current_count: number;
   remaining: number;
+  reason?: string;
+  retry_after_seconds?: number | null;
+}
+
+// 프롬프트에 넣는 '이전 일기' 크기 제한 (요청 본문으로 큰 글을 보내 비용을 키우는 것 막기)
+const MAX_PREV_SUMMARY_CHARS = 1000;
+const MAX_PREV_ENTRIES = 10;
+const MAX_PREV_ENTRY_CHARS = 1000;
+const MAX_PREV_TOTAL_CHARS = 6000;
+
+function capExistingDiary(input: unknown): ExistingDiaryInput | null {
+  if (!input || typeof input !== "object") return null;
+  const obj = input as ExistingDiaryInput;
+  const summary = typeof obj.summary === "string" ? obj.summary.trim().slice(0, MAX_PREV_SUMMARY_CHARS) : "";
+  const raw = Array.isArray(obj.rawTexts) ? obj.rawTexts : [];
+  // 최근 것부터 담고, 전체 글자 수를 넘으면 멈춤
+  const picked: string[] = [];
+  let total = summary.length;
+  for (let i = raw.length - 1; i >= 0 && picked.length < MAX_PREV_ENTRIES; i--) {
+    const t = raw[i];
+    if (typeof t !== "string" || !t.trim()) continue;
+    const clipped = t.trim().slice(0, MAX_PREV_ENTRY_CHARS);
+    if (total + clipped.length > MAX_PREV_TOTAL_CHARS) break;
+    picked.unshift(clipped);
+    total += clipped.length;
+  }
+  if (!summary && picked.length === 0) return null;
+  return { summary, rawTexts: picked };
+}
+
+function intEnv(name: string, fallback: number, max: number): number {
+  const n = Number(Deno.env.get(name) || String(fallback));
+  return Number.isFinite(n) && n >= 0 ? Math.min(max, Math.floor(n)) : fallback;
 }
 
 function jsonResponse(body: unknown, status = 200): Response {
@@ -116,6 +152,33 @@ async function consumeDailyQuota(
   usageDate: string,
   limit: number
 ): Promise<QuotaResult> {
+  // 새 함수(연속 호출·앱 전체 상한 포함)를 먼저 쓰고, 아직 없으면 예전 함수로
+  const v2 = await fetch(`${supabaseUrl}/rest/v1/rpc/consume_ai_quota_v2`, {
+    method: "POST",
+    headers: {
+      Authorization: `Bearer ${serviceRoleKey}`,
+      apikey: serviceRoleKey,
+      "Content-Type": "application/json",
+    },
+    body: JSON.stringify({
+      p_user_id: userId,
+      p_usage_date: usageDate,
+      p_limit: limit,
+      p_global_limit: intEnv("AI_GLOBAL_DAILY_LIMIT", 1000, 100000),
+      p_min_interval_seconds: intEnv("AI_MIN_INTERVAL_SECONDS", 5, 600),
+    }),
+  });
+  if (v2.ok) {
+    const rows = (await v2.json()) as QuotaResult[];
+    const row = Array.isArray(rows) ? rows[0] : (rows as unknown as QuotaResult);
+    if (!row || typeof row.allowed !== "boolean") throw new Error("Unexpected quota RPC response");
+    return row;
+  }
+  if (v2.status !== 404) {
+    throw new Error(`Quota RPC v2 failed (${v2.status}): ${await v2.text()}`);
+  }
+  await v2.text();
+
   const res = await fetch(`${supabaseUrl}/rest/v1/rpc/consume_ai_quota`, {
     method: "POST",
     headers: {
@@ -245,9 +308,9 @@ Instructions:
 
 async function discoverFlashModel(apiKey: string): Promise<string | null> {
   try {
-    const res = await fetch(
-      `https://generativelanguage.googleapis.com/v1beta/models?key=${encodeURIComponent(apiKey)}`
-    );
+    const res = await fetch("https://generativelanguage.googleapis.com/v1beta/models", {
+      headers: { "x-goog-api-key": apiKey },
+    });
     if (!res.ok) return null;
     const data = (await res.json()) as {
       models?: Array<{ name?: string; supportedGenerationMethods?: string[] }>;
@@ -287,10 +350,10 @@ async function callGeminiWithFallback(
     lastModel = model;
     const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(
       model
-    )}:generateContent?key=${encodeURIComponent(apiKey)}`;
+    )}:generateContent`;
     const res = await fetch(endpoint, {
       method: "POST",
-      headers: { "Content-Type": "application/json" },
+      headers: { "Content-Type": "application/json", "x-goog-api-key": apiKey },
       body: JSON.stringify(requestBody),
     });
     lastRes = res;
@@ -303,10 +366,10 @@ async function callGeminiWithFallback(
   if (discovered && !modelsToTry.includes(discovered)) {
     const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(
       discovered
-    )}:generateContent?key=${encodeURIComponent(apiKey)}`;
+    )}:generateContent`;
     const res = await fetch(endpoint, {
       method: "POST",
-      headers: { "Content-Type": "application/json" },
+      headers: { "Content-Type": "application/json", "x-goog-api-key": apiKey },
       body: JSON.stringify(requestBody),
     });
     return { res, model: discovered };
@@ -398,6 +461,27 @@ Deno.serve(async (req: Request) => {
   }
 
   if (!quota.allowed) {
+    if (quota.reason === "too_fast") {
+      const wait = quota.retry_after_seconds || 5;
+      return jsonResponse(
+        {
+          error: lang === "en" ? `Please wait ${wait}s and try again.` : `${wait}초 뒤에 다시 시도해 주세요.`,
+          code: "TOO_FAST",
+        },
+        429
+      );
+    }
+    if (quota.reason === "global_limit") {
+      return jsonResponse(
+        {
+          error: lang === "en"
+            ? "AI analysis is busy today. Please try again tomorrow."
+            : "오늘은 AI 분석 사용량이 많아 잠시 멈췄어요. 내일 다시 이용해 주세요.",
+          code: "GLOBAL_LIMIT",
+        },
+        429
+      );
+    }
     const limitMsg = lang === "en"
       ? `Daily AI limit (${dailyLimit}/day) reached. Please try again tomorrow.`
       : `오늘 AI 분석 한도(${dailyLimit}회)를 모두 사용했습니다. 내일 다시 이용해 주세요.`;
@@ -423,7 +507,7 @@ Deno.serve(async (req: Request) => {
     date,
     lang,
     nowTime,
-    existingDiary: body.existingDiary,
+    existingDiary: capExistingDiary(body.existingDiary),
   });
 
   const responseSchema = {
@@ -477,15 +561,9 @@ Deno.serve(async (req: Request) => {
     if (!geminiRes.ok) {
       const errText = await geminiRes.text();
       console.error("Gemini API error:", usedModel, geminiRes.status, errText);
-      let detail = "";
-      try {
-        const parsedErr = JSON.parse(errText);
-        detail = parsedErr?.error?.message ? ` - ${parsedErr.error.message}` : "";
-      } catch {
-        // ignore parse error
-      }
+      // 자세한 오류는 서버 로그에만 남기고 사용자에게는 짧게
       return jsonResponse(
-        { error: `Gemini API failed (${geminiRes.status}, ${usedModel})${detail}` },
+        { error: `AI 분석에 실패했어요. 잠시 뒤 다시 시도해 주세요. (Gemini ${geminiRes.status})` },
         502
       );
     }
