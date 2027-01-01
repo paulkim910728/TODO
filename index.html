@@ -36,8 +36,8 @@
   --surface-sub: #EEF1F9;
   --surface-hover: #E5EAF7;
   --text: #121426;
-  --text-sec: #525870;
-  --text-muted: #8E95B0;
+  --text-sec: #4A5068;
+  --text-muted: #646B86;
   --border: rgba(55, 48, 163, 0.09);
   --border-strong: rgba(55, 48, 163, 0.16);
   --accent: #4F46E5;
@@ -65,8 +65,8 @@ body.dark {
   --surface-sub: #1B213A;
   --surface-hover: #232B4A;
   --text: #F4F6FF;
-  --text-sec: #A1AAC8;
-  --text-muted: #6C7696;
+  --text-sec: #B2BBD8;
+  --text-muted: #939DC0;
   --border: rgba(148, 163, 255, 0.11);
   --border-strong: rgba(148, 163, 255, 0.20);
   --accent: #818CF8;
@@ -92,9 +92,14 @@ body {
   background-attachment: fixed;
   color: var(--text);
   line-height: 1.5;
+  overflow-x: clip;
   -webkit-font-smoothing: antialiased;
   padding: calc(18px + env(safe-area-inset-top, 0px)) 24px calc(38px + env(safe-area-inset-bottom, 0px));
   transition: background-color 0.22s ease, color 0.22s ease;
+}
+html[lang="ko"] body {
+  word-break: keep-all;
+  overflow-wrap: anywhere;
 }
 body.dark {
   background-image:
@@ -240,7 +245,7 @@ body.dark .banner-warn { color: #FBBF24; }
 }
 .card-head {
   display: flex; align-items: center; justify-content: space-between;
-  gap: 10px; margin-bottom: 16px;
+  flex-wrap: wrap; gap: 8px 10px; margin-bottom: 16px;
 }
 .card-title { font-size: 0.98rem; font-weight: 800; letter-spacing: -0.02em; }
 .muted { color: var(--text-sec); font-size: 0.8rem; }
@@ -263,7 +268,7 @@ body.dark .banner-warn { color: #FBBF24; }
   color: #FFFFFF;
 }
 .ai-card .card-title { color: #FFFFFF; font-size: 1.02rem; }
-.ai-card .ai-sub { color: rgba(224, 231, 255, 0.78); font-size: 0.8rem; }
+.ai-card .ai-sub { color: rgba(238, 242, 255, 0.90); font-size: 0.82rem; }
 .ai-head {
   display: flex; align-items: center; justify-content: space-between;
   gap: 8px; flex-wrap: wrap; margin-bottom: 12px;
@@ -851,10 +856,60 @@ body.dark .btn-danger-ghost { color: #F87171; border-color: rgba(248, 113, 113, 
   .card { padding: 16px; border-radius: 18px; }
   .ai-card { padding: 16px; border-radius: 20px; }
   .ai-composer { flex-direction: column; align-items: stretch; padding: 8px 10px; }
+  .ai-composer textarea { min-height: 64px; }
   .ai-composer-actions { justify-content: flex-end; }
   .ai-kbd { display: none; }
-  .kpi-card { padding: 14px 15px; min-height: 108px; }
-  .kpi-value { font-size: 1.36rem; }
+  .kpi-card { padding: 13px 13px; min-height: 108px; gap: 7px; }
+  .kpi-top, .kpi-top-compact { flex-wrap: wrap; gap: 6px; }
+  .kpi-label { font-size: 0.72rem; }
+  .kpi-value { font-size: 1.28rem; }
+  .kpi-ring { width: 44px; height: 44px; }
+  .dial-legend { font-size: 0.68rem; }
+  .habit-header {
+    grid-template-columns: repeat(7, 1fr);
+    gap: 4px;
+    padding: 0 8px;
+  }
+  .habit-header span:first-child,
+  .habit-header span:last-child {
+    display: none;
+  }
+  .habit-row {
+    grid-template-columns: repeat(7, 1fr);
+    gap: 6px 4px;
+    padding: 10px 8px;
+    background: var(--surface-sub);
+    border: 1px solid var(--border);
+    border-radius: 13px;
+  }
+  .habit-name {
+    grid-column: 1 / 7;
+    grid-row: 1;
+    white-space: normal;
+    overflow: visible;
+    text-overflow: clip;
+    line-height: 1.35;
+    padding-right: 4px;
+  }
+  .habit-del {
+    grid-column: 7;
+    grid-row: 1;
+    justify-self: end;
+    width: 28px;
+    height: 28px;
+    display: inline-grid;
+    place-content: center;
+    font-size: 1.05rem;
+  }
+  .habit-row .dot-cell {
+    grid-row: 2;
+    padding: 4px 0;
+  }
+  .habit-row .dot-btn {
+    width: 26px;
+    height: 26px;
+    font-size: 11px;
+  }
 }
 
 /* === 빈 시간 추천 (구현 계획 1~4단계) === */
