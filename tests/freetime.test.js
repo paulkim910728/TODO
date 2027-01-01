@@ -46,6 +46,29 @@ test("주말 '하루 종일 자유'면 시간대가 하나도 적용되지 않�
   assert.deepEqual(show(slots), ["06:30-24:00 free 1050"]);
 });
 
+test("주말 '하루 종일 바쁨'이면 주말 빈 틈이 0개, 평일은 영향 없음", () => {
+  const p = { ...PROFILE, weekend: "busy" };
+  const satSlots = C.findFreeSlots([], C.zonesForDate(p, WORK, SAT, false), PREFS, null);
+  assert.deepEqual(satSlots, []);
+  const monSlots = C.findFreeSlots([], C.zonesForDate(p, WORK, MON, true), PREFS, null);
+  assert.equal(C.freeMinutesTotal(monSlots), 310);
+});
+
+test("주말 '시간 따로 지정'이면 주말 전용 차단 시간대(육아 등)만 주말에 적용되고 평일은 영향 없음", () => {
+  const p = {
+    ...PROFILE,
+    weekend: "custom",
+    zones: [
+      ...PROFILE.zones,
+      { id: "z_wknd_block_1", label: "육아·가족", start: "08:00", end: "22:00", days: "weekends", allows: "none" }
+    ]
+  };
+  const satSlots = C.findFreeSlots([], C.zonesForDate(p, WORK, SAT, false), PREFS, null);
+  assert.deepEqual(show(satSlots), ["06:30-08:00 free 90", "22:00-24:00 free 120"]);
+  const monSlots = C.findFreeSlots([], C.zonesForDate(p, WORK, MON, true), PREFS, null);
+  assert.equal(C.freeMinutesTotal(monSlots), 310);
+});
+
 test("블록 앞뒤 5분 여유, 15분 미만 틈은 버림", () => {
   const zones = C.zonesForDate(PROFILE, WORK, SAT, false);
   const items = [

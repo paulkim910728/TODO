@@ -1726,9 +1726,9 @@ function getActiveItemsForDate(key) {
 
 const DN = "일월화수목금토";
 const WORK_RE = /회의|미팅|보고|업무|출장|프로젝트|발표|면담|리뷰|메일|문서|고객|OEM|GM/i;
-function parseQuick(raw) {
+function parseQuick(raw, nowDate = new Date()) {
   let s = " " + raw.trim() + " ";
-  const today = toDateKey(), dow0 = new Date().getDay();
+  const today = toDateKey(nowDate), dow0 = nowDate.getDay();
   let date = today, repeat = "none", m;
   const cut = re => { const r = s.match(re); if (r) s = s.replace(re, " "); return r; };
   if (cut(/매일/)) repeat = "daily";
@@ -1750,7 +1750,7 @@ function parseQuick(raw) {
     else if (h >= 1 && h <= 6) h += 12;
     return Math.min(h, 23) * 60 + mi;
   };
-  let start = 540, end = null;
+  let start = date === today ? nowDate.getHours() * 60 : 540, end = null;
   if (ms.length) {
     start = toMin(ms[0]);
     if (ms.length === 2) end = toMin(ms[1]);
@@ -3269,6 +3269,7 @@ function ftDraftFromProfile() {
   const pm = p && ftZoneById(p, "z_commute_pm");
   const lunch = p && ftZoneById(p, "z_lunch");
   const blocked = p ? (p.zones || []).filter(z => z.id && z.id.startsWith("z_block")).map(z => ({ label: z.label || "", start: z.start, end: z.end })) : [];
+  const weekendBlocked = p ? (p.zones || []).filter(z => z.id && z.id.startsWith("z_wknd_block")).map(z => ({ label: z.label || "", start: z.start, end: z.end })) : [];
   const ws = timeToMinutes(w.start), we = timeToMinutes(w.end);
   return {
     wake: (p && p.wake) || "07:00",
@@ -3284,6 +3285,7 @@ function ftDraftFromProfile() {
     blocked: blocked.length ? blocked : [{ label: "", start: "", end: "" }],
     blockedOn: real ? blocked.length > 0 : false,
     weekend: (p && p.weekend) || "same",
+    weekendBlocked: weekendBlocked.length ? weekendBlocked : [{ label: ftT("육아·가족", "Family / childcare"), start: "08:00", end: "22:00" }],
     // 다시 설정할 때는 지금 값을 모두 답한 것으로 두고, 건너뛰기는 '그대로 두기'로 동작
     answered: real ? new Set([0, 1, 2, 3, 4, 5]) : new Set()
   };
@@ -3300,6 +3302,11 @@ function ftProfileFromDraft(d) {
   if (d.blockedOn && d.answered.has(4)) {
     d.blocked.filter(b => b.start && b.end && b.end > b.start).slice(0, 3).forEach((b, i) => {
       zones.push({ id: `z_block_${i + 1}`, label: b.label || ftT("못 하는 시간", "Unavailable"), start: b.start, end: b.end, days: "all", allows: "none" });
+    });
+  }
+  if (d.weekend === "custom" && d.answered.has(5)) {
+    (d.weekendBlocked || []).filter(b => b.start && b.end && b.end > b.start).slice(0, 3).forEach((b, i) => {
+      zones.push({ id: `z_wknd_block_${i + 1}`, label: b.label || ftT("주말 바쁨", "Weekend busy"), start: b.start, end: b.end, days: "weekends", allows: "none" });
     });
   }
   const skipped = d.answered.size === 0;
@@ -3387,7 +3394,8 @@ function ftStripEl(zones, from, to) {
     const s = document.createElement("span");
     s.className = `ft-a-${z.allows}`;
     s.style.width = `${((z.end - z.start) / total) * 100}%`;
-    s.title = `${fmtMin(z.start)}–${fmtMin(z.end)} ${z.label === "work" ? ftAllowsLabel("work") : (z.label || "")} · ${ftAllowsLabel(z.allows)}`;
+    const labelText = z.label === "work" ? ftAllowsLabel("work") : z.label === "weekend_busy" ? ftT("주말 바쁨", "Busy weekend") : (z.label || "");
+    s.title = `${fmtMin(z.start)}–${fmtMin(z.end)} ${labelText} · ${ftAllowsLabel(z.allows)}`;
     strip.appendChild(s);
     cur = z.end;
   });
@@ -3398,7 +3406,7 @@ function ftZoneListEl(zones) {
   list.className = "ft-zone-list";
   zones.forEach(z => {
     const line = document.createElement("div");
-    const name = z.label === "work" ? ftAllowsLabel("work") : (z.label || ftAllowsLabel(z.allows));
+    const name = z.label === "work" ? ftAllowsLabel("work") : z.label === "weekend_busy" ? ftT("주말 바쁨", "Busy weekend") : (z.label || ftAllowsLabel(z.allows));
     line.textContent = `${fmtMin(z.start)}–${fmtMin(z.end)}  ${name} · ${ftAllowsLabel(z.allows)}`;
     list.appendChild(line);
   });
@@ -3409,6 +3417,15 @@ function ftNextWeekdayKey() {
   for (let i = 0; i < 7; i++) {
     const dow = ftKeyDow(k);
     if (dow >= 1 && dow <= 5) return k;
+    k = addDays(k, 1);
+  }
+  return k;
+}
+function ftNextWeekendKey() {
+  let k = toDateKey();
+  for (let i = 0; i < 7; i++) {
+    const dow = ftKeyDow(k);
+    if (dow === 0 || dow === 6) return k;
     k = addDays(k, 1);
   }
   return k;
@@ -3478,14 +3495,52 @@ function ftRenderSetup() {
     }
   } else if (step === 5) {
     q.textContent = ftT("주말은 이 하루와 어떻게 다른가요?", "How are weekends different?");
-    body.append(q, ftChoiceChips([["same", ftT("평일과 같음 (매일 있는 시간대만)", "Same (daily times only)")], ["free", ftT("하루 종일 자유", "Free all day")]], d.weekend, v => { d.weekend = v; mark(); }));
+    body.append(
+      q,
+      ftChoiceChips([
+        ["same", ftT("평일과 같음 (매일 있는 시간대만)", "Same (daily times only)")],
+        ["free", ftT("하루 종일 자유", "Free all day")],
+        ["busy", ftT("하루 종일 바쁨 (추천 안 함)", "Busy all day (no suggestions)")],
+        ["custom", ftT("주말 시간 따로 지정 (육아 등)", "Custom weekend busy hours")]
+      ], d.weekend, v => { d.weekend = v; mark(); })
+    );
+    if (d.weekend === "busy") {
+      const n = document.createElement("div"); n.className = "ft-muted";
+      n.textContent = ftT("토·일요일은 깨어 있는 시간이 모두 바쁜 시간으로 잡혀 빈 시간 추천이 뜨지 않아요.", "All awake weekend hours are marked busy, so no free-time suggestions appear.");
+      body.appendChild(n);
+    } else if (d.weekend === "custom") {
+      const n = document.createElement("div"); n.className = "ft-muted";
+      n.textContent = ftT("주말(토·일)에만 못 하는 시간대를 적어 주세요. 이 시간 밖의 틈에만 추천해요.", "Add times unavailable on weekends (Sat–Sun). Suggestions appear only outside these hours.");
+      body.appendChild(n);
+      d.weekendBlocked.forEach((b, i) => {
+        const row = document.createElement("div"); row.style.cssText = "display:flex;gap:6px;align-items:center;flex-wrap:wrap";
+        const name = Object.assign(document.createElement("input"), { type: "text", className: "ft-input", value: b.label, placeholder: ftT("이름 (예: 육아·가족)", "Name (e.g. Family)") });
+        name.style.width = "130px";
+        name.addEventListener("input", () => { b.label = name.value; mark(); });
+        const rm = Object.assign(document.createElement("button"), { type: "button", textContent: "✕" });
+        rm.addEventListener("click", () => { d.weekendBlocked.splice(i, 1); if (!d.weekendBlocked.length) d.weekendBlocked.push({ label: "", start: "", end: "" }); mark(); ftRenderSetup(); });
+        row.append(name, ftTimeInput(b.start, v => { b.start = v; mark(); }), "~", ftTimeInput(b.end, v => { b.end = v; mark(); }), rm);
+        body.appendChild(row);
+      });
+      if (d.weekendBlocked.length < 3) {
+        const add = Object.assign(document.createElement("button"), { type: "button", textContent: ftT("+ 주말 시간 더하기", "+ Add weekend time") });
+        add.addEventListener("click", () => { d.weekendBlocked.push({ label: "", start: "", end: "" }); ftRenderSetup(); });
+        body.appendChild(add);
+      }
+    }
   } else {
     q.textContent = ftT("이렇게 나눴어요 (평일 기준)", "Here's your weekday");
     const prof = ftProfileFromDraft(d);
     const work = d.answered.has(1) ? { on: d.workOn, start: d.workStart, end: d.workEnd } : state.work;
     const zones = FT.zonesForDate(prof, work, ftNextWeekdayKey(), work.on !== false);
+    const wkndZones = FT.zonesForDate(prof, work, ftNextWeekendKey(), false);
     body.append(q);
     if (zones.length) body.append(ftStripEl(zones, zones[0].start, zones[zones.length - 1].end), ftZoneListEl(zones));
+    if (wkndZones.length) {
+      const wq = document.createElement("div"); wq.className = "ft-setup-q"; wq.style.marginTop = "10px";
+      wq.textContent = ftT("주말 기준", "Weekends");
+      body.append(wq, ftStripEl(wkndZones, wkndZones[0].start, wkndZones[wkndZones.length - 1].end), ftZoneListEl(wkndZones));
+    }
     const n = document.createElement("div"); n.className = "ft-muted";
     n.textContent = ftT("시간대는 설정의 '내 하루'에서 언제든 고칠 수 있어요. 매일 다시 묻지 않아요.", "Change this anytime in Settings > My day. MeGo won't ask daily.");
     body.appendChild(n);

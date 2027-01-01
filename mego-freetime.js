@@ -88,24 +88,35 @@
     const dow = dowOf(dateKey);
     const weekend = dow === 0 || dow === 6;
     const weekendFree = weekend && p.weekend === "free";
+    const weekendBusy = weekend && p.weekend === "busy";
 
-    if (isWorkDay && work && work.on !== false) {
-      const ws = toMin(work.start), we = toMin(work.end);
-      if (ws !== null && we !== null && we > ws) {
-        for (let m = Math.max(ws, wake); m < Math.min(we, sleep); m++) cells[m] = { allows: "work", label: "work" };
-      }
-    }
-
-    if (!weekendFree) {
-      (p.zones || []).forEach(z => {
-        const applies = z.days === "all" || (z.days === "weekdays" ? Boolean(isWorkDay) : true);
-        if (!applies) return;
-        const zs = toMin(z.start), ze = toMin(z.end);
-        if (zs === null || ze === null || ze <= zs) return;
-        for (let m = Math.max(zs, wake); m < Math.min(ze, sleep); m++) {
-          cells[m] = { allows: z.allows || "free", label: z.label || "" };
+    if (weekendBusy) {
+      for (let m = wake; m < sleep; m++) cells[m] = { allows: "none", label: "weekend_busy" };
+    } else {
+      if (isWorkDay && work && work.on !== false) {
+        const ws = toMin(work.start), we = toMin(work.end);
+        if (ws !== null && we !== null && we > ws) {
+          for (let m = Math.max(ws, wake); m < Math.min(we, sleep); m++) cells[m] = { allows: "work", label: "work" };
         }
-      });
+      }
+
+      if (!weekendFree) {
+        (p.zones || []).forEach(z => {
+          const applies = z.days === "all"
+            ? true
+            : z.days === "weekdays"
+              ? Boolean(isWorkDay)
+              : z.days === "weekends"
+                ? (weekend && p.weekend === "custom")
+                : true;
+          if (!applies) return;
+          const zs = toMin(z.start), ze = toMin(z.end);
+          if (zs === null || ze === null || ze <= zs) return;
+          for (let m = Math.max(zs, wake); m < Math.min(ze, sleep); m++) {
+            cells[m] = { allows: z.allows || "free", label: z.label || "" };
+          }
+        });
+      }
     }
 
     const out = [];
